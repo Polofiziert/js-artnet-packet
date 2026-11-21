@@ -6,7 +6,7 @@
 	"scripts": {
 		"build": "tsup js-artnet-packet/lib/index.ts --format esm --dts --sourcemap --out-dir js-artnet-packet/dist --clean",
 		"dev": "tsup js-artnet-packet/lib/index.ts --watch --format esm --dts --sourcemap --out-dir js-artnet-packet/dist",
-		"test": "node test",
+		"test": "node --test",
 		"format": "prettier --write ."
 	},
 	"repository": {

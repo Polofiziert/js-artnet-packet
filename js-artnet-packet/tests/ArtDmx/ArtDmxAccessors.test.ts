@@ -1,0 +1,167 @@
+import {describe, it} from "node:test";
+import assert from "node:assert/strict";
+
+import { ArtDmx } from "../../lib/core/ArtDmx.ts";
+import {hex, goldenArtDmx1, ramp} from "../helper.ts";
+import * as buffer from "node:buffer";
+
+
+describe("Setter throws errors correct", () => {
+    const artDmxPkt = ArtDmx.decode(goldenArtDmx1);
+    if (!artDmxPkt) {throw Error("ArtDmxSetterGetter: could not create artDmxPkt");}
+
+    const funcNames = ["sequence", "physical", "net", "subUni", "portAddress", "subnet", "universe"];
+    const funcErrValue = [ [900,-1,278,-888], [900,-1,278,-555], [128,-1,-456, 289], [256,-1,-456, 289],
+        [32768, -1, 99999, -8955], [-1, 16, 32211, -2233], [-1, -1111, 24, 31344] ];
+
+    for(let i = 0; i < funcNames.length; i++) {
+        describe(funcNames[i] + "", () => {
+            for (let j = 0; j < funcErrValue[i].length; j++) {
+                it("throws RangeError for wrong input: " + funcErrValue[i][j], () => {
+                    assert.throws(() => {
+                        artDmxPkt[funcNames[i]] = funcErrValue[i][j];
+                    }, {name: "RangeError"});
+                });
+            }
+        });
+    }
+});
+
+describe("Setter writes correct, getter retrieves correct", () => {
+    const artDmxPkt = ArtDmx.decode(goldenArtDmx1);
+    if (!artDmxPkt) {throw Error("ArtDmxSetterGetter: could not create artDmxPkt");}
+
+    const funcNames = ["sequence", "physical", "net", "subUni", "portAddress", "subnet", "universe"];
+    const funcExpValue = [ [0, 127], [2, 155], [120, 111], [23, 66],
+        [25000, 3666], [15, 2], [12, 6] ];
+
+    for(let i = 0; i < funcNames.length; i++) {
+        describe(funcNames[i] + "", () => {
+            for (let j = 0; j < funcExpValue[i].length; j++) {
+                it("outputs expected on input: " + funcExpValue[i][j], () => {
+                    artDmxPkt[funcNames[i]] = funcExpValue[i][j];
+                    assert.deepEqual(artDmxPkt[funcNames[i]], funcExpValue[i][j]);
+                });
+            }
+        });
+    }
+});
+
+describe("Getter for Protocol Version", () => {
+    const artDmxPkt = ArtDmx.decode(goldenArtDmx1);
+    if (!artDmxPkt) {throw Error("ArtDmxSetterGetter: could not create artDmxPkt");}
+
+    it("Retrieves Correct version", () => {
+        assert.deepEqual(artDmxPkt.protocolVersion, 14);
+    })
+});
+
+describe("Address fields encode correct", () => {
+    const artDmxPkt = ArtDmx.decode(goldenArtDmx1);
+    if (!artDmxPkt) {throw Error("ArtDmxSetterGetter: could not create artDmxPkt");}
+
+    const portAddressValue          = [ 0, 1, 2, 3, 4, 34,  255, 256, 29209];
+    const expectedNetValue          = [ 0, 0, 0, 0, 0,  0,    0,   1,   114];
+    const expectedSubUniValue       = [ 0, 1, 2, 3, 4,  34, 255,   0,    25];
+    const expectedSubnetValue       = [ 0, 0, 0, 0, 0,  2, 15,   0,    1];
+    const expectedUniverseValue     = [ 0, 1, 2, 3, 4,  2, 15,   0,    9];
+
+    describe("PortAddress", () => {
+        for (let i = 0; i < portAddressValue.length; i++) {
+            it("encodes expected on input: " + portAddressValue[i] + " expected Net: " + expectedNetValue[i] + " expected SubUni: " + expectedSubUniValue[i] + " expected Subnet: " + expectedSubnetValue[i] + " expected Universe: " + expectedUniverseValue[i], () => {
+                artDmxPkt.portAddress = portAddressValue[i];
+                assert.deepEqual(artDmxPkt.portAddress, portAddressValue[i]);
+                assert.deepEqual(artDmxPkt.net, expectedNetValue[i]);
+                assert.deepEqual(artDmxPkt.subnet, expectedSubnetValue[i]);
+                assert.deepEqual(artDmxPkt.universe, expectedUniverseValue[i]);
+            });
+        }
+    });
+
+    describe("Subnet", () => {
+        for (let i = 0; i < expectedSubnetValue.length; i++) {
+            it("encodes expected on input: " + expectedSubnetValue[i] + " ", () => {
+                artDmxPkt.universe = expectedUniverseValue[i];
+                artDmxPkt.net = expectedNetValue[i];
+                artDmxPkt.subnet = expectedSubnetValue[i]; // Comes last to see that it does not destroy the lowBits (Universe) of the Byte (SubUni)
+                assert.deepEqual(artDmxPkt.portAddress, portAddressValue[i]);
+                assert.deepEqual(artDmxPkt.net, expectedNetValue[i]);
+                assert.deepEqual(artDmxPkt.subnet, expectedSubnetValue[i]);
+                assert.deepEqual(artDmxPkt.universe, expectedUniverseValue[i]);
+            });
+        }
+    });
+
+    describe("Universe", () => {
+        for (let i = 0; i < expectedSubnetValue.length; i++) {
+            it("encodes expected on input: " + expectedUniverseValue[i] + " ", () => {
+                artDmxPkt.subnet = expectedSubnetValue[i];
+                artDmxPkt.net = expectedNetValue[i];
+                artDmxPkt.universe = expectedUniverseValue[i]; // Comes last to see that it does not destroy the highBits (Subnet) of the Byte (SubUni)
+                assert.deepEqual(artDmxPkt.portAddress, portAddressValue[i]);
+                assert.deepEqual(artDmxPkt.net, expectedNetValue[i]);
+                assert.deepEqual(artDmxPkt.subnet, expectedSubnetValue[i]);
+                assert.deepEqual(artDmxPkt.universe, expectedUniverseValue[i]);
+            });
+        }
+    });
+});
+
+describe("Dmx data writes reads correct", () => {
+    const artDmxPkt = ArtDmx.decode(goldenArtDmx1);
+    if (!artDmxPkt) {
+        throw Error("ArtDmxSetterGetter: could not create artDmxPkt");
+    }
+
+    describe("On Correct input", ()=>{
+        it("writes and reads correct", () => {
+            let sampleData = Buffer.from(ramp(512));
+            artDmxPkt.data = sampleData;
+            assert.deepEqual(artDmxPkt.data, sampleData);
+        });
+        it.todo("writes and reads correct with more variations", ()=>{
+        });
+        it.todo("works correct with buffer", ()=>{
+        });
+        it.todo("returns correct type and no reference of buffer", ()=>{
+        });
+    });
+
+    describe("On wrong input", ()=>{
+        it("throws an error, dataArray to long and uneven", () => {
+            let sampleData = Buffer.from(ramp(513));
+
+            assert.throws(() => {
+                artDmxPkt.data = sampleData;
+            }, {name: "RangeError"});
+        });
+        it("throws an error, dataArray to long and even", () => {
+            let sampleData = Buffer.from(ramp(524));
+
+            assert.throws(() => {
+                artDmxPkt.data = sampleData;
+            }, {name: "RangeError"});
+        });
+        it("throws an error, dataArray to short and uneven", () => {
+            let sampleData = Buffer.from(ramp(1));
+
+            assert.throws(() => {
+                artDmxPkt.data = sampleData;
+            }, {name: "RangeError"});
+        });
+        it("throws an error, dataArray to short and even/odd debatable", () => {
+            let sampleData = Buffer.from(ramp(0));
+
+            assert.throws(() => {
+                artDmxPkt.data = sampleData;
+            }, {name: "RangeError"});
+        });
+        it("throws an error, dataArray right length but uneven", () => {
+            let sampleData = Buffer.from(ramp(123));
+
+            assert.throws(() => {
+                artDmxPkt.data = sampleData;
+            }, {name: "RangeError"});
+        });
+    });
+});

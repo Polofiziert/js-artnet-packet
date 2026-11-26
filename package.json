@@ -8,7 +8,8 @@
 		"dev": "tsup js-artnet-packet/lib/index.ts --watch --format esm --dts --sourcemap --out-dir js-artnet-packet/dist",
 		"test": "node --test",
 		"format": "prettier --write .",
-		"coverage": "node --test --experimental-test-coverage"
+		"coverage": "node --test --experimental-test-coverage",
+		"docs": "pnpm \\\n  --package=typedoc \\\n  --package=typedoc-plugin-markdown \\\n  --package=typescript@^6.0.3 \\\n  --package=@types/node \\\n  dlx typedoc \\\n  --plugin typedoc-plugin-markdown \\\n  --skipErrorChecking \\\n  --out ./docs/api \\\n  ./src/index.ts"
 	},
 	"repository": {
 		"type": "git",

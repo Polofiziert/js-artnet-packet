@@ -5,6 +5,32 @@
  */
 
 /**
+ * Asserts that the input v is a Boolean primitive. Throws an error if this is not the case.
+ * @param v input variable.
+ * @param name name of v for thrown error.
+ * @throws TypeError
+ */
+export function assertBoolean(v: Boolean, name: string): void {
+    if (typeof v != "boolean") {
+        throw new TypeError(`${name} must be an Boolean; received: "${v}" of Type ${typeof v}`);
+    }
+}
+
+/**
+ * Asserts that the input v is a Buffer Object. Throws an error if this is not the case.
+ * @param v input variable.
+ * @param name name of v for thrown error.
+ * @throws TypeError
+ */
+export function assertBuffer(v: Buffer, name: string): void {
+    if (!Buffer.isBuffer(v)) {
+        throw new TypeError(`${name} must be an Buffer; received: ${v} of Type ${typeof v}`);
+    }
+}
+
+
+
+/**
  * Asserts that the input v is in range of min and max. Throws an error if this is not the case.
  * @param v input variable.
  * @param min min value of v.
@@ -77,3 +103,16 @@ export const assertUni  = (v: number, name: string) => assertInt(v, 0, 15, name 
  * @throws RangeError
  */
 export const assertPortAddress  = (v: number, name: string) => assertInt(v, 0, 32767, name + " has to be ArtNet Port-Address, therefore: ");
+
+/**
+ * Asserts that the input v is in the enum, ie. if v is one of the predefined values. Throws an error if this is not the case.
+ * @param v input variable.
+ * @param fields the fields of the Enum.
+ * @param name name of v for thrown error.
+ * @throws TypeError
+ */
+export function assertStringEnum(v: string, fields: Array<string> | Readonly<Array<string>>, name: string): void {
+    if (!fields.find((element) => element == v)) {
+        throw new TypeError(`${name} must be an Boolean; received: ${v} of Type ${typeof v}`);
+    }
+}

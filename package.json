@@ -44,6 +44,7 @@
 	],
 	"devDependencies": {
 		"@types/node": "^26.6.6",
+		"@typescript/typescript6": "^6.0.2",
 		"tsup": "^9.0.0",
 		"typedoc": "^0.28.20",
 		"typedoc-plugin-markdown": "^4.14.1",

@@ -1,17 +1,8 @@
 import {describe, it} from "node:test";
 import assert from "node:assert/strict";
+import {hex, ramp} from "./helper.ts";
 
 import { checkHeader, writeHeader } from "../lib/core/ArtnetPacket.ts"
-
-/**
- * Transforms an Hex String to an Buffer.
- *
- * Copy paste "41 72 74 2d 4e 65 74 00 00 50 00 0e" from Wireshark
- * @param string Hex String "41 d2 ..."
- * @returns Buffer with the Hex Values
- */
-const hex = (string: string) =>
-    Buffer.from(string.replace(/\s+/g, ''), 'hex')
 
 describe("writeHeader", () => {
     it("writes correct header; ArtDmx", ()=>{
@@ -24,7 +15,7 @@ describe("writeHeader", () => {
         writeHeader(buf, 0x2000);
         assert.deepEqual(buf, hex("41 72 74 2d 4e 65 74 00 00 20 00 0e ")); // ArtNet Header for ArtPoll OpCode 0x2000
     });
-    it("throws correct error; RangeError", ()=>{
+    it("throws correct error; RangeError on to long OpCode", ()=>{
         const buf = Buffer.alloc(12);
         assert.throws(() => writeHeader(buf, 0x1111f), {name: "RangeError"}); // ArtNet Header for Wrong OpCode
     });

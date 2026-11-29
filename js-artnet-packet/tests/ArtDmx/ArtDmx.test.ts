@@ -1,8 +1,9 @@
 import {describe, it} from "node:test";
 import assert from "node:assert/strict";
 
-import { ArtDmx } from "../../lib/core/ArtDmx.ts";
-import { hex, goldenArtDmx1, ramp} from "../helper.ts";
+import {ArtDmx, type artDmxOptions} from "../../lib/core/ArtDmx.ts";
+import { hex, ramp } from "../helper.ts";
+import {goldenArtDmx1, goldenArtPollReply1} from "../goldenSnippets.ts";
 import * as buffer from "node:buffer";
 
 describe('decode', () => {
@@ -25,8 +26,8 @@ describe('decode', () => {
         assert.equal(pkt.buffer, buff) // same Referenz
     })
     it('Returns null on wrong OpCode', () => {
-        let buff = Buffer.from(goldenArtDmx1);
-        buff.writeUInt16LE(0x2000, 8);
+        let buff = Buffer.from(goldenArtPollReply1);
+        // buff.writeUInt16LE(0x2000, 8);
         assert.equal(ArtDmx.decode(buff), null);
     })
     it('Returns null on wrong bufferLength', () => {
@@ -40,8 +41,8 @@ describe('decode', () => {
     })
 })
 
-describe("create", () => {
-    let opts = {
+describe("create()", () => {
+    let opts: artDmxOptions = {
         net: 0,
         subUni: 0,
         physical: 0,
@@ -90,7 +91,7 @@ describe("create", () => {
 });
 
 describe("create -> decode", () => {
-    let opts = {
+    let opts: artDmxOptions = {
         net: 0,
         subUni: 0,
         physical: 0,

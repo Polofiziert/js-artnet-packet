@@ -37,7 +37,7 @@ import { OpCode } from './constants.ts';
 import {assertByte, assertInt, assertNet, assertSubnet, assertUni, assertPortAddress, assertU16} from "../utils/assert.ts";
 
 /*
-TODO: Add field Table:
+TODO: Add field Table: (and replaye hardcoded fields)
 const ArtDmxFields = {
   sequence: { offset: 12, type: 'u8' },
   physical: { offset: 13, type: 'u8' },
@@ -46,6 +46,17 @@ const ArtDmxFields = {
   length:   { offset: 16, type: 'u16be' },
 } as const
  */
+
+export interface artDmxOptions {
+    net?: number;
+    subUni?: number;
+    subnet?: number;
+    universe?: number;
+    portAddress?: number;
+    physical?: number;
+    sequence?: number;
+    data: Uint8Array
+}
 
 
 export class ArtDmx extends ArtnetPacket {
@@ -61,6 +72,7 @@ export class ArtDmx extends ArtnetPacket {
      * @throws RangeError
      */
     static decode(buf: Buffer): ArtDmx | null {
+        // TODO check buffer for uneven data length. maybe fill up to make even? good idea? so when packet is reused to send something, a correct buffer is send?
         return checkHeader(buf, OpCode.ArtDmx, 18) ? new ArtDmx(buf) : null
     }
 
@@ -71,9 +83,12 @@ export class ArtDmx extends ArtnetPacket {
      * @param opts Object of the options.
      * @returns ArtDmx or null if options are malformed.
      */
-    static create(opts: { net?: number; subUni?: number; physical?: number ; sequence?: number; data: Uint8Array }): ArtDmx | null {
+    static create(opts: artDmxOptions): ArtDmx | null {
         assertNet(opts.net ?? 0, "opts.net");
         assertByte(opts.subUni ?? 0, "opts.subUni");
+        assertSubnet(opts.subnet ?? 0, "opts.subnet");
+        assertUni(opts.universe ?? 0, "opts.universe");
+        assertPortAddress(opts.portAddress ?? 0, "opts.portAddress");
         assertByte(opts.physical ?? 0, "opts.physical");
         assertByte(opts.sequence ?? 0, "opts.sequence");
 
@@ -83,6 +98,7 @@ export class ArtDmx extends ArtnetPacket {
         if (len >= 2 && len <= 512 && len % 2 == 0) { // TODO: think about if dropping makes sense or just cutting the end of?
             const buf = Buffer.alloc(18 + len);
             writeHeader(buf, OpCode.ArtDmx);
+
             buf.writeUInt16BE(len, 16);
             buf.set(opts.data, 18);
 
@@ -91,6 +107,9 @@ export class ArtDmx extends ArtnetPacket {
             pkt.sequence = opts.sequence ?? 0;
             pkt.net = opts.net ?? 0;
             pkt.subUni = opts.subUni ?? 0;
+            pkt.subnet = opts.subnet ?? 0;
+            pkt.universe = opts.universe ?? 0;
+            pkt.portAddress = opts.portAddress ?? 0;
             return pkt;
         }
         return null;

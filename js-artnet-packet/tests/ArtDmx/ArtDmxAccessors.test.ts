@@ -2,23 +2,23 @@ import {describe, it} from "node:test";
 import assert from "node:assert/strict";
 
 import { ArtDmx } from "../../lib/core/ArtDmx.ts";
-import {hex, goldenArtDmx1, ramp} from "../helper.ts";
+import { hex, ramp } from "../helper.ts";
+import { goldenArtDmx1 } from "../goldenSnippets.ts";
 import * as buffer from "node:buffer";
-
 
 describe("Setter throws errors correct", () => {
     const artDmxPkt = ArtDmx.decode(goldenArtDmx1);
     if (!artDmxPkt) {throw Error("ArtDmxSetterGetter: could not create artDmxPkt");}
 
-    const funcNames = ["sequence", "physical", "net", "subUni", "portAddress", "subnet", "universe"];
-    const funcErrValue = [ [900,-1,278,-888], [900,-1,278,-555], [128,-1,-456, 289], [256,-1,-456, 289],
-        [32768, -1, 99999, -8955], [-1, 16, 32211, -2233], [-1, -1111, 24, 31344] ];
+    const funcNames =          ["sequence", "physical", "net", "subUni", "portAddress", "subnet", "universe"] as const satisfies readonly (keyof ArtDmx)[];
+    const funcErrValue =    [ [900,-1,278,-888, false, true, "Accumulating"], [900,-1,278,-555, false, true, "The One"], [128,-1,-456, 289, false, true, "Allice"], [256,-1,-456, 289, false, true, "Bob"], [32768, -1, 99999, -8955, false, true, "Deep"], [-1, 16, 32211, -2233, false, true, "into "], [-1, -1111, 24, 31344, false, true, "the Rabbit Hole"] ];
 
     for(let i = 0; i < funcNames.length; i++) {
         describe(funcNames[i] + "", () => {
             for (let j = 0; j < funcErrValue[i].length; j++) {
                 it("throws RangeError for wrong input: " + funcErrValue[i][j], () => {
                     assert.throws(() => {
+                        // @ts-ignore
                         artDmxPkt[funcNames[i]] = funcErrValue[i][j];
                     }, {name: "RangeError"});
                 });
@@ -31,7 +31,7 @@ describe("Setter writes correct, getter retrieves correct", () => {
     const artDmxPkt = ArtDmx.decode(goldenArtDmx1);
     if (!artDmxPkt) {throw Error("ArtDmxSetterGetter: could not create artDmxPkt");}
 
-    const funcNames = ["sequence", "physical", "net", "subUni", "portAddress", "subnet", "universe"];
+    const funcNames = ["sequence", "physical", "net", "subUni", "portAddress", "subnet", "universe"]  as const satisfies readonly (keyof ArtDmx)[];
     const funcExpValue = [ [0, 127], [2, 155], [120, 111], [23, 66],
         [25000, 3666], [15, 2], [12, 6] ];
 

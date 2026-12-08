@@ -40,13 +40,15 @@ export function checkHeader(buf: Buffer, opCode: number, minLength: number): boo
  * Writes a ArtNet Header with given OpCode to a given buffer
  * HeaderLayout:
  * ID: bytes 0-7; OpCode byte 8-9; ProtVerHi byte 10; ProtVerLo byte 11;
- * @param buf
- * @param opCode
- * @throws RangeError
+ * @param buf The Buffer to write to.
+ * @param opCode The Opcode to write to Buffer.
+ * @param protVer If the Protocol Version should be written to Buffer.
  */
-export function writeHeader(buf: Buffer, opCode:number): void{
-    assertU16(opCode, "OpCode");
+export function writeHeader(buf: Buffer, opCode:number, protVer?: boolean): void{
+    // assertU16(opCode, "OpCode");
     ID.copy(buf, 0)                         // Byte 0-7 Art-Net0x00 in ascii: 41 72 74 2D 4E 65 74 00
     buf.writeUInt16LE(opCode, 8)
-    buf.writeUInt16BE(PROT_VER, 10)            // ProtVer: big-endia: 00 0e
+    if (protVer === undefined || protVer == null || protVer == true) {
+        buf.writeUInt16BE(PROT_VER, 10)            // ProtVer: big-endia: 00 0e
+    }
 }

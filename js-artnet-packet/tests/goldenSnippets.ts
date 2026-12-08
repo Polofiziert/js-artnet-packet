@@ -407,6 +407,198 @@ export const goldenArtPollReply2 = hex("" +
     "");
 
 /**
+ * From Swisson
+ *
+ * Frame 581: Packet, 281 bytes on wire (2248 bits), 281 bytes captured (2248 bits) on interface en6, id 0
+ * Ethernet II, Src: Swisson_0:64:59 (28:36:38:c0:64:59), Dst: Broadcast (ff:ff:ff:ff:ff:ff)
+ * Internet Protocol Version 4, Src: 2.0.0.200, Dst: 2.255.255.255
+ * User Datagram Protocol, Src Port: 6454 (6454), Dst Port: 6454 (6454)
+ * Art-Net, Opcode: ArtPollReply (0x2100)
+ *     Descriptor Header
+ *         ID: Art-Net
+ *         OpCode: ArtPollReply (0x2100)
+ *     ArtPollReply packet
+ *         IP Address: 2.0.0.200
+ *         Port number: 6454
+ *         Version Info: 0x0103
+ *         NetSwitch: 0x00
+ *         SubSwitch: 0x00
+ *         OEM: Swisson AG: XND 8 (0x28c1)
+ *         UBEA Version: 0
+ *         Status: 0x02, RDM Supported, Port Address Programming Authority: unknown, Indicator State: unknown
+ *             .... ...0 = UBEA Present: Absent
+ *             .... ..1. = RDM Supported: Supported
+ *             .... .0.. = ROM Booted: Normal boot (from flash)
+ *             ..00 .... = Port Address Programming Authority: unknown (0x0)
+ *             00.. .... = Indicator State: unknown (0x0)
+ *         ESTA Code: SWISSON AG (0x5377)
+ *         Short Name: Port 1
+ *         Long Name: SWISSON XND-8 FOH
+ *         Node Report: #0001 [0201] Power on tests successful
+ *         [Node Report Status Code: RcPowerOk (0x0001)]
+ *         [Node Report Response Counter: 201]
+ *         [Node Report Status String: Power on tests successful]
+ *         Port Info
+ *             Number of Ports: 1
+ *             Port Types
+ *                 Type of Port 1: Art-Net <-> DMX512 (0xc0)
+ *                 Type of Port 2: Not present (0x00)
+ *                 Type of Port 3: Not present (0x00)
+ *                 Type of Port 4: Not present (0x00)
+ *             Input Status
+ *                 Input status of Port 1: 0x08, Input is disabled
+ *                     .... ...0 = Input converts to: Art-Net
+ *                     .... .0.. = Receive errors detected: No
+ *                     .... 1... = Input is disabled: Yes
+ *                     ...0 .... = DMX text packets supported: No
+ *                     ..0. .... = DMX SIPs supported: No
+ *                     .0.. .... = DMX test packets supported: No
+ *                     0... .... = Data received: No
+ *                 Input status of Port 2: 0x00
+ *                 Input status of Port 3: 0x00
+ *                 Input status of Port 4: 0x00
+ *             Output Status
+ *                 Output status of Port 1: 0x00
+ *                     .... ...0 = Transmit protocol: Art-Net
+ *                     .... ..0. = Merge mode is LTP: No
+ *                     .... .0.. = DMX output short circuit: No
+ *                     .... 0... = Merging Art-Net data: No
+ *                     ...0 .... = DMX text packets supported: No
+ *                     ..0. .... = DMX SIPs supported: No
+ *                     .0.. .... = DMX test packets supported: No
+ *                     0... .... = Data transmitted: No
+ *                 Output status of Port 2: 0x00
+ *                     .... ...0 = Transmit protocol: Art-Net
+ *                     .... ..0. = Merge mode is LTP: No
+ *                     .... .0.. = DMX output short circuit: No
+ *                     .... 0... = Merging Art-Net data: No
+ *                     ...0 .... = DMX text packets supported: No
+ *                     ..0. .... = DMX SIPs supported: No
+ *                     .0.. .... = DMX test packets supported: No
+ *                     0... .... = Data transmitted: No
+ *                 Output status of Port 3: 0x00
+ *                     .... ...0 = Transmit protocol: Art-Net
+ *                     .... ..0. = Merge mode is LTP: No
+ *                     .... .0.. = DMX output short circuit: No
+ *                     .... 0... = Merging Art-Net data: No
+ *                     ...0 .... = DMX text packets supported: No
+ *                     ..0. .... = DMX SIPs supported: No
+ *                     .0.. .... = DMX test packets supported: No
+ *                     0... .... = Data transmitted: No
+ *                 Output status of Port 4: 0x00
+ *                     .... ...0 = Transmit protocol: Art-Net
+ *                     .... ..0. = Merge mode is LTP: No
+ *                     .... .0.. = DMX output short circuit: No
+ *                     .... 0... = Merging Art-Net data: No
+ *                     ...0 .... = DMX text packets supported: No
+ *                     ..0. .... = DMX SIPs supported: No
+ *                     .0.. .... = DMX test packets supported: No
+ *                     0... .... = Data transmitted: No
+ *             Input Subswitch
+ *                 Input Subswitch of Port 1: 0x01
+ *                 [Universe of input port 1: 1]
+ *                 Input Subswitch of Port 2: 0x00
+ *                 [Universe of input port 2: 0]
+ *                 Input Subswitch of Port 3: 0x00
+ *                 [Universe of input port 3: 0]
+ *                 Input Subswitch of Port 4: 0x00
+ *                 [Universe of input port 4: 0]
+ *             Output Subswitch
+ *                 Output Subswitch of Port 1: 0x01
+ *                 [Universe of output port 1: 1]
+ *                 Output Subswitch of Port 2: 0x00
+ *                 [Universe of output port 2: 0]
+ *                 Output Subswitch of Port 3: 0x00
+ *                 [Universe of output port 3: 0]
+ *                 Output Subswitch of Port 4: 0x00
+ *                 [Universe of output port 4: 0]
+ *         sACN Priority: 0 (0x00)
+ *         SwMacro: 0x00
+ *             .... ...0 = Macro 1: Inactive
+ *             .... ..0. = Macro 2: Inactive
+ *             .... .0.. = Macro 3: Inactive
+ *             .... 0... = Macro 4: Inactive
+ *             ...0 .... = Macro 5: Inactive
+ *             ..0. .... = Macro 6: Inactive
+ *             .0.. .... = Macro 7: Inactive
+ *             0... .... = Macro 8: Inactive
+ *         SwRemote: 0x00
+ *             .... ...0 = Remote 1: Inactive
+ *             .... ..0. = Remote 2: Inactive
+ *             .... .0.. = Remote 3: Inactive
+ *             .... 0... = Remote 4: Inactive
+ *             ...0 .... = Remote 5: Inactive
+ *             ..0. .... = Remote 6: Inactive
+ *             .0.. .... = Remote 7: Inactive
+ *             0... .... = Remote 8: Inactive
+ *         spare: 000000
+ *         Style: StNode (Art-Net to DMX device) (0x00)
+ *         MAC: Swisson_0:64:59 (28:36:38:c0:64:59)
+ *         Bind IP Address: 2.0.0.200
+ *         Bind Index: 0x01 (root device)
+ *         Status2: 0x1d, Web configuration supported, DHCP configuration supported, Port-Address size, sACN supported
+ *             .... ...1 = Web configuration supported: Supported
+ *             .... ..0. = DHCP configuration used: Not used
+ *             .... .1.. = DHCP configuration supported: Supported
+ *             .... 1... = Port-Address size: 15bit Port-Address
+ *             ...1 .... = sACN supported: Supported
+ *             ..0. .... = Squawking: No
+ *             .0.. .... = Switch output style: Not supported
+ *             0... .... = Control RDM: Not supported
+ *         Output Status (B)
+ *             Output status (B) of Port 1: 0x00
+ *                 ...0 .... = Background Discovery: Enabled
+ *                 ..0. .... = Discovery: Currently running
+ *                 .0.. .... = Output Style: delta
+ *                 0... .... = RDM: Enabled
+ *             Output status (B) of Port 2: 0x00
+ *                 ...0 .... = Background Discovery: Enabled
+ *                 ..0. .... = Discovery: Currently running
+ *                 .0.. .... = Output Style: delta
+ *                 0... .... = RDM: Enabled
+ *             Output status (B) of Port 3: 0x00
+ *                 ...0 .... = Background Discovery: Enabled
+ *                 ..0. .... = Discovery: Currently running
+ *                 .0.. .... = Output Style: delta
+ *                 0... .... = RDM: Enabled
+ *             Output status (B) of Port 4: 0x00
+ *                 ...0 .... = Background Discovery: Enabled
+ *                 ..0. .... = Discovery: Currently running
+ *                 .0.. .... = Output Style: delta
+ *                 0... .... = RDM: Enabled
+ *         Status3: 0x00, Failsafe state: Hold last state
+ *             .... ...0 = Programmable background discovery: Not supported
+ *             .... ..0. = Background Queue: Not supported
+ *             .... .0.. = RDMnet: Not supported
+ *             .... 0... = Input/Output switching: Not supported
+ *             ...0 .... = LLRP: Not supported
+ *             ..0. .... = Fail-over: Not supported
+ *             00.. .... = Failsafe state: Hold last state (0x0)
+ *         Default Responder UID: 000000000000
+ *         User specific data: 0x0000
+ *         Refresh rate: 0Hz
+ *         filler: 0000000000000000000000
+ */
+export const goldenArtPollReply3 = hex("" +
+	"41 72 74 2d 4e 65" +
+	"74 00 00 21 02 00 00 c8 36 19 01 03 00 00 28 c1" +
+	"00 02 77 53 50 6f 72 74 20 31 00 00 00 00 00 00" +
+	"00 00 00 00 00 00 53 57 49 53 53 4f 4e 20 58 4e" +
+	"44 2d 38 20 46 4f 48 00 00 00 00 00 00 00 00 00" +
+	"00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00" +
+	"00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00" +
+	"00 00 00 00 00 00 23 30 30 30 31 20 5b 30 32 30" +
+	"31 5d 20 50 6f 77 65 72 20 6f 6e 20 74 65 73 74" +
+	"73 20 73 75 63 63 65 73 73 66 75 6c 00 00 00 00" +
+	"00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00" +
+	"00 00 00 00 00 00 00 01 c0 00 00 00 08 00 00 00" +
+	"00 00 00 00 01 00 00 00 01 00 00 00 00 00 00 00" +
+	"00 00 00 28 36 38 c0 64 59 02 00 00 c8 01 1d 00" +
+	"00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00" +
+	"00 00 00 00 00 00 00 00 00" +
+	"");
+
+/**
  * Art-Net, Opcode: ArtSync (0x5200)
  *     Descriptor Header
  *         ID: Art-Net

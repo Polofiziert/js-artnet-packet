@@ -18,3 +18,23 @@ export const hex = (string: string) =>
 export function ramp(n: number): Uint8Array {
     return Uint8Array.from({ length: n }, (_, i) => i & 0xff)
 }
+
+export function bufToBinString(buf: Buffer): string {
+    if(buf){
+        let string = Array.from(buf)
+            .map(byte => byte.toString(2).padStart(8, '0'))
+            .join(' ')
+        return "<Buffer " + string + ">";
+    }else{
+        return "";
+    }
+}
+
+export function byteToBinString(byte: number): string {
+    if(byte){
+        let string = byte.toString(2).padStart(8, '0')
+        return "<Byte " + string + ">";
+    }else{
+        return "";
+    }
+}

@@ -5,9 +5,16 @@ import { ArtDmx } from "../../lib/core/ArtDmx.ts";
 import { decode } from "../../lib/core/decode.ts";
 import type { UnknownPacket } from "../../lib/core/decode.ts";
 import { hex, ramp } from "../helper.ts";
-import {goldenArtDmx1, goldenArtIpProg1, goldenArtPoll1, goldenNotAnArtnetPacket1} from "../goldenSnippets.ts";
+import {
+    goldenArtDmx1,
+    goldenArtIpProg1,
+    goldenArtPoll1,
+    goldenArtPollReply1,
+    goldenNotAnArtnetPacket1
+} from "../goldenSnippets.ts";
 import * as buffer from "node:buffer";
 import {ArtPoll} from "../../lib/core/ArtPoll.ts";
+import {ArtPollReply} from "../../lib/core/ArtPollReply/ArtPollReply.ts";
 
 describe('decode() buffer router', () => {
     let artDmxBuf = Buffer.from(goldenArtDmx1);
@@ -27,7 +34,7 @@ describe('decode() buffer router', () => {
     let artPollBuf = Buffer.from(goldenArtPoll1);
     let artPollObj = ArtPoll.decode(artPollBuf);
 
-    it('decodes a artDmx buffer to an ArtDmx Object', () => {
+    it('decodes a artPoll buffer to an ArtPoll Object', () => {
         let decodedBuffer = decode(artPollBuf);
 
         assert.ok(decodedBuffer);
@@ -37,6 +44,21 @@ describe('decode() buffer router', () => {
         assert.deepEqual(decodedBuffer.buffer, artPollObj.buffer);
         assert.deepEqual(decodedBuffer.estaMan, artPollObj.estaMan);
         assert.deepEqual(decodedBuffer.diagPriority, artPollObj.diagPriority);
+    });
+
+    let artPollReplyBuf = Buffer.from(goldenArtPollReply1);
+    let artPollReplyObj = ArtPollReply.decode(artPollReplyBuf);
+
+    it('decodes a artPollReply buffer to an ArtPollReply Object', () => {
+        let decodedBuffer = decode(artPollReplyBuf);
+
+        assert.ok(decodedBuffer);
+        assert.ok(artPollReplyObj);
+        assert.deepEqual(typeof decodedBuffer, typeof artPollReplyObj);
+        assert.deepEqual(decodedBuffer, artPollReplyObj);
+        assert.deepEqual(decodedBuffer.buffer, artPollReplyObj.buffer);
+        assert.deepEqual(decodedBuffer.oem, artPollReplyObj.oem);
+        assert.deepEqual(decodedBuffer.macAddress, artPollReplyObj.macAddress);
     });
 
     let artUnknownBuf = Buffer.from(goldenArtIpProg1);

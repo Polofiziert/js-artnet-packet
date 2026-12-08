@@ -64,48 +64,48 @@ describe("create()", () => {
 	it("throws correct error; TypeError: enableTargetedMode", ()=>{
 		// @ts-ignore
 		opts.enableTargetedMode = 129;
-		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"}); // ArtNet Header for Wrong OpCode
+		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"});
 	});
 	it("throws correct error; TypeError: enableVlcTransmission", ()=>{
 		// @ts-ignore
 		opts.enableVlcTransmission = 2;
-		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"}); // ArtNet Header for Wrong OpCode
+		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"});
 	});
 	it("throws correct error; TypeError: sendDiagnosticMessages", ()=>{
 		// @ts-ignore
 		opts.diagnosticMessagesMode = -1;
-		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"}); // ArtNet Header for Wrong OpCode
+		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"});
 	});
 	it("throws correct error; TypeError: sendDiagnosticMessages", ()=>{
 		// @ts-ignore
 		opts.diagnosticMessagesMode = "multicast";
-		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"}); // ArtNet Header for Wrong OpCode
+		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"});
 	});
 	it("throws correct error; TypeError: sendArtPollReplyOnChange", ()=>{
 		// @ts-ignore
 		opts.sendArtPollReplyOnChange = 0x345;
-		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"}); // ArtNet Header for Wrong OpCode
+		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"});
 	});
 	it("throws correct error; TypeError: diagPriority", ()=>{
 		// @ts-ignore
 		opts.diagPriority = "DpImportant";
-		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"}); // ArtNet Header for Wrong OpCode
+		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"});
 	});
 	it("throws correct error; TypeError: targetPortAddressTop", ()=>{
 		opts.targetPortAddressTop = 0xfff;
-		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"}); // ArtNet Header for Wrong OpCode
+		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"});
 	});
 	it("throws correct error; TypeError: targetPortAddressBottom", ()=>{
 		opts.targetPortAddressBottom = 0xfcf;
-		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"}); // ArtNet Header for Wrong OpCode
+		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"});
 	});
 	it("throws correct error; TypeError: estaMan", ()=>{
 		opts.estaMan = 0xfceef;
-		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"}); // ArtNet Header for Wrong OpCode
+		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"});
 	});
 	it("throws correct error; TypeError: oem", ()=>{
 		opts.oem = 0xfcdef;
-		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"}); // ArtNet Header for Wrong OpCode
+		assert.throws(() => ArtPoll.create(opts), {name: "TypeError"});
 	});
 
 });

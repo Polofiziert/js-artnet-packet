@@ -1,8 +1,8 @@
-import {describe, it} from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import {ArtSync, type artSyncOptions} from "../../lib/core/ArtSync.ts";
-import {goldenArtSync1} from "../goldenSnippets.ts";
+import { ArtSync, type artSyncOptions } from "../../lib/core/ArtSync.ts";
+import { goldenArtSync1 } from "../goldenSnippets.ts";
 
 describe('decode', () => {
 	it('Reads Fields', () => {

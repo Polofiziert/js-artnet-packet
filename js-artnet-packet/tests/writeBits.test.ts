@@ -1,7 +1,7 @@
 import {describe, it} from "node:test";
 import assert from "node:assert/strict";
 import {read2Bit, write2Bit, readBit, writeBit, read5Bit, write5Bit} from "../lib/utils/writeBits.ts";
-import {bufToBinString, byteToBinString} from "./helper.ts";
+import {bufToBinString} from "./helper.ts";
 
 describe("writeBits", () => {
 	it.todo("writes bits on correct place.", ()=>{

@@ -1,8 +1,8 @@
-import {describe, it} from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import {goldenArtSync1} from "../goldenSnippets.ts";
-import {ArtSync} from "../../lib/core/ArtSync.ts";
+import { goldenArtSync1 } from "../goldenSnippets.ts";
+import { ArtSync } from "../../lib/core/ArtSync.ts";
 
 describe("Setter throws errors correct", () => {
 	const pkt = ArtSync.decode(goldenArtSync1);

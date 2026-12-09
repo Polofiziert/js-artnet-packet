@@ -2,9 +2,10 @@ import {describe, it} from "node:test";
 import assert from "node:assert/strict";
 
 import {ArtDmx, type artDmxOptions} from "../../lib/core/ArtDmx.ts";
-import { hex, ramp } from "../helper.ts";
+import { ramp } from "../helper.ts";
 import {goldenArtDmx1, goldenArtPollReply1} from "../goldenSnippets.ts";
-import * as buffer from "node:buffer";
+
+
 
 describe('decode', () => {
     it('Reads Fields', () => {

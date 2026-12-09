@@ -1,10 +1,8 @@
-import {describe, it} from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 import { ArtPollReply } from "../../lib/core/ArtPollReply/ArtPollReply.ts";
-import {goldenArtDmx1, goldenArtPoll1, goldenArtPollReply1} from "../goldenSnippets.ts";
-import {indicatorStateNames, paProgrammingAuthorityNames} from "../../lib/core/ArtPollReply/types.ts";
-
+import { goldenArtPollReply1 } from "../goldenSnippets.ts";
 import { accessorTestData } from "./AccessorTestData.ts"
 
 describe("Accessors Unit", () => {

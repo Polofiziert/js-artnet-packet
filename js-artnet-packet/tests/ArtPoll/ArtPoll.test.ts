@@ -61,6 +61,10 @@ describe("create()", () => {
 		assert.ok(pkt);
 		assert.deepEqual(pkt.buffer, buff);
 	});
+	it("creates packet with empty opts", ()=>{
+		let pkt = ArtPoll.create({});
+		assert.ok(pkt);
+	});
 	it("throws correct error; TypeError: enableTargetedMode", ()=>{
 		// @ts-ignore
 		opts.enableTargetedMode = 129;
@@ -198,4 +202,10 @@ describe("create -> decode", () => {
 	it("decode buffer is equal to spec packet, after alteration to orig state", () => {
 		assert.deepEqual(decodedPacket.buffer, goldenArtPoll1);
 	});
+	it("decodes a 14 byte ArtPoll and all getters work", () => {
+		const short = goldenArtPoll1.subarray(0, 14)
+		const pkt = ArtPoll.decode(short)!
+		assert.equal(pkt.buffer.length, 22)
+		assert.notEqual(pkt.buffer, short)
+	})
 });

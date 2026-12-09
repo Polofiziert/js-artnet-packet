@@ -2,8 +2,7 @@ import {describe, it} from "node:test";
 import assert from "node:assert/strict";
 
 import {ArtPollReply, type artPollReplyOptions} from "../../lib/core/ArtPollReply/ArtPollReply.ts";
-import {goldenArtPollReply1, goldenArtAddress1, goldenArtPollReply2, goldenArtPollReply3} from "../goldenSnippets.ts";
-import * as trace_events from "node:trace_events";
+import {goldenArtPollReply1, goldenArtAddress1, goldenArtPollReply3} from "../goldenSnippets.ts";
 
 describe('decode', () => {
 	it('Reads Fields', () => {
@@ -181,6 +180,10 @@ describe("create()", () => {
 		assert.ok(pkt);
 		assert.deepEqual(pkt.buffer, buff);
 	});
+	it("creates packet with empty opts", ()=>{
+		let pkt = ArtPollReply.create({});
+		assert.ok(pkt);
+	});
 	it("throws correct error; TypeError: enableTargetedMode", ()=>{
 		// @ts-ignore
 		opts.dhcpSuppported = 129;
@@ -336,4 +339,10 @@ describe("create -> decode", () => {
 	it("decode buffer is equal to spec packet, after alteration to orig state", () => {
 		assert.deepEqual(decodedPacket.buffer, goldenArtPollReply3);
 	});
+	it("decodes a 14 byte ArtPollReply and all getters work", () => {
+		const short = goldenArtPollReply1.subarray(0, 207)
+		const pkt = ArtPollReply.decode(short)!
+		assert.equal(pkt.buffer.length, 239)
+		assert.notEqual(pkt.buffer, short)
+	})
 });

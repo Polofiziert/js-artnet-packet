@@ -2,7 +2,7 @@ import {describe, it} from "node:test";
 import assert from "node:assert/strict";
 
 import {ArtPoll, diagnosticMessagesModes} from "../../lib/core/ArtPoll.ts";
-import { goldenArtDmx1, goldenArtPoll1 } from "../goldenSnippets.ts";
+import { goldenArtPoll1 } from "../goldenSnippets.ts";
 import {priorityCodeNames} from "../../lib/constants/priorityCodes.ts";
 
 describe("Setter throws errors correct", () => {

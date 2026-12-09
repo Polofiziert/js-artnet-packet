@@ -1,6 +1,6 @@
 import {describe, it} from "node:test";
 import assert from "node:assert/strict";
-import {hex, ramp} from "./helper.ts";
+import {hex} from "./helper.ts";
 
 import { checkHeader, writeHeader } from "../lib/core/ArtnetPacket.ts"
 

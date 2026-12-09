@@ -1,16 +1,10 @@
-import {ArtPollReply} from "../../lib/core/ArtPollReply/ArtPollReply.ts";
+import { ArtPollReply } from "../../lib/core/ArtPollReply/ArtPollReply.ts";
 import {
 	failsafeStateNames,
 	indicatorStateNames,
 	paProgrammingAuthorityNames
 } from "../../lib/core/ArtPollReply/types.ts";
 import {nodeReportCodeNames} from "../../lib/constants/nodeReportCodes.ts";
-
-const funcNames = 				["ipAddress", 												"port", 					"versInfo", 					"netSwitch", 			"subSwitch", 				"oem", 						"ubeaVersion", 						"indicatorState", 		"paProgrammingAuthority", 	"normalFirmwareBoot", 	"rdmSupported", 			"ubeaPresent", 					"estaMan", 					"portName", 						"longName", 																							] as const satisfies readonly (keyof ArtPollReply)[];
-const funcErrType = 									["TypeError", 												"RangeError", 				"RangeError", 					"RangeError", 			"RangeError", 				"RangeError",				"RangeError", 						"TypeError", 			"TypeError",				"TypeError", 			"TypeError", 				"TypeError", 					"RangeError", 				"RangeError", 						"RangeError"];
-const funcErrValue = 							[ [900,-1,"Neo",-888, "127.0.22.d.d", "161.161.161.1312"], 	[-1, 65536, -455, "Timmi"], [-1, 65536, -455, "Hendrix"], 	[-1, 128, -455, "Geld"], [-1, 16, -2322, "Essen!"], [-1, 65536, -455, "Ich"], 	[-1, 256, -2444, 3333, "will!"], 	["off", 22, -1, 233.3],  ["off", 22, -1, 233.3],	[1, 222, "on", -3, 1.1], [2, -2222, "on", 1.22222], [3, 1.313155 ,-4444, "ADHS"], 	[-1, 65536, -455, "Ich"], 	["123456789abcdefghi", 33, -122.22], ["Die Befreiung der Arbeiterklasse muß das Werk der Arbeiterklasse selbst sein.", -33.4, -4444, 4344] ];
-const funcExpValue = 							[ ["127.0.0.1", "2.0.0.2", "10.123.254.111"], [0, 23, 9999, 6565, 65532], [0, 23, 9999, 6565, 65532], [0, 1, 127, 45], 	[0, 13, 15, 2], [0, 13, 15, 5], [0, 255, 23, 178], 	indicatorStateNames, paProgrammingAuthorityNames, 	[true, false],			[true, false], 	[true, false], [0, 333, 2222, 65532], 	["Port 1", "123456789abcdefg"],	["Hinter eines Baumes Rinde lebt die Made mit dem Kinde. Sie istd", "#zzzz Device is sleeping."]];
-
 
 export const accessorTestData = [
 	{

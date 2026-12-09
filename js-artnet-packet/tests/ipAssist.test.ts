@@ -1,6 +1,5 @@
 import {describe, it} from "node:test";
 import assert from "node:assert/strict";
-import {isIP} from "node:net";
 import {ipFromBuffer, ipToBuffer} from "../lib/utils/ipAssist.ts";
 import {goldenArtPollReply1} from "./goldenSnippets.ts";
 

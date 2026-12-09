@@ -1,10 +1,9 @@
-import {describe, it} from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 import { ArtDmx } from "../../lib/core/ArtDmx.ts";
 import { decode } from "../../lib/core/decode.ts";
 import type { UnknownPacket } from "../../lib/core/decode.ts";
-import { hex, ramp } from "../helper.ts";
 import {
     goldenArtDmx1,
     goldenArtIpProg1,
@@ -12,10 +11,9 @@ import {
     goldenArtPollReply1, goldenArtSync1,
     goldenNotAnArtnetPacket1
 } from "../goldenSnippets.ts";
-import * as buffer from "node:buffer";
-import {ArtPoll} from "../../lib/core/ArtPoll.ts";
-import {ArtPollReply} from "../../lib/core/ArtPollReply/ArtPollReply.ts";
-import {ArtSync} from "../../lib/core/ArtSync.ts";
+import { ArtPoll } from "../../lib/core/ArtPoll.ts";
+import { ArtPollReply } from "../../lib/core/ArtPollReply/ArtPollReply.ts";
+import { ArtSync } from "../../lib/core/ArtSync.ts";
 
 describe('decode() buffer router', () => {
     let artDmxBuf = Buffer.from(goldenArtDmx1);

@@ -6,6 +6,7 @@
 
 import { ID, OpCode } from './constants.ts'
 import { ArtDmx } from './ArtDmx.ts'
+import { ArtSync } from './ArtSync.ts'
 import { ArtPoll } from './ArtPoll.ts'
 import { ArtPollReply } from './ArtPollReply/ArtPollReply.ts'
 
@@ -22,7 +23,7 @@ export type UnknownPacket = { type: 'unknown'; opCode: number; buffer: Buffer }
  * From artPacketClasses a map named byOpCode will be filled.
  * Every ArtnetPacket Class needs the static field opCode, for this byOpcode map!
  */
-const artPacketClasses = { ArtDmx, ArtPoll, ArtPollReply };
+const artPacketClasses = { ArtDmx, ArtPoll, ArtPollReply, ArtSync };
 export type ArtPacketType = keyof typeof artPacketClasses // Iterates over artPacketClasses: Union of all types of ArtnetPacket Classes: ```type PacketType = "ArtDmx" | "ArtPoll" | "ArtSync" | ...```
 export type ArtPacketTypeMap = { // All Types of the ArtnetPacket Classes in one map/array a: Mapped Type: ```type PacketMap = {ArtDmx:  ArtDmx; ArtPoll: ArtPoll}```.
     [K in keyof typeof artPacketClasses]: InstanceType<(typeof artPacketClasses)[K]> // Iterates over artPacketClasses and takes the Name and Type of the Classes.

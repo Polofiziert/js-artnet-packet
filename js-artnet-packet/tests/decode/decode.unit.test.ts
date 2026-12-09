@@ -9,12 +9,13 @@ import {
     goldenArtDmx1,
     goldenArtIpProg1,
     goldenArtPoll1,
-    goldenArtPollReply1,
+    goldenArtPollReply1, goldenArtSync1,
     goldenNotAnArtnetPacket1
 } from "../goldenSnippets.ts";
 import * as buffer from "node:buffer";
 import {ArtPoll} from "../../lib/core/ArtPoll.ts";
 import {ArtPollReply} from "../../lib/core/ArtPollReply/ArtPollReply.ts";
+import {ArtSync} from "../../lib/core/ArtSync.ts";
 
 describe('decode() buffer router', () => {
     let artDmxBuf = Buffer.from(goldenArtDmx1);
@@ -29,6 +30,20 @@ describe('decode() buffer router', () => {
         assert.deepEqual(decodedBuffer, artDmxObj);
         assert.deepEqual(decodedBuffer.data, artDmxObj.data);
         assert.deepEqual(decodedBuffer.length, artDmxObj.length);
+    });
+
+    let artSyncBuf = Buffer.from(goldenArtSync1);
+    let artSyncObj = ArtSync.decode(artSyncBuf);
+
+    it('decodes a artSync buffer to an ArtSync Object', () => {
+        let decodedBuffer = decode(artSyncBuf);
+
+        assert.ok(decodedBuffer);
+        assert.ok(artSyncObj);
+        assert.deepEqual(typeof decodedBuffer, typeof artSyncObj);
+        assert.deepEqual(decodedBuffer, artSyncObj);
+        assert.deepEqual(decodedBuffer.aux1, artSyncObj.aux1);
+        assert.deepEqual(decodedBuffer.aux2, artSyncObj.aux2);
     });
 
     let artPollBuf = Buffer.from(goldenArtPoll1);

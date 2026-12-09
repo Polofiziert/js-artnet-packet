@@ -20,8 +20,6 @@ export abstract class ArtnetPacket {
     }
 }
 
-
-
 /**
  * Checks the Header of an Packet Buffer for correctness.
  * @param buf the buffer to check.

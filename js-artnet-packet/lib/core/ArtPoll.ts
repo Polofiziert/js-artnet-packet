@@ -76,6 +76,8 @@ export interface artPollOptions {
 export class ArtPoll extends ArtnetPacket {
     readonly type = 'ArtPoll' as const
     static readonly opCode = OpCodes.OpPoll;
+    readonly opCode = OpCodes.OpPoll;
+
 
     /**
      * Decodes the buffer if its correct and returns a new ArtPoll Obj if so.

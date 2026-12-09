@@ -67,19 +67,10 @@ export const OpCodes = Object.freeze({
     OpPoll: 0x2000,
     /** This is an ArtPollReply Packet. It contains device status information. */
     OpPollReply: 0x2100,
-    /** Diagnostics and data logging packet. */
-    OpDiagData: 0x2300,
-    /** This is an ArtCommand packet. It is used to send text based parameter commands. */
-    OpCommand: 0x2400,
-    /** This is an ArtDataRequest packet. It is used to request data such as products URLs. */
-    OpDataRequest: 0x2700,
-    /** This is an ArtDataReply packet. It is used to reply to ArtDataRequest packets. */
-    OpDataReply: 0x2800,
-    /** This is an ArtDmx data packet. It contains zero start code DMX512 information for a single Universe. */
-    OpOutput: 0x5000,
     /** This is an ArtDmx data packet. It contains zero start code DMX512 information for a single Universe. */
     OpDmx: 0x5000,
-    /** This is an ArtNzs data packet. It contains non-zero start code (except RDM) DMX512 information for a single Universe. */
+    /** This is an ArtSync data packet. It is used to force synchronous transfer of ArtDmx packets to a node’s output. */
+    OpSync: 0x5200,
 });
 
 /**

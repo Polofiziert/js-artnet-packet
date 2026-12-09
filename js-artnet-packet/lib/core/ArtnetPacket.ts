@@ -3,7 +3,7 @@
  * @author polofiziert
  * @version 0.0.1
  */
-import { ID, PROT_VER } from './constants.ts'
+import { ID, PROT_VER } from '../constants/index.ts'
 import {assertU16} from "../utils/assert.ts";
 
 

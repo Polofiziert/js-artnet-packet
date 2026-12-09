@@ -1,4 +1,3 @@
-
 /**
  * Transforms an Hex String to an Buffer.
  *

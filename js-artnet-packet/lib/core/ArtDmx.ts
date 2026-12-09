@@ -58,7 +58,59 @@ export interface artDmxOptions {
     data: Uint8Array
 }
 
-
+/**
+ * ## ArtDmx
+ *
+ * |       Entity      | Direction |        Action          |
+ * |-------------------|:---------:|:----------------------:|
+ * |     Controller    |  Receive  | Application Specific.  |
+ * |         --        |  Unicast  | Transmit Yes.          |
+ * |         --        | Broadcast | No.                    |
+ * |-------------------|:---------:|:----------------------:|
+ * |        Node       |  Receive  | Convert and Outputs to Output Port. |
+ * |         --        |  Unicast  | Transmit from converted Input Port.          |
+ * |         --        | Broadcast | No.                    |
+ * |-------------------|:---------:|:----------------------:|
+ * |    Media Server   |  Receive  | Application Specific.  |
+ * |         --        |  Unicast  | Transmit Yes.          |
+ * |         --        | Broadcast | No.                    |
+ * |-------------------|:---------:|:----------------------:|
+ *
+ * ArtDmx is the data packet used to transfer DMX512 data.
+ * The format is identical for:
+ * - Node to Controller
+ * - Node to Node
+ * - Controller to Node.
+ *
+ * The Data is output through the DMX O/I port corresponding to the Universe setting.
+ *
+ * In the absence of received ArtDmx packets, each DMX O/I port re-transmits the same frame continuously.
+ *
+ * The first complete DMX frame received at each input port is placed in an ArtDmx packet as above
+ * and transmitted as an ArtDmx packet containing the relevant Universe parameter.
+ *
+ * Each subsequent DMX frame containing new data (different length or different contents) is also transmitted as an ArtDmx packet.
+ * Nodes do not transmit ArtDmx for DMX512 inputs that have not received data since power on.
+ *
+ * However, an input that is active but not changing,
+ * will re-transmit the last valid ArtDmx packet at approximately 4-second intervals.
+ * (Note. In order to converge the needs of Art-Net and sACN it is recommended that Art-Net devices actually use a re-transmit time of 800mS to 1000mS).
+ *
+ * A DMX input that fails will not continue to transmit ArtDmx data.
+ *
+ *
+ * ### Unicast Subscription:
+ * ArtDmx packets must be unicast to subscribers of the specific universe contained in the ArtDmx packet.
+ *
+ * The transmitting device must regularly ArtPoll the network to detect any change in devices which are subscribed.
+ * Nodes that are subscribed will list the subscription universe in the ArtPollReply.
+ * Subscribed means any universes listed in either the Swin or Swout array.
+ *
+ * If there are no subscribers to a universe, the controller shall not send ArtDmx. There are
+ * no conditions in which broadcast is allowed.
+ *
+ * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec ArtDmx Packet definition - Page 62}
+ */
 export class ArtDmx extends ArtnetPacket {
     readonly type = 'ArtDmx' as const
     static readonly opCode = OpCodes.OpDmx;

@@ -218,6 +218,29 @@ export interface artPollReplyOptions {
 
 }
 
+/**
+ * ## ArtPollReply
+ *
+ * |       Entity      |      Direction     |                    Action                      |
+ * |-------------------|:------------------:|:----------------------------------------------:|
+ * |        All        |       Receive      | No Art-Net action.                             |
+ * |         --        |       Unicast      | Allowed.                                       |
+ * |         --        |      Broadcast     | Not Allowed.                                   |
+ *
+ * A device, in response to a Controller’s ArtPoll, sends the ArtPollReply.
+ *
+ * The device should wait for a random delay of up to 1s before sending the reply.
+ *
+ * This mechanism is intended to reduce packet bunching when scaling up to very large systems.
+ *
+ * ### Minimum Packet Length
+ * Consumers of ArtPollReply shall accept as valid a packet of length 207 (highlighted in grey below) bytes or larger.
+ * Any missing fields are assumed to be zero.
+ *
+ * This requirement is due to the fact that the length of ArtPollReply has increased over the life of the protocol.
+ *
+ * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec ArtPoll Packet definition - Page 25-33}
+ */
 export class ArtPollReply extends ArtnetPacket {
 	readonly type = 'ArtPollReply' as const
 	static readonly opCode = OpCodes.OpPollReply;

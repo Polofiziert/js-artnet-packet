@@ -4,13 +4,13 @@
  * @version 0.0.1
  */
 
-import { ID, OpCode } from './constants.ts'
+import { ID } from '../constants/index.ts'
+
 import { ArtDmx } from './ArtDmx.ts'
 import { ArtSync } from './ArtSync.ts'
 import { ArtPoll } from './ArtPoll.ts'
 import { ArtPollReply } from './ArtPollReply/ArtPollReply.ts'
 
-import { ArtnetPacket} from "./ArtnetPacket.ts";
 import {assertBuffer} from "../utils/assert.ts";
 
 export type UnknownPacket = { type: 'unknown'; opCode: number; buffer: Buffer }

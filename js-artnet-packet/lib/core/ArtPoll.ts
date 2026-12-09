@@ -6,12 +6,19 @@
 
 
 import { ArtnetPacket, writeHeader, checkHeader } from "./ArtnetPacket.ts";
-import {OpCodes, PriorityCodeNamesToCode, PriorityCodesToName, type PriorityCodeName, type PriorityCode } from '../constants/index.ts';
-import {assertU16, assertBoolean, assertStringEnum, assertPortAddress} from "../utils/assert.ts";
+import {
+    OpCodes,
+    PriorityCodeNamesToCode, PriorityCodesToName, priorityCodeNames,
+    type PriorityCodeName, type PriorityCode
+} from '../constants/index.ts';
+import { assertU16, assertBoolean, assertStringEnum, assertPortAddress } from "../utils/assert.ts";
 import { readBit, writeBit } from "../utils/writeBits.ts";
-import {priorityCodeNames} from "../constants/priorityCodes.ts";
+
+const ARTPOLL_MIN_LENGTH = 14;
+const ARTPOLL_LENGTH = 22;
 
 export const diagnosticMessagesModes = ["off", "broadcast", "unicast"] as const;
+
 /**
  * - Broadcast: Send me Diagnostics messages as broadcast.
  * - Unicast: Send me Diagnostics messages as unicast.
@@ -88,7 +95,14 @@ export class ArtPoll extends ArtnetPacket {
      * @throws RangeError
      */
     static decode(buf: Buffer): ArtPoll | null {
-        return checkHeader(buf, OpCodes.OpPoll, 14) ? new ArtPoll(buf) : null // TODO Think about handling pckates from older ProtVer, min lenth is 14, we read the full 22Bytes from artnet4. when we take such a 14byte buffer, the getters cant read and Throw!!!
+        if( checkHeader(buf, OpCodes.OpPoll, ARTPOLL_MIN_LENGTH) ) {
+            if(buf.length < ARTPOLL_LENGTH){
+                buf = Buffer.concat([buf], ARTPOLL_LENGTH); // copy, zero-padded
+            }
+            return new ArtPoll(buf);
+        }else{
+            return null;
+        }
     }
 
     /**
@@ -101,15 +115,15 @@ export class ArtPoll extends ArtnetPacket {
     static create(opts: artPollOptions): ArtPoll {
         assertBoolean(opts.enableTargetedMode ?? false, "opts.enableTargetedMode");
         assertBoolean(opts.enableVlcTransmission ?? false, "opts.enableVlcTransmission");
-        assertStringEnum(opts.diagnosticMessagesMode ?? "", diagnosticMessagesModes,"opts.sendDiagnosticMessages");
+        assertStringEnum(opts.diagnosticMessagesMode ?? "off", diagnosticMessagesModes,"opts.sendDiagnosticMessages");
         assertBoolean(opts.sendArtPollReplyOnChange ?? false, "opts.sendArtPollReplyOnChange");
-        assertStringEnum(opts.diagPriority ?? "", priorityCodeNames,"opts.diagPriority"); // TODO makes it senese?: pull list from Constants? make types?
+        assertStringEnum(opts.diagPriority ?? "DpAll", priorityCodeNames,"opts.diagPriority"); // TODO makes it senese?: pull list from Constants? make types?
         assertU16(opts.targetPortAddressTop ?? 0, "opts.targetPortAddressTop");
         assertU16(opts.targetPortAddressBottom ?? 0, "opts.targetPortAddressBottom");
         assertU16(opts.estaMan ?? 0, "opts.estaMan");
         assertU16(opts.oem ?? 0, "opts.oem");
 
-        const buf = Buffer.alloc(22); // Min Length of ArtPoll
+        const buf = Buffer.alloc(ARTPOLL_LENGTH);
         writeHeader(buf, OpCodes.OpPoll);
 
         const pkt = new ArtPoll(buf);

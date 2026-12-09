@@ -33,8 +33,8 @@ Bitwise AND ->       & 00000000 00001111  (15)      (0xf)
 */
 
 import { ArtnetPacket, writeHeader, checkHeader } from "./ArtnetPacket.ts";
-import { OpCode } from './constants.ts';
-import {assertByte, assertInt, assertNet, assertSubnet, assertUni, assertPortAddress, assertU16} from "../utils/assert.ts";
+import { OpCodes } from '../constants/index.ts';
+import { assertByte, assertInt, assertNet, assertSubnet, assertUni, assertPortAddress } from "../utils/assert.ts";
 
 /*
 TODO: Add field Table: (and replaye hardcoded fields)
@@ -61,7 +61,7 @@ export interface artDmxOptions {
 
 export class ArtDmx extends ArtnetPacket {
     readonly type = 'ArtDmx' as const
-    static readonly opCode = OpCode.ArtDmx;
+    static readonly opCode = OpCodes.OpDmx;
 
     /**
      * Decodes the buffer if its correct and returns a new ArtDmx Obj if so.
@@ -73,7 +73,7 @@ export class ArtDmx extends ArtnetPacket {
      */
     static decode(buf: Buffer): ArtDmx | null {
         // TODO check buffer for uneven data length. maybe fill up to make even? good idea? so when packet is reused to send something, a correct buffer is send?
-        return checkHeader(buf, OpCode.ArtDmx, 18) ? new ArtDmx(buf) : null
+        return checkHeader(buf, OpCodes.OpDmx, 18) ? new ArtDmx(buf) : null
     }
 
     /**
@@ -97,7 +97,7 @@ export class ArtDmx extends ArtnetPacket {
 
         if (len >= 2 && len <= 512 && len % 2 == 0) { // TODO: think about if dropping makes sense or just cutting the end of?
             const buf = Buffer.alloc(18 + len);
-            writeHeader(buf, OpCode.ArtDmx);
+            writeHeader(buf, OpCodes.OpDmx);
 
             buf.writeUInt16BE(len, 16);
             buf.set(opts.data, 18);

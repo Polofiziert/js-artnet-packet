@@ -1,4 +1,3 @@
-import {isIP, isIPv4} from "node:net";
 import { verifyMacAddress } from "./verify.ts";
 
 // First array entry is most significant byte of address.

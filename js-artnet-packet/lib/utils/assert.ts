@@ -4,8 +4,8 @@
  * @version 0.0.1
  */
 
-import {isIPv4} from "node:net";
-import {verifyLlrpUid, verifyMacAddress} from "./verify.ts";
+import { isIPv4 } from "node:net";
+import { verifyLlrpUid, verifyMacAddress } from "./verify.ts";
 
 /**
  * Asserts that the input v is a Array. Throws an Error if this is not the case.

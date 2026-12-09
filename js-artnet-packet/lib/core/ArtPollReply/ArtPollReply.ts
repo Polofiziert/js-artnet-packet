@@ -5,57 +5,47 @@
  */
 
 
-import {ArtnetPacket, checkHeader, writeHeader} from "../ArtnetPacket.ts";
+import { ArtnetPacket, checkHeader, writeHeader } from "../ArtnetPacket.ts";
 import {
 	OpCodes,
-	type PriorityCode,
-	type PriorityCodeName,
-	PriorityCodeNamesToCode,
-	PriorityCodesToName
+	NodeReportCodesToName, NodeReportCodeNamesToCode, NodeReportCodeNamesToMsg, nodeReportCodeNames,
+	type NodeReportCode, type NodeReportCodeName,
+	styleCodeNames, StyleCodeNamesToCode, StyleCodesToName,
+	type StyleCode, type StyleCodeName,
 } from '../../constants/index.ts';
 import {
 	assertArray,
 	assertBoolean,
 	assertByte, assertInt,
 	assertIPv4, assertLlrpUid, assertMacAddress,
-	assertNet, assertPortAddress, assertString,
+	assertNet, assertString,
 	assertStringEnum,
 	assertSubnet,
 	assertU16
 } from "../../utils/assert.ts";
-import {ipFromBuffer, ipToBuffer} from "../../utils/ipAssist.ts";
+import { ipFromBuffer, ipToBuffer } from "../../utils/ipAssist.ts";
 import {
 	IndicatorStateNameToCode, IndicatorStateToName, indicatorStateNames,
+	type IndicatorState, type IndicatorStateName,
 	paProgrammingAuthorityNames, PaProgrammingAuthorityToName, PaProgrammingAuthorityNameToCode,
+	type PaProgrammingAuthority, type PaProgrammingAuthorityName,
 	FailsafeStateToName, failsafeStateNames, FailsafeStateNameToCode,
+	type FailsafeStateName, type FailsafeState,
 	BackgroundQueuePolicyNameToCode, backgroundQueuePolicyNames, BackgroundQueuePolicyToName,
-} from "./types.ts";
-import {
-	type IndicatorState, type IndicatorStateName, type PaProgrammingAuthority,
-	type PaProgrammingAuthorityName,  type GoodOutputB, type PortTypes, type GoodInput,
-	type GoodOutputA, type FailsafeStateName, type FailsafeState,
-	type BackgroundQueuePolicyName, type BackgroundQueuePolicy
+	type BackgroundQueuePolicyName, type BackgroundQueuePolicy,
+	type PortTypes,
+	type GoodOutputA,
+	type GoodInput,
+	type GoodOutputB,
 } from "./types.ts";
 import {read2Bit, read5Bit, readBit, write2Bit, write5Bit, writeBit} from "../../utils/writeBits.ts";
 import {verifyNodeReportFormatted} from "../../utils/verify.ts";
-import {
-	type NodeReportCode,
-	type NodeReportCodeName,
-	type NodeReportMsgFull,
-	nodeReportCodeNames,
-	NodeReportCodeNamesToCode,
-	NodeReportCodeNamesToMsg, NodeReportCodeNamesToMsgFull, NodeReportCodesToName
-} from "../../constants/nodeReportCodes.ts";
-import {
-	type StyleCode,
-	type StyleCodeName,
-	styleCodeNames,
-	StyleCodeNamesToCode,
-	StyleCodesToName
-} from "../../constants/styleCodes.ts";
+
 import {macFromBuffer, macToBuffer} from "../../utils/macAssist.ts";
 import {llrpUidFromBuffer, llrpUidToBuffer} from "../../utils/llrpUidAssist.ts";
 
+const ARTPOLLREPLY_MIN_LENGTH = 207;
+const ARTPOLLREPLY_LENGTH = 239; // Min Length of ArtPoll 207, ArtNet4 normal length 229 + 10x filler = 239
 /*
 TODO: Add field Table:
 
@@ -167,7 +157,7 @@ const ArtPollFields = {
 	User:						{ offset: 225, type: 'u16BE' },
 	Refresh Rate:				{ offset: 227, type: 'u16BE' },
 	Background Queue Policy:	{ offset: 229, type: 'u8' },
-	Filler 10x: 				{ offset: 239, type: 'u8[10]' },
+	Filler 10x: 				{ offset: 230, type: 'u8[10]' },
 } as const
 
 const minLenth = 207
@@ -215,16 +205,16 @@ export interface artPollReplyOptions {
 	webConfigSupported?: boolean;
 	goodOutputB?: Array<GoodOutputB>;
 	failsafeState?: FailsafeStateName;
-	programmableFailsafeSupported: boolean;
-	rdmLlrpSupported: boolean;
-	portDirectionSwitchSupported: boolean;
-	rdmNetSupported: boolean;
-	rdmBackgroundQueueSupported: boolean;
-	rdmBackgroundDiscoverySwitchSupported: boolean;
-	defaultResponderUID: string;
-	userData: number;
-	refreshRate: number;
-	rdmBackgroundQueuePolicy: BackgroundQueuePolicyName | number;
+	programmableFailsafeSupported?: boolean;
+	rdmLlrpSupported?: boolean;
+	portDirectionSwitchSupported?: boolean;
+	rdmNetSupported?: boolean;
+	rdmBackgroundQueueSupported?: boolean;
+	rdmBackgroundDiscoverySwitchSupported?: boolean;
+	defaultResponderUID?: string;
+	userData?: number;
+	refreshRate?: number;
+	rdmBackgroundQueuePolicy?: BackgroundQueuePolicyName | number;
 
 }
 
@@ -242,7 +232,14 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @throws RangeError
 	 */
 	static decode(buf: Buffer): ArtPollReply | null {
-		return checkHeader(buf, OpCodes.OpPollReply, 207) ? new ArtPollReply(buf) : null // TODO Think about handling pckates from older ProtVer, min lenth is 14, we read the full 22Bytes from artnet4. when we take such a 14byte buffer, the getters cant read and Throw!!!
+		if( checkHeader(buf, OpCodes.OpPollReply, ARTPOLLREPLY_MIN_LENGTH) ) {
+			if(buf.length < ARTPOLLREPLY_LENGTH){
+				buf = Buffer.concat([buf], ARTPOLLREPLY_LENGTH); // copy, zero-padded
+			}
+			return new ArtPollReply(buf);
+		}else{
+			return null;
+		}
 	}
 
 	/**
@@ -254,8 +251,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 */
 	static create(opts: artPollReplyOptions): ArtPollReply {
 
-
-		const buf = Buffer.alloc(239); // Min Length of ArtPoll 207, ArtNet4 normal length 229 + 10x filler = 239
+		const buf = Buffer.alloc(ARTPOLLREPLY_LENGTH);
 		writeHeader(buf, OpCodes.OpPollReply, false);
 
 		const pkt = new ArtPollReply(buf);

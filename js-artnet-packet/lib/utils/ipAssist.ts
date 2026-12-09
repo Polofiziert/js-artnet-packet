@@ -1,4 +1,4 @@
-import {isIP, isIPv4} from "node:net";
+import { isIPv4 } from "node:net";
 
 // First array entry is most significant byte of address.
 

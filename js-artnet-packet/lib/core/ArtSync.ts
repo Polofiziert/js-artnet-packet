@@ -3,9 +3,9 @@
  * @author polofiziert
  * @version 0.0.1
  */
-import {ArtnetPacket, checkHeader, writeHeader} from "./ArtnetPacket.ts";
-import {OpCodes} from "../constants/index.ts";
-import {assertByte} from "../utils/assert.ts";
+import { ArtnetPacket, checkHeader, writeHeader } from "./ArtnetPacket.ts";
+import { OpCodes } from "../constants/index.ts";
+import { assertByte } from "../utils/assert.ts";
 
 
 export interface artSyncOptions {

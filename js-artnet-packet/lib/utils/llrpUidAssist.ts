@@ -1,5 +1,4 @@
-import {isIP, isIPv4} from "node:net";
-import {verifyLlrpUid, verifyMacAddress} from "./verify.ts";
+import { verifyLlrpUid } from "./verify.ts";
 
 // First array entry is most significant byte of address.
 

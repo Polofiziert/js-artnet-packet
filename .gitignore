@@ -1,6 +1,9 @@
 *.code-workspace
 *.DS_Store
 
+js-artnet-packet/dist/*
+js-artnet-packet/logs/*
+
 # Logs
 logs
 *.log

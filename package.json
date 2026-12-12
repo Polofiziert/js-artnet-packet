@@ -6,8 +6,14 @@
 	"scripts": {
 		"build": "tsup js-artnet-packet/lib/index.ts --format esm --dts --sourcemap --out-dir js-artnet-packet/dist --clean",
 		"dev": "tsup js-artnet-packet/lib/index.ts --watch --format esm --dts --sourcemap --out-dir js-artnet-packet/dist",
-		"test": "node --test",
+
+		"typecheck": "tsc --noEmit",
+		"lint": "pnpm --node-options='--experimental-strip-types' eslint --flag unstable_native_nodejs_ts_config ",
 		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"test": "node --test",
+		"check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
+
 		"coverage": "node --test --experimental-test-coverage",
 		"docs": "pnpm \\\n  --package=typedoc \\\n  --package=typedoc-plugin-markdown \\\n  --package=typescript@^6.0.3 \\\n  --package=@types/node \\\n  dlx typedoc \\\n  --plugin typedoc-plugin-markdown \\\n  --skipErrorChecking \\\n  --out ./docs/api \\\n  ./src/index.ts"
 	},
@@ -43,13 +49,17 @@
 		"Event"
 	],
 	"devDependencies": {
+		"@eslint/js": "^10.0.1",
 		"@types/node": "^26.6.6",
 		"@typescript/typescript6": "^6.0.2",
+		"@typescript/native": "npm:typescript@^7.0.2",
+		"eslint": "^10.17.0",
 		"prettier": "^3.10.2",
 		"tsup": "^9.0.0",
 		"typedoc": "^0.28.20",
 		"typedoc-plugin-markdown": "^4.14.1",
-		"typescript": "^7.0.2",
+		"typescript": "npm:@typescript/typescript6@^6.0.2",
+		"typescript-eslint": "^8.75.0",
 		"typescript-v6": "npm:typescript@^6.0.3"
 	},
 	"packageManager": "pnpm@10.30.1",

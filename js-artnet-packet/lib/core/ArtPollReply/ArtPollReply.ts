@@ -164,7 +164,7 @@ const minLenth = 207
 
  */
 
-export interface artPollReplyOptions {
+export interface ArtPollReplyOptions {
 	ipAddress?: string;
 	port?: number;
 	versInfo?: number;
@@ -272,7 +272,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @param opts Object of the options.
 	 * @returns {ArtPollReply | null} if options are malformed.
 	 */
-	static create(opts: artPollReplyOptions): ArtPollReply {
+	static create(opts: ArtPollReplyOptions): ArtPollReply {
 
 		const buf = Buffer.alloc(ARTPOLLREPLY_LENGTH);
 		writeHeader(buf, OpCodes.OpPollReply, false);

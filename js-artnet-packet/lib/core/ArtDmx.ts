@@ -55,7 +55,7 @@ const ArtDmxFields = {
 } as const
  */
 
-export interface artDmxOptions {
+export interface ArtDmxOptions {
     address?: PortAddressInput;
     physical?: number;
     sequence?: number;
@@ -139,7 +139,7 @@ export class ArtDmx extends ArtnetPacket {
      * @param opts Object of the options.
      * @returns ArtDmx or null if options are malformed.
      */
-    static create(opts: artDmxOptions): ArtDmx | null {
+    static create(opts: ArtDmxOptions): ArtDmx | null {
         let portAddress = paFromPortAddressInput(opts.address ?? 0, "ArtDmx opts.address");
 
 
@@ -413,9 +413,7 @@ export class ArtDmx extends ArtnetPacket {
     set data(channels: Uint8Array) {
         assertInt(channels.length, this.length, this.length, "new data length is longer than old data length: ", true);
         if(channels.length == this.length && channels.length % 2 == 0) {
-            let data = this.data;
-            data.set(channels);
-            this.buffer.set(data, 18);
+            this.buffer.set(channels, 18);
         }
     }
 
@@ -426,13 +424,11 @@ export class ArtDmx extends ArtnetPacket {
      * @param offset offset on the data array.
      */
     writeChannels(channels: Uint8Array, offset:number) {
-        assertInt(channels.length, 2, this.length, "new data length is longer than old data length: ", true);
+        assertInt(channels.length, 1, this.length, "new data length is longer than old data length: ");
         assertInt(offset+channels.length, 0, this.length, "offset and new Channel.length must be inside old Data length: ");
 
-        if(channels.length <= this.length && channels.length % 2 == 0 && offset+channels.length <= this.length) {
-            let data = this.data;
-            data.set(channels, offset);
-            this.buffer.set(data, 18);
+        if(channels.length <= this.length && offset+channels.length <= this.length) {
+            this.buffer.set(channels, 18+offset);
         }
     }
 

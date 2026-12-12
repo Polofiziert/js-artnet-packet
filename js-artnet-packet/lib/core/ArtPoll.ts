@@ -64,7 +64,7 @@ const minLenth = 22
          0  1  2  3  4  5  6  7     8  9   10 11   12   13   14 15   16 17   18 19   20 21
  */
 
-export interface artPollOptions {
+export interface ArtPollOptions {
     /** Targeted Mode: allows the ArtPoll to define a range of Port-Addresses. */
     enableTargetedMode?: boolean;
     /** VLC transmission. */
@@ -173,7 +173,7 @@ export class ArtPoll extends ArtnetPacket {
      * @param opts Object of the options.
      * @returns ArtPoll or null if options are malformed.
      */
-    static create(opts: artPollOptions): ArtPoll {
+    static create(opts: ArtPollOptions): ArtPoll {
 
         let portAddressTop = paFromPortAddressInput(opts.targetPortAddressTop ?? 32767, "ArtPoll opts.targetPortAddressTop");
         let portAddressBottom = paFromPortAddressInput(opts.targetPortAddressBottom ?? 0, "ArtPoll opts.targetPortAddressBottom");

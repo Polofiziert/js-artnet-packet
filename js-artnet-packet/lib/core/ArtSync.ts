@@ -8,7 +8,7 @@ import { OpCodes } from "../constants/index.ts";
 import { assertByte } from "../utils/assert.ts";
 
 
-export interface artSyncOptions {
+export interface ArtSyncOptions {
 	/** Transmit as zero. */
 	aux1?: number;
 	/** Transmit as zero. */
@@ -88,7 +88,7 @@ export class ArtSync extends ArtnetPacket {
 	 * @param opts Object of the options.
 	 * @returns {ArtSync | null} if options are malformed.
 	 */
-	static create(opts?: artSyncOptions): ArtSync {
+	static create(opts?: ArtSyncOptions): ArtSync {
 		if(opts){
 			assertByte(opts.aux1 ?? 0, "opts.aux1");
 			assertByte(opts.aux2 ?? 0, "opts.aux2");

@@ -82,7 +82,7 @@ export function splitPortAddress(portAddress: number, name?:string) {
 export function paFromPortAddressInput(portAddressInput: PortAddressInput, name:string) {
 	let portAddress = 0;
 	if(typeof portAddressInput === "number"){
-		assertPortAddress(portAddress, "splitPortAddress needs a Port-Address");
+		assertPortAddress(portAddressInput, "splitPortAddress needs a Port-Address");
 
 		portAddress = portAddressInput;
 	}else if(portAddressInput != undefined && (portAddressInput.net != undefined || portAddressInput.subnet != undefined || portAddressInput.universe != undefined)) {

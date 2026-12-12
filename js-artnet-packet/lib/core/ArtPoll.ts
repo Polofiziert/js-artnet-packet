@@ -11,8 +11,14 @@ import {
     PriorityCodeNamesToCode, PriorityCodesToName, priorityCodeNames,
     type PriorityCodeName, type PriorityCode
 } from '../constants/index.ts';
-import { assertU16, assertBoolean, assertStringEnum, assertPortAddress } from "../utils/assert.ts";
+import {
+    assertU16,
+    assertBoolean,
+    assertStringEnum,
+    assertPortAddress
+} from "../utils/assert.ts";
 import { readBit, writeBit } from "../utils/writeBits.ts";
+import {paFromPortAddressInput, type PortAddressInput} from "../utils/portAddress.ts";
 
 const ARTPOLL_MIN_LENGTH = 14;
 const ARTPOLL_LENGTH = 22;
@@ -71,9 +77,9 @@ export interface artPollOptions {
      * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec Table 5 - Page 53}. */
     diagPriority?: PriorityCodeName;
     /** Top of the range of Port-Addresses to be tested if Targeted Mode is active. */
-    targetPortAddressTop?: number;
+    targetPortAddressTop?: PortAddressInput;
     /** Bottom of the range of Port-Addresses to be tested if Targeted Mode is active. */
-    targetPortAddressBottom?: number;
+    targetPortAddressBottom?: PortAddressInput;
     /** The ESTA Manufacturer Code is assigned by ESTA and uniquely identifies the manufacturer that generated this packet. */
     estaMan?: number;
     /** The Oem code uniquely identifies the product sending this packet. */
@@ -168,15 +174,10 @@ export class ArtPoll extends ArtnetPacket {
      * @returns ArtPoll or null if options are malformed.
      */
     static create(opts: artPollOptions): ArtPoll {
-        assertBoolean(opts.enableTargetedMode ?? false, "opts.enableTargetedMode");
-        assertBoolean(opts.enableVlcTransmission ?? false, "opts.enableVlcTransmission");
-        assertStringEnum(opts.diagnosticMessagesMode ?? "off", diagnosticMessagesModes,"opts.sendDiagnosticMessages");
-        assertBoolean(opts.sendArtPollReplyOnChange ?? false, "opts.sendArtPollReplyOnChange");
-        assertStringEnum(opts.diagPriority ?? "DpAll", priorityCodeNames,"opts.diagPriority"); // TODO makes it senese?: pull list from Constants? make types?
-        assertU16(opts.targetPortAddressTop ?? 0, "opts.targetPortAddressTop");
-        assertU16(opts.targetPortAddressBottom ?? 0, "opts.targetPortAddressBottom");
-        assertU16(opts.estaMan ?? 0, "opts.estaMan");
-        assertU16(opts.oem ?? 0, "opts.oem");
+
+        let portAddressTop = paFromPortAddressInput(opts.targetPortAddressTop ?? 32767, "ArtPoll opts.targetPortAddressTop");
+        let portAddressBottom = paFromPortAddressInput(opts.targetPortAddressBottom ?? 0, "ArtPoll opts.targetPortAddressBottom");
+
 
         const buf = Buffer.alloc(ARTPOLL_LENGTH);
         writeHeader(buf, OpCodes.OpPoll);
@@ -187,8 +188,8 @@ export class ArtPoll extends ArtnetPacket {
         pkt.diagnosticMessagesMode = opts.diagnosticMessagesMode ?? "off";
         pkt.sendArtPollReplyOnChange = opts.sendArtPollReplyOnChange ?? false;
         pkt.diagPriority = opts.diagPriority ?? "DpAll";
-        pkt.targetPortAddressTop = opts.targetPortAddressTop ?? 0;
-        pkt.targetPortAddressBottom = opts.targetPortAddressBottom ?? 0;
+        pkt.targetPortAddressTop = portAddressTop;
+        pkt.targetPortAddressBottom = portAddressBottom;
         pkt.estaMan = opts.estaMan ?? 0;
         pkt.oem = opts.oem ?? 0;
 
@@ -506,10 +507,7 @@ export class ArtPoll extends ArtnetPacket {
     }
 
 
-    toJSON(key: string){
-        if(key && key in this){
-            return this[key as keyof ArtPoll];
-        }else{
+    toJSON(){
             let plainObject = {
                 type: this.type,
                 opCode: OpCodes.OpPoll,
@@ -526,7 +524,6 @@ export class ArtPoll extends ArtnetPacket {
                 buffer: Buffer.from(this.buffer)
             }
             return plainObject;
-        }
     }
 
 }

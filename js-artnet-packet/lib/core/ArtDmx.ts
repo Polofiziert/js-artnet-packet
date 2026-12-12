@@ -34,7 +34,15 @@ Bitwise AND ->       & 00000000 00001111  (15)      (0xf)
 
 import { ArtnetPacket, writeHeader, checkHeader } from "./ArtnetPacket.ts";
 import { OpCodes } from '../constants/index.ts';
-import { assertByte, assertInt, assertNet, assertSubnet, assertUni, assertPortAddress } from "../utils/assert.ts";
+import {
+    assertByte,
+    assertInt,
+    assertNet,
+    assertSubnet,
+    assertUni,
+    assertPortAddress
+} from "../utils/assert.ts";
+import {paFromPortAddressInput, type PortAddressInput, toPortAddress} from "../utils/portAddress.ts";
 
 /*
 TODO: Add field Table: (and replaye hardcoded fields)
@@ -48,11 +56,7 @@ const ArtDmxFields = {
  */
 
 export interface artDmxOptions {
-    net?: number;
-    subUni?: number;
-    subnet?: number;
-    universe?: number;
-    portAddress?: number;
+    address?: PortAddressInput;
     physical?: number;
     sequence?: number;
     data: Uint8Array
@@ -136,18 +140,13 @@ export class ArtDmx extends ArtnetPacket {
      * @returns ArtDmx or null if options are malformed.
      */
     static create(opts: artDmxOptions): ArtDmx | null {
-        assertNet(opts.net ?? 0, "opts.net");
-        assertByte(opts.subUni ?? 0, "opts.subUni");
-        assertSubnet(opts.subnet ?? 0, "opts.subnet");
-        assertUni(opts.universe ?? 0, "opts.universe");
-        assertPortAddress(opts.portAddress ?? 0, "opts.portAddress");
-        assertByte(opts.physical ?? 0, "opts.physical");
-        assertByte(opts.sequence ?? 0, "opts.sequence");
+        let portAddress = paFromPortAddressInput(opts.address ?? 0, "ArtDmx opts.address");
+
 
         const len = opts.data.length;                   // Zahl, 2..512
         assertInt(len, 2, 512, "The Length of the data Array", true)
 
-        if (len >= 2 && len <= 512 && len % 2 == 0) { // TODO: think about if dropping makes sense or just cutting the end of?
+        if (len >= 2 && len <= 512 && len % 2 == 0) {
             const buf = Buffer.alloc(18 + len);
             writeHeader(buf, OpCodes.OpDmx);
 
@@ -157,11 +156,7 @@ export class ArtDmx extends ArtnetPacket {
             const pkt = new ArtDmx(buf);
             pkt.physical = opts.physical ?? 0;
             pkt.sequence = opts.sequence ?? 0;
-            pkt.net = opts.net ?? 0;
-            pkt.subUni = opts.subUni ?? 0;
-            pkt.subnet = opts.subnet ?? 0;
-            pkt.universe = opts.universe ?? 0;
-            pkt.portAddress = opts.portAddress ?? 0;
+            pkt.portAddress = portAddress;
             return pkt;
         }
         return null;
@@ -176,7 +171,7 @@ export class ArtDmx extends ArtnetPacket {
      * @returns number
      */
     get protocolVersion(): number {
-        return  this.buffer.readUInt16BE(10);;
+        return  this.buffer.readUInt16BE(10);
     }
 
     /**
@@ -295,7 +290,7 @@ export class ArtDmx extends ArtnetPacket {
      * Sets the subnet-Number of the artDmx Packet.
      * Written and stored in the Buffer.
      *
-     * @param netNumber The middle 4-7 bits of the 15 bit Port-Address to which this packet is destined.
+     * @param subnet The middle 4-7 bits of the 15 bit Port-Address to which this packet is destined.
      * @throws RangeError
      */
     set subnet(subnet: number) {
@@ -325,7 +320,7 @@ export class ArtDmx extends ArtnetPacket {
      * Sets the universe-Number of the artDmx Packet.
      * Written and stored in the Buffer.
      *
-     * @param netNumber The lower 3-0 bits of the 15 bit Port-Address to which this packet is destined.
+     * @param universe The lower 3-0 bits of the 15 bit Port-Address to which this packet is destined.
      * @throws RangeError
      */
     set universe(universe: number) {
@@ -412,20 +407,36 @@ export class ArtDmx extends ArtnetPacket {
 
     /**
      * Sets an Uint8Array as new data for the encoded DMX512 Channels.
-     * New data length muss be smaller or equal to old data length. Create new Packet when bigger data is needed.
+     * New data length muss be equal to old data length. Create new Packet when bigger data is needed.
      * @param channels
      */
     set data(channels: Uint8Array) {
-        assertInt(channels.length, 2, this.length, "new data length is longer that old data length: ", true);
-        if(channels.length <= this.length && channels.length % 2 == 0) {
-            this.buffer.set(channels, 18);
+        assertInt(channels.length, this.length, this.length, "new data length is longer than old data length: ", true);
+        if(channels.length == this.length && channels.length % 2 == 0) {
+            let data = this.data;
+            data.set(channels);
+            this.buffer.set(data, 18);
         }
     }
 
-    toJSON(key: string){
-        if(key && key in this){
-            return this[key as keyof ArtDmx];
-        }else{
+    /**
+     * Sets partially new data at an offset on the encoded DMX512 Channels.
+     * New data length muss be smaller or equal to old data length. Create new Packet when bigger data is needed.
+     * @param channels the new data.
+     * @param offset offset on the data array.
+     */
+    writeChannels(channels: Uint8Array, offset:number) {
+        assertInt(channels.length, 2, this.length, "new data length is longer than old data length: ", true);
+        assertInt(offset+channels.length, 0, this.length, "offset and new Channel.length must be inside old Data length: ");
+
+        if(channels.length <= this.length && channels.length % 2 == 0 && offset+channels.length <= this.length) {
+            let data = this.data;
+            data.set(channels, offset);
+            this.buffer.set(data, 18);
+        }
+    }
+
+    toJSON(){
             let plainObject = {
                 type: this.type,
                 protocolVersion: this.protocolVersion,
@@ -441,7 +452,6 @@ export class ArtDmx extends ArtnetPacket {
                 buffer: Buffer.from(this.buffer)
             }
             return plainObject;
-        }
     }
 
 }

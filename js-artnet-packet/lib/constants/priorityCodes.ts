@@ -71,10 +71,11 @@ export const PriorityCodesToName = Object.freeze(
     ) as Record<PriorityCode, PriorityCodeName>
 );
 
+
 export function isPriorityCode(a: number): a is PriorityCode {
-    return !PriorityCodesToName[a as PriorityCode];
+    return Object.hasOwn(PriorityCodesToName, a);
 }
 
 export function isPriorityCodeName(a: string): a is PriorityCodeName {
-    return !PriorityCodeNamesToCode[a as PriorityCodeName];
+    return Object.hasOwn(PriorityCodeNamesToCode, a);
 }

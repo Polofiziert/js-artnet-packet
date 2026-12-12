@@ -6,6 +6,7 @@
 
 import { isIPv4 } from "node:net";
 import { verifyLlrpUid, verifyMacAddress } from "./verify.ts";
+import {type PortAddressInput} from "./portAddress.ts";
 
 /**
  * Asserts that the input v is a Array. Throws an Error if this is not the case.
@@ -26,7 +27,26 @@ export function assertArray(v: Array<unknown>, name: string, maxLength?: number)
 }
 
 /**
- * Asserts that the input v is a Boolean primitive. Throws an error if this is not the case.
+ * Asserts that the Input v is of Type PortAddressInput. Throws an Error of this is not the Case.
+ * @param v an PortAddressInput
+ * @param name the Name for the Error Message.
+ */
+export function assertPortAddressInput(v: PortAddressInput, name: string): void {
+
+    if(typeof v === "number"){
+        assertPortAddress(v, name + " portAddress");
+    }else if(v != undefined && (v.net != undefined || v.subnet != undefined || v.universe != undefined)) {
+        assertNet(v.net ?? 0, name + " {net: }");
+        assertSubnet(v.subnet ?? 0, name + " {subnet: }");
+        assertUni(v.universe ?? 0, name + " {universe: }");
+    }else{
+        throw new TypeError(`${name} must be Type PortAddressInput; received: "${v}" of Type ${typeof v}`);
+    }
+
+}
+
+/**
+ * Asserts that the Input v is a Boolean primitive. Throws an Error if this is not the Case.
  * @param v input variable.
  * @param name name of v for thrown error.
  * @throws TypeError
@@ -158,7 +178,7 @@ export const assertNet  = (v: number, name: string) => assertInt(v, 0, 127, name
  * @param name name of v for error.
  * @throws RangeError
  */
-export const assertSubnet  = (v: number, name: string) => assertInt(v, 0, 15, name + " has to be ArtNet Net of the Port-Address, therefore: ");   // 7 Bit
+export const assertSubnet  = (v: number, name: string) => assertInt(v, 0, 15, name + " has to be ArtNet Subnet of the Port-Address, therefore: ");   // 7 Bit
 
 
 /**
@@ -168,7 +188,7 @@ export const assertSubnet  = (v: number, name: string) => assertInt(v, 0, 15, na
  * @param name name of v for error.
  * @throws RangeError
  */
-export const assertUni  = (v: number, name: string) => assertInt(v, 0, 15, name + " has to be ArtNet Net of the Port-Address, therefore: ");   // 7 Bit
+export const assertUni  = (v: number, name: string) => assertInt(v, 0, 15, name + " has to be ArtNet Universe of the Port-Address, therefore: ");   // 7 Bit
 
 
 /**

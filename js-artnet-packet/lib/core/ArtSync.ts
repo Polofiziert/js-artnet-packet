@@ -150,10 +150,7 @@ export class ArtSync extends ArtnetPacket {
 	}
 
 
-	toJSON(key: string){
-		if(key && key in this){
-			return this[key as keyof ArtSync];
-		}else{
+	toJSON(){
 			let plainObject = {
 				type: this.type,
 				opCode: OpCodes.OpSync,
@@ -163,7 +160,6 @@ export class ArtSync extends ArtnetPacket {
 				buffer: Buffer.from(this.buffer)
 			}
 			return plainObject;
-		}
 	}
 
 }

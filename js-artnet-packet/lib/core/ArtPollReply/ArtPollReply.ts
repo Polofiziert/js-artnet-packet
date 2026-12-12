@@ -1722,10 +1722,7 @@ export class ArtPollReply extends ArtnetPacket {
 		}
 	}
 
-	toJSON(key: string){
-		if(key && key in this){
-			return this[key as keyof ArtPollReply];
-		}else{
+	toJSON(){
 			let plainObject = {
 				type: this.type,
 				opCode: OpCodes.OpPollReply,
@@ -1787,7 +1784,6 @@ export class ArtPollReply extends ArtnetPacket {
 				buffer: Buffer.from(this.buffer)
 			}
 			return plainObject;
-		}
 	}
 
 }

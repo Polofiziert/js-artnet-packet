@@ -51,7 +51,7 @@ describe("Setter throws errors correct", () => {
 				it("throws RangeError for wrong input: " + funcErrValue[i][j], () => {
 					assert.throws(
 						() => {
-							// @ts-ignore
+							// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
 							pkt[funcNames[i]] = funcErrValue[i][j];
 						},
 						{ name: funcErrType[i] },
@@ -95,7 +95,7 @@ describe("Setter writes correct, getter retrieves correct", () => {
 		describe(funcNames[i] + "", () => {
 			for (let j = 0; j < funcExpValue[i].length; j++) {
 				it("outputs expected on input: " + funcExpValue[i][j], () => {
-					// @ts-ignore
+					// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
 					pkt[funcNames[i]] = funcExpValue[i][j];
 					assert.equal(pkt[funcNames[i]], funcExpValue[i][j]);
 				});

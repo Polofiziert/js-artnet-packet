@@ -36,7 +36,7 @@ describe("Setter throws errors correct", () => {
 				it("throws RangeError for wrong input: " + funcErrValue[i][j], () => {
 					assert.throws(
 						() => {
-							// @ts-ignore
+							// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
 							artDmxPkt[funcNames[i]] = funcErrValue[i][j];
 						},
 						{ name: "RangeError" },
@@ -169,7 +169,7 @@ describe("Dmx data writes reads correct", () => {
 
 	describe("data Setter: On Correct input", () => {
 		it("writes and reads correct", () => {
-			let sampleData = Buffer.from(ramp(512));
+			const sampleData = Buffer.from(ramp(512));
 			artDmxPkt.data = sampleData;
 			assert.deepEqual(artDmxPkt.data, sampleData);
 			assert.deepEqual(artDmxPkt.length, artDmxPktLength1);
@@ -179,7 +179,7 @@ describe("Dmx data writes reads correct", () => {
 
 	describe("data Setter: On wrong input", () => {
 		it("throws an error, dataArray to long and uneven; 513", () => {
-			let sampleData = Buffer.from(ramp(513));
+			const sampleData = Buffer.from(ramp(513));
 
 			assert.throws(
 				() => {
@@ -189,7 +189,7 @@ describe("Dmx data writes reads correct", () => {
 			);
 		});
 		it("throws an error, dataArray to long and even; 524", () => {
-			let sampleData = Buffer.from(ramp(524));
+			const sampleData = Buffer.from(ramp(524));
 
 			assert.throws(
 				() => {
@@ -199,7 +199,7 @@ describe("Dmx data writes reads correct", () => {
 			);
 		});
 		it("throws an error, dataArray to short and uneven; 123", () => {
-			let sampleData = Buffer.from(ramp(123));
+			const sampleData = Buffer.from(ramp(123));
 
 			assert.throws(
 				() => {
@@ -209,7 +209,7 @@ describe("Dmx data writes reads correct", () => {
 			);
 		});
 		it("throws an error, dataArray to short and even; 124", () => {
-			let sampleData = Buffer.from(ramp(124));
+			const sampleData = Buffer.from(ramp(124));
 
 			assert.throws(
 				() => {
@@ -219,7 +219,7 @@ describe("Dmx data writes reads correct", () => {
 			);
 		});
 		it("throws an error, dataArray to way short and uneven; 1", () => {
-			let sampleData = Buffer.from(ramp(1));
+			const sampleData = Buffer.from(ramp(1));
 
 			assert.throws(
 				() => {
@@ -229,7 +229,7 @@ describe("Dmx data writes reads correct", () => {
 			);
 		});
 		it("throws an error, dataArray to short and even/odd debatable; 0", () => {
-			let sampleData = Buffer.from(ramp(0));
+			const sampleData = Buffer.from(ramp(0));
 
 			assert.throws(
 				() => {
@@ -242,20 +242,20 @@ describe("Dmx data writes reads correct", () => {
 
 	describe("write Channel Methode: On Correct input", () => {
 		it("writes and reads correct with corect length and offset; l128, o13", () => {
-			let sampleData = Buffer.from(ramp(128));
-			let offset = 13;
-			let sampleDataLength = sampleData.length;
-			let offsetEnd = offset + sampleDataLength;
+			const sampleData = Buffer.from(ramp(128));
+			const offset = 13;
+			const sampleDataLength = sampleData.length;
+			const offsetEnd = offset + sampleDataLength;
 
 			artDmxPkt.writeChannels(sampleData, offset);
 			assert.deepEqual(artDmxPkt.data.subarray(offset, offsetEnd), sampleData);
 			assert.deepEqual(artDmxPkt.length, artDmxPktLength1);
 		});
 		it("writes and reads correct with corect length and offset; l256, o44", () => {
-			let sampleData = Buffer.from(ramp(256));
-			let offset = 44;
-			let sampleDataLength = sampleData.length;
-			let offsetEnd = offset + sampleDataLength;
+			const sampleData = Buffer.from(ramp(256));
+			const offset = 44;
+			const sampleDataLength = sampleData.length;
+			const offsetEnd = offset + sampleDataLength;
 
 			artDmxPkt.writeChannels(sampleData, offset);
 			assert.deepEqual(artDmxPkt.data.subarray(offset, offsetEnd), sampleData);
@@ -266,8 +266,8 @@ describe("Dmx data writes reads correct", () => {
 
 	describe("write Channel Methode: On wrong input", () => {
 		it("throws an error, dataArray + offset to long; l413, o100", () => {
-			let sampleData = Buffer.from(ramp(413));
-			let offset = 100;
+			const sampleData = Buffer.from(ramp(413));
+			const offset = 100;
 
 			assert.throws(
 				() => {
@@ -277,8 +277,8 @@ describe("Dmx data writes reads correct", () => {
 			);
 		});
 		it("throws an error, dataArray + offset to long; l20, o100", () => {
-			let sampleData = Buffer.from(ramp(20));
-			let offset = 500;
+			const sampleData = Buffer.from(ramp(20));
+			const offset = 500;
 
 			assert.throws(
 				() => {

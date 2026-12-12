@@ -40,7 +40,7 @@ export function macFromBuffer(buf: Buffer, offset: number): string {
  */
 export function macToBuffer(buf: Buffer, mac: string, offset: number): void {
 	if (verifyMacAddress(mac)) {
-		let parts = mac.split(":");
+		const parts = mac.split(":");
 		buf.writeUInt8(parseInt("0x" + parts[0]), offset);
 		buf.writeUInt8(parseInt("0x" + parts[1]), offset + 1);
 		buf.writeUInt8(parseInt("0x" + parts[2]), offset + 2);

@@ -40,7 +40,7 @@ export function llrpUidFromBuffer(buf: Buffer, offset: number): string {
  */
 export function llrpUidToBuffer(buf: Buffer, uid: string, offset: number): void {
 	if (verifyLlrpUid(uid)) {
-		let parts = uid
+		const parts = uid
 			.matchAll(
 				/^([0-9A-Fa-f]{2})([0-9A-Fa-f]{2}):([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})$/g,
 			)

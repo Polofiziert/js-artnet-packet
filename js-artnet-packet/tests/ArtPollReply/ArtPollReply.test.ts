@@ -9,8 +9,8 @@ import { goldenArtPollReply1, goldenArtAddress1, goldenArtPollReply3 } from "../
 
 describe("decode", () => {
 	it("Reads Fields", () => {
-		let buff = Buffer.from(goldenArtPollReply3);
-		let pkt = ArtPollReply.decode(buff);
+		const buff = Buffer.from(goldenArtPollReply3);
+		const pkt = ArtPollReply.decode(buff);
 		assert.ok(pkt);
 		assert.equal(pkt.type, "ArtPollReply");
 		assert.equal(pkt.opCode, 0x2100);
@@ -177,13 +177,13 @@ describe("decode", () => {
 		assert.equal(pkt.refreshRate, 0);
 	});
 	it("takes buffer without a copy (Ownership as per Docu)", () => {
-		let buff = Buffer.from(goldenArtPollReply1);
+		const buff = Buffer.from(goldenArtPollReply1);
 		const pkt = ArtPollReply.decode(buff);
 		assert.ok(pkt);
 		assert.equal(pkt.buffer, buff); // same Referenz
 	});
 	it("Returns null on wrong OpCode", () => {
-		let buff = Buffer.from(goldenArtAddress1);
+		const buff = Buffer.from(goldenArtAddress1);
 		// buff.writeUInt16LE(0x2000, 8);
 		assert.equal(ArtPollReply.decode(buff), null);
 	});
@@ -191,15 +191,15 @@ describe("decode", () => {
 		assert.equal(ArtPollReply.decode(Buffer.alloc(17)), null);
 	});
 	it("Returns null on wrong ID", () => {
-		let buff = Buffer.from(goldenArtPollReply1);
+		const buff = Buffer.from(goldenArtPollReply1);
 		buff.writeUInt16LE(0x71, 2);
-		let p = ArtPollReply.decode(buff);
+		const p = ArtPollReply.decode(buff);
 		assert.equal(p, null);
 	});
 });
 
 describe("create()", () => {
-	let opts: ArtPollReplyOptions = {
+	const opts: ArtPollReplyOptions = {
 		ipAddress: "2.0.0.200",
 		port: 0x1936,
 		versInfo: 0x0103,
@@ -298,8 +298,8 @@ describe("create()", () => {
 		refreshRate: 0,
 	};
 	it("creates correct Buffer; Spec === Bytes", () => {
-		let pkt = ArtPollReply.create(opts);
-		let buff = Buffer.from(goldenArtPollReply3);
+		const pkt = ArtPollReply.create(opts);
+		const buff = Buffer.from(goldenArtPollReply3);
 		// let bufPkt = ArtPollReply.decode(buff);
 
 		// console.log(buff)
@@ -312,18 +312,18 @@ describe("create()", () => {
 		assert.deepEqual(pkt.buffer, buff);
 	});
 	it("creates packet with empty opts", () => {
-		let pkt = ArtPollReply.create({});
+		const pkt = ArtPollReply.create({});
 		assert.ok(pkt);
 	});
 	it("throws correct error; TypeError: enableTargetedMode", () => {
-		// @ts-ignore
+		// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
 		opts.dhcpSuppported = 129;
 		assert.throws(() => ArtPollReply.create(opts), { name: "TypeError" }); // ArtNet Header for Wrong OpCode
 	});
 });
 
 describe("create -> decode", () => {
-	let opts: ArtPollReplyOptions = {
+	const opts: ArtPollReplyOptions = {
 		ipAddress: "2.0.0.200",
 		port: 0x1936,
 		versInfo: 0x0103,
@@ -421,8 +421,8 @@ describe("create -> decode", () => {
 		userData: 0x0000,
 		refreshRate: 0,
 	};
-	let createdPacket = ArtPollReply.create(opts);
-	let decodedPacket = ArtPollReply.decode(goldenArtPollReply3);
+	const createdPacket = ArtPollReply.create(opts);
+	const decodedPacket = ArtPollReply.decode(goldenArtPollReply3);
 
 	assert.ok(createdPacket);
 	assert.ok(decodedPacket);

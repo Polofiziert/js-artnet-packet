@@ -14,20 +14,20 @@ console.log(isIP(ip2));
 
 describe("ipFromBuffer", () => {
 	it("reads correct ip from buffer", () => {
-		let buffer = Buffer.alloc(16);
+		const buffer = Buffer.alloc(16);
 		buffer.writeUInt8(2, 3);
 		buffer.writeUInt8(11, 4);
 		buffer.writeUInt8(45, 5);
 		buffer.writeUInt8(112, 6);
 
-		let ip = ipFromBuffer(buffer, 3);
+		const ip = ipFromBuffer(buffer, 3);
 		assert.ok(ip);
 		assert.deepEqual(ip, "2.11.45.112");
 	});
 	it("reads correct ip from golden buffer", () => {
-		let buffer = Buffer.from(goldenArtPollReply1);
+		const buffer = Buffer.from(goldenArtPollReply1);
 
-		let ip = ipFromBuffer(buffer, 10);
+		const ip = ipFromBuffer(buffer, 10);
 		assert.ok(ip);
 		assert.deepEqual(ip, "192.168.1.100"); // c0 a8 01 64
 	});
@@ -35,20 +35,20 @@ describe("ipFromBuffer", () => {
 
 describe("ipToBuffer", () => {
 	it("writes correct ip from buffer", () => {
-		let buf = Buffer.alloc(36);
+		const buf = Buffer.alloc(36);
 		ipToBuffer(buf, "10.0.2.111", 15);
 
-		let ip = ipFromBuffer(buf, 15);
+		const ip = ipFromBuffer(buf, 15);
 		assert.ok(ip);
 		assert.deepEqual(ip, "10.0.2.111");
 	});
 	it("reads correct ip from golden buffer", () => {
-		let bufferExpected = Buffer.from(goldenArtPollReply1);
-		let bufferActual = Buffer.alloc(goldenArtPollReply1.length);
+		const bufferExpected = Buffer.from(goldenArtPollReply1);
+		const bufferActual = Buffer.alloc(goldenArtPollReply1.length);
 
 		ipToBuffer(bufferActual, "192.168.1.100", 10);
-		let ipActual = ipFromBuffer(bufferActual, 10);
-		let ipExpected = ipFromBuffer(bufferExpected, 10);
+		const ipActual = ipFromBuffer(bufferActual, 10);
+		const ipExpected = ipFromBuffer(bufferExpected, 10);
 
 		assert.ok(ipActual);
 		assert.ok(ipExpected);

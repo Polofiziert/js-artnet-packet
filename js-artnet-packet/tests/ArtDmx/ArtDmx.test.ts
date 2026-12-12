@@ -7,8 +7,8 @@ import { goldenArtDmx1, goldenArtPollReply1 } from "../goldenSnippets.ts";
 
 describe("decode", () => {
 	it("Reads Fields", () => {
-		let buff = Buffer.from(goldenArtDmx1);
-		let p = ArtDmx.decode(buff);
+		const buff = Buffer.from(goldenArtDmx1);
+		const p = ArtDmx.decode(buff);
 		assert.ok(p);
 		assert.equal(p.type, "ArtDmx");
 		assert.equal(p.sequence, 1);
@@ -19,13 +19,13 @@ describe("decode", () => {
 		assert.equal(p.portAddress, 0x00);
 	});
 	it("takes buffer without a copy (Ownership as per Docu)", () => {
-		let buff = Buffer.from(goldenArtDmx1);
+		const buff = Buffer.from(goldenArtDmx1);
 		const pkt = ArtDmx.decode(buff);
 		assert.ok(pkt);
 		assert.equal(pkt.buffer, buff); // same Referenz
 	});
 	it("Returns null on wrong OpCode", () => {
-		let buff = Buffer.from(goldenArtPollReply1);
+		const buff = Buffer.from(goldenArtPollReply1);
 		// buff.writeUInt16LE(0x2000, 8);
 		assert.equal(ArtDmx.decode(buff), null);
 	});
@@ -33,15 +33,15 @@ describe("decode", () => {
 		assert.equal(ArtDmx.decode(Buffer.alloc(17)), null);
 	});
 	it("Returns null on wrong ID", () => {
-		let buff = Buffer.from(goldenArtDmx1);
+		const buff = Buffer.from(goldenArtDmx1);
 		buff.writeUInt16LE(0x71, 2);
-		let p = ArtDmx.decode(buff);
+		const p = ArtDmx.decode(buff);
 		assert.equal(p, null);
 	});
 });
 
 describe("create()", () => {
-	let opts: ArtDmxOptions = {
+	const opts: ArtDmxOptions = {
 		address: {
 			net: 0,
 			subnet: 0,
@@ -52,8 +52,8 @@ describe("create()", () => {
 		data: new Uint8Array(512),
 	};
 	it("creates correct Buffer; Spec === Bytes", () => {
-		let dmx = ArtDmx.create(opts);
-		let buff = Buffer.from(goldenArtDmx1);
+		const dmx = ArtDmx.create(opts);
+		const buff = Buffer.from(goldenArtDmx1);
 
 		assert.ok(dmx);
 		assert.deepEqual(dmx.buffer, buff);
@@ -113,15 +113,15 @@ describe("create()", () => {
 });
 
 describe("create -> decode", () => {
-	let opts: ArtDmxOptions = {
+	const opts: ArtDmxOptions = {
 		address: 12,
 		physical: 0,
 		sequence: 1,
 		data: new Uint8Array(512),
 	};
 
-	let createdPacket = ArtDmx.create(opts);
-	let decodedPacket = ArtDmx.decode(goldenArtDmx1);
+	const createdPacket = ArtDmx.create(opts);
+	const decodedPacket = ArtDmx.decode(goldenArtDmx1);
 
 	assert.ok(createdPacket);
 	assert.ok(decodedPacket);

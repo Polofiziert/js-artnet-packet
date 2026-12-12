@@ -6,8 +6,8 @@ import { goldenArtPoll1, goldenArtPollReply1 } from "../goldenSnippets.ts";
 
 describe("decode", () => {
 	it("Reads Fields", () => {
-		let buff = Buffer.from(goldenArtPoll1);
-		let p = ArtPoll.decode(buff);
+		const buff = Buffer.from(goldenArtPoll1);
+		const p = ArtPoll.decode(buff);
 		assert.ok(p);
 		assert.equal(p.type, "ArtPoll");
 		assert.equal(p.protocolVersion, 14);
@@ -22,13 +22,13 @@ describe("decode", () => {
 		assert.equal(p.oem, 0xffff);
 	});
 	it("takes buffer without a copy (Ownership as per Docu)", () => {
-		let buff = Buffer.from(goldenArtPoll1);
+		const buff = Buffer.from(goldenArtPoll1);
 		const pkt = ArtPoll.decode(buff);
 		assert.ok(pkt);
 		assert.equal(pkt.buffer, buff); // same Referenz
 	});
 	it("Returns null on wrong OpCode", () => {
-		let buff = Buffer.from(goldenArtPollReply1);
+		const buff = Buffer.from(goldenArtPollReply1);
 		// buff.writeUInt16LE(0x2000, 8);
 		assert.equal(ArtPoll.decode(buff), null);
 	});
@@ -36,15 +36,15 @@ describe("decode", () => {
 		assert.equal(ArtPoll.decode(Buffer.alloc(17)), null);
 	});
 	it("Returns null on wrong ID", () => {
-		let buff = Buffer.from(goldenArtPoll1);
+		const buff = Buffer.from(goldenArtPoll1);
 		buff.writeUInt16LE(0x71, 2);
-		let p = ArtPoll.decode(buff);
+		const p = ArtPoll.decode(buff);
 		assert.equal(p, null);
 	});
 });
 
 describe("create()", () => {
-	let opts: ArtPollOptions = {
+	const opts: ArtPollOptions = {
 		enableTargetedMode: false,
 		enableVlcTransmission: true,
 		diagnosticMessagesMode: "broadcast",
@@ -56,42 +56,42 @@ describe("create()", () => {
 		oem: 0xffff,
 	};
 	it("creates correct Buffer; Spec === Bytes", () => {
-		let pkt = ArtPoll.create(opts);
-		let buff = Buffer.from(goldenArtPoll1);
+		const pkt = ArtPoll.create(opts);
+		const buff = Buffer.from(goldenArtPoll1);
 		assert.ok(pkt);
 		assert.deepEqual(pkt.buffer, buff);
 	});
 	it("creates packet with empty opts", () => {
-		let pkt = ArtPoll.create({});
+		const pkt = ArtPoll.create({});
 		assert.ok(pkt);
 	});
 	it("throws correct error; TypeError: enableTargetedMode", () => {
-		// @ts-ignore
+		// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
 		opts.enableTargetedMode = 129;
 		assert.throws(() => ArtPoll.create(opts), { name: "TypeError" });
 	});
 	it("throws correct error; TypeError: enableVlcTransmission", () => {
-		// @ts-ignore
+		// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
 		opts.enableVlcTransmission = 2;
 		assert.throws(() => ArtPoll.create(opts), { name: "TypeError" });
 	});
 	it("throws correct error; TypeError: sendDiagnosticMessages", () => {
-		// @ts-ignore
+		// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
 		opts.diagnosticMessagesMode = -1;
 		assert.throws(() => ArtPoll.create(opts), { name: "TypeError" });
 	});
 	it("throws correct error; TypeError: sendDiagnosticMessages", () => {
-		// @ts-ignore
+		// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
 		opts.diagnosticMessagesMode = "multicast";
 		assert.throws(() => ArtPoll.create(opts), { name: "TypeError" });
 	});
 	it("throws correct error; TypeError: sendArtPollReplyOnChange", () => {
-		// @ts-ignore
+		// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
 		opts.sendArtPollReplyOnChange = 0x345;
 		assert.throws(() => ArtPoll.create(opts), { name: "TypeError" });
 	});
 	it("throws correct error; TypeError: diagPriority", () => {
-		// @ts-ignore
+		// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
 		opts.diagPriority = "DpImportant";
 		assert.throws(() => ArtPoll.create(opts), { name: "TypeError" });
 	});
@@ -114,7 +114,7 @@ describe("create()", () => {
 });
 
 describe("create -> decode", () => {
-	let opts: ArtPollOptions = {
+	const opts: ArtPollOptions = {
 		enableTargetedMode: false,
 		enableVlcTransmission: true,
 		diagnosticMessagesMode: "broadcast",
@@ -125,8 +125,8 @@ describe("create -> decode", () => {
 		estaMan: 0xffff,
 		oem: 0xffff,
 	};
-	let createdPacket = ArtPoll.create(opts);
-	let decodedPacket = ArtPoll.decode(goldenArtPoll1);
+	const createdPacket = ArtPoll.create(opts);
+	const decodedPacket = ArtPoll.decode(goldenArtPoll1);
 
 	assert.ok(createdPacket);
 	assert.ok(decodedPacket);

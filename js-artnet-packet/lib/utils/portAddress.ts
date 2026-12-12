@@ -68,9 +68,9 @@ export function toPortAddress(
  */
 export function splitPortAddress(portAddress: number, name?: string) {
 	assertPortAddress(portAddress, name + " splitPortAddress needs a Port-Address");
-	let net = (portAddress >> 8) & 0x7f; // portAddress 0b0 xxx xxxx 0000 0000 >> 8 => 0b 0000 0000 0xxx xxxx & 0b 0000 0000 0111 1111 = 0b0xxx xxxx = net
-	let subnet = (portAddress >> 4) & 0x0f; // portAddress 0b0 000 0000 xxxx 0000 >> 4 => 0b 0000 0000 0000 xxxx & 0b 0000 0000 0000 1111 = 0b0xxxx = subnet
-	let universe = portAddress & 0x0f; // portAddress 0b0 000 0000 0000 xxxx >> 0 => 0b 0000 0000 0000 xxxx & 0b 0000 0000 0000 1111 = 0b0xxxx = universe
+	const net = (portAddress >> 8) & 0x7f; // portAddress 0b0 xxx xxxx 0000 0000 >> 8 => 0b 0000 0000 0xxx xxxx & 0b 0000 0000 0111 1111 = 0b0xxx xxxx = net
+	const subnet = (portAddress >> 4) & 0x0f; // portAddress 0b0 000 0000 xxxx 0000 >> 4 => 0b 0000 0000 0000 xxxx & 0b 0000 0000 0000 1111 = 0b0xxxx = subnet
+	const universe = portAddress & 0x0f; // portAddress 0b0 000 0000 0000 xxxx >> 0 => 0b 0000 0000 0000 xxxx & 0b 0000 0000 0000 1111 = 0b0xxxx = universe
 
 	return { net: net, subnet: subnet, universe: universe };
 }
@@ -89,10 +89,10 @@ export function paFromPortAddressInput(portAddressInput: PortAddressInput, name:
 
 		portAddress = portAddressInput;
 	} else if (
-		portAddressInput != undefined &&
-		(portAddressInput.net != undefined ||
-			portAddressInput.subnet != undefined ||
-			portAddressInput.universe != undefined)
+		portAddressInput !== undefined &&
+		(portAddressInput.net !== undefined ||
+			portAddressInput.subnet !== undefined ||
+			portAddressInput.universe !== undefined)
 	) {
 		portAddress = toPortAddress(
 			portAddressInput.net ?? portAddress,

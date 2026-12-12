@@ -574,7 +574,7 @@ export class ArtPollReply extends ArtnetPacket {
 
 	/** Gets the State of the Indicator of the Device sending the Packet. */
 	get indicatorState(): IndicatorStateName {
-		let readValue = read2Bit(this.buffer, 23, 6);
+		const readValue = read2Bit(this.buffer, 23, 6);
 		if (IndicatorStateToName[readValue as IndicatorState]) {
 			return IndicatorStateToName[readValue as IndicatorState];
 		} else {
@@ -588,7 +588,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 */
 	set indicatorState(indicatorState: IndicatorStateName) {
 		assertStringEnum(indicatorState, indicatorStateNames, "indicatorState");
-		let indicatorStateCode = IndicatorStateNameToCode[indicatorState];
+		const indicatorStateCode = IndicatorStateNameToCode[indicatorState];
 		write2Bit(this.buffer, 23, 6, indicatorStateCode);
 	}
 
@@ -598,7 +598,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * The Port-Address Programming Authority defines who can change the Port-Addresses of a Device. I.e.: Can you only change the Port-Address of PortX on NodeY on the FrontPanel?
 	 */
 	get paProgrammingAuthority(): PaProgrammingAuthorityName {
-		let readValue = read2Bit(this.buffer, 23, 4);
+		const readValue = read2Bit(this.buffer, 23, 4);
 		if (PaProgrammingAuthorityToName[readValue as PaProgrammingAuthority]) {
 			return PaProgrammingAuthorityToName[readValue as PaProgrammingAuthority];
 		} else {
@@ -609,7 +609,7 @@ export class ArtPollReply extends ArtnetPacket {
 	/** Sets the Port-Address Programming Authority of the Device sending the Packet. */
 	set paProgrammingAuthority(paProgAuthority: PaProgrammingAuthorityName) {
 		assertStringEnum(paProgAuthority, paProgrammingAuthorityNames, "paProgrammingAuthority");
-		let paProgrammingAuthorityCode = PaProgrammingAuthorityNameToCode[paProgAuthority];
+		const paProgrammingAuthorityCode = PaProgrammingAuthorityNameToCode[paProgAuthority];
 		write2Bit(this.buffer, 23, 4, paProgrammingAuthorityCode);
 	}
 
@@ -758,8 +758,8 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @returns Name (Mnemonic) of the Node Report Code.
 	 */
 	get nodeReport(): NodeReportCodeName {
-		let reportCode = this.nodeReportCode;
-		let reportName = NodeReportCodesToName[reportCode as NodeReportCode];
+		const reportCode = this.nodeReportCode;
+		const reportName = NodeReportCodesToName[reportCode as NodeReportCode];
 
 		return reportName;
 	}
@@ -777,8 +777,8 @@ export class ArtPollReply extends ArtnetPacket {
 	set nodeReport(reportName: NodeReportCodeName) {
 		assertStringEnum(reportName, nodeReportCodeNames, "nodeReport");
 
-		let reportCode = NodeReportCodeNamesToCode[reportName];
-		let reportMsg = NodeReportCodeNamesToMsg[reportName];
+		const reportCode = NodeReportCodeNamesToCode[reportName];
+		const reportMsg = NodeReportCodeNamesToMsg[reportName];
 
 		this.nodeReportCode = reportCode;
 		this.nodeReportMsg = reportMsg;
@@ -834,11 +834,11 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec | Table 3 – NodeReport Codes - Page 23}
 	 */
 	get nodeReportCode(): number {
-		let report = this.nodeReportRaw;
+		const report = this.nodeReportRaw;
 
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
-			let reportArray = report.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ ]*)/gm).toArray(); // TODO extract the RegEx
+			const reportArray = report.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ ]*)/gm).toArray(); // TODO extract the RegEx
 			return parseInt(reportArray[0][1]); // Return just xxxx from #xxxx [yyyy] zzzzz
 		}
 		return 0;
@@ -857,11 +857,11 @@ export class ArtPollReply extends ArtnetPacket {
 
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
-			let reportArray = report
+			const reportArray = report
 				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
 				.toArray();
 
-			let codeString = code.toString().padStart(4, "0"); // 1 -> 0001
+			const codeString = code.toString().padStart(4, "0"); // 1 -> 0001
 			report = "#" + codeString + " [" + reportArray[0][2] + "] " + reportArray[0][3];
 
 			this.nodeReportRaw = report;
@@ -878,11 +878,11 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec | Table 3 – NodeReport Codes - Page 23}
 	 */
 	get nodeReportCounter(): number {
-		let report = this.nodeReportRaw;
+		const report = this.nodeReportRaw;
 
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
-			let reportArray = report
+			const reportArray = report
 				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
 				.toArray();
 			return parseInt(reportArray[0][2]); // Return just xxxx from #xxxx [yyyy] zzzzz
@@ -901,11 +901,11 @@ export class ArtPollReply extends ArtnetPacket {
 
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
-			let reportArray = report
+			const reportArray = report
 				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
 				.toArray();
 
-			let counterString = counter.toString().padStart(4, "0"); // 1 -> 0001
+			const counterString = counter.toString().padStart(4, "0"); // 1 -> 0001
 			report = "#" + reportArray[0][1] + " [" + counterString + "] " + reportArray[0][3];
 
 			this.nodeReportRaw = report;
@@ -929,11 +929,11 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec | Table 3 – NodeReport Codes - Page 23}
 	 */
 	get nodeReportMsg(): string {
-		let report = this.nodeReportRaw;
+		const report = this.nodeReportRaw;
 
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
-			let reportArray = report
+			const reportArray = report
 				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
 				.toArray();
 			return reportArray[0][3]; // Return just xxxx from #xxxx [yyyy] zzzzz
@@ -955,7 +955,7 @@ export class ArtPollReply extends ArtnetPacket {
 
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
-			let reportArray = report
+			const reportArray = report
 				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
 				.toArray();
 
@@ -998,10 +998,10 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Each Entry of the Array is an Obj representing a Port of the Device.
 	 */
 	get portTypes(): Array<PortTypes> {
-		let arr: Array<PortTypes> = [];
+		const arr: Array<PortTypes> = [];
 
 		for (let i = 0; i < 4; i++) {
-			let portType: PortTypes = { canInput: false, canOutput: false, portProtocol: 0 };
+			const portType: PortTypes = { canInput: false, canOutput: false, portProtocol: 0 };
 			portType.canInput = readBit(this.buffer, 174 + i, 7);
 			portType.canOutput = readBit(this.buffer, 174 + i, 6);
 			portType.portProtocol = read5Bit(this.buffer, 174 + i, 0);
@@ -1042,10 +1042,10 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Each Entry of the Array is an Obj representing a Port of the Device.
 	 */
 	get goodInput(): Array<GoodInput> {
-		let arr: Array<GoodInput> = [];
+		const arr: Array<GoodInput> = [];
 
 		for (let i = 0; i < 4; i++) {
-			let goodInput: GoodInput = {
+			const goodInput: GoodInput = {
 				dataReceived: false,
 				dmxTestPackets: false,
 				dmxSipPackets: false,
@@ -1106,10 +1106,10 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Each Entry of the Array is an Obj representing a Port of the Device.
 	 */
 	get goodOutputA(): Array<GoodOutputA> {
-		let arr: Array<GoodOutputA> = [];
+		const arr: Array<GoodOutputA> = [];
 
 		for (let i = 0; i < 4; i++) {
-			let goodOutputA: GoodOutputA = {
+			const goodOutputA: GoodOutputA = {
 				dataTransmitted: false,
 				dmxTestPackets: false,
 				dmxSipPackets: false,
@@ -1174,10 +1174,10 @@ export class ArtPollReply extends ArtnetPacket {
 	 * It describes the Universe of this Port in Input Mode. I.e.: The universe it will attest its incoming Data to.
 	 */
 	get swIn(): Array<number> {
-		let arr: Array<number> = [];
+		const arr: Array<number> = [];
 
 		for (let i = 0; i < 4; i++) {
-			let swIn = this.buffer.readUInt8(186 + i);
+			const swIn = this.buffer.readUInt8(186 + i);
 			arr.push(swIn);
 		}
 
@@ -1211,10 +1211,10 @@ export class ArtPollReply extends ArtnetPacket {
 	 * It describes the Universe of this Port in Output Mode. I.e.: The universe it will Output.
 	 */
 	get swOut(): Array<number> {
-		let arr: Array<number> = [];
+		const arr: Array<number> = [];
 
 		for (let i = 0; i < 4; i++) {
-			let swOut = this.buffer.readUInt8(190 + i);
+			const swOut = this.buffer.readUInt8(190 + i);
 			arr.push(swOut);
 		}
 
@@ -1271,7 +1271,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Each Entry of the Array corresponds to a Macro Key 1-8 of the Device.
 	 */
 	get swMacro(): Array<boolean> {
-		let arr: Array<boolean> = [];
+		const arr: Array<boolean> = [];
 
 		for (let i = 0; i < 8; i++) {
 			arr.push(readBit(this.buffer, 195, i));
@@ -1310,7 +1310,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Each Entry of the Array corresponds to a Remote Trigger 1-8 of the Device.
 	 */
 	get swRemote(): Array<boolean> {
-		let arr: Array<boolean> = [];
+		const arr: Array<boolean> = [];
 
 		for (let i = 0; i < 8; i++) {
 			arr.push(readBit(this.buffer, 196, i));
@@ -1345,7 +1345,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec Table 4 - Page 24}
 	 */
 	get style(): StyleCodeName {
-		let readValue = this.buffer[200];
+		const readValue = this.buffer[200];
 		if (StyleCodesToName[readValue as StyleCode]) {
 			return StyleCodesToName[readValue as StyleCode];
 		} else {
@@ -1360,9 +1360,9 @@ export class ArtPollReply extends ArtnetPacket {
 	 */
 	set style(style: StyleCodeName) {
 		assertStringEnum(style, styleCodeNames, "style");
-		let styleCode = StyleCodeNamesToCode[style];
+		const styleCode = StyleCodeNamesToCode[style];
 		// this.buffer.writeUInt16BE(styleCode, 12);
-		let hexMask = 0xff;
+		const hexMask = 0xff;
 		this.buffer[200] = styleCode & hexMask;
 	}
 
@@ -1583,10 +1583,10 @@ export class ArtPollReply extends ArtnetPacket {
 	 * - rdmBackgroundDiscoveryEnabled: Set – Background discovery is disabled.
 	 */
 	get goodOutputB(): Array<GoodOutputB> {
-		let arr: Array<GoodOutputB> = [];
+		const arr: Array<GoodOutputB> = [];
 
 		for (let i = 0; i < 4; i++) {
-			let goodOutputB: GoodOutputB = {
+			const goodOutputB: GoodOutputB = {
 				rdmEnabled: false,
 				outputStyleContinuous: false,
 				rdmDiscoveryRunning: false,
@@ -1640,7 +1640,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Failsafe state. How the node behaves in the event that network data is lost.
 	 */
 	get failsafeState(): FailsafeStateName {
-		let readValue = read2Bit(this.buffer, 218, 6);
+		const readValue = read2Bit(this.buffer, 218, 6);
 		if (FailsafeStateToName[readValue as FailsafeState]) {
 			return FailsafeStateToName[readValue as FailsafeState];
 		} else {
@@ -1654,7 +1654,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 */
 	set failsafeState(failsafeState: FailsafeStateName) {
 		assertStringEnum(failsafeState, failsafeStateNames, "failsafeState");
-		let failsafeStateCode = FailsafeStateNameToCode[failsafeState];
+		const failsafeStateCode = FailsafeStateNameToCode[failsafeState];
 		write2Bit(this.buffer, 218, 6, failsafeStateCode);
 	}
 
@@ -1846,7 +1846,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 */
 	get rdmBackgroundQueuePolicy(): BackgroundQueuePolicyName | number {
 		// let readValue = read2Bit(this.buffer, 229, 6);
-		let readValue = this.buffer[229];
+		const readValue = this.buffer[229];
 		if (BackgroundQueuePolicyToName[readValue as BackgroundQueuePolicy]) {
 			return BackgroundQueuePolicyToName[readValue as BackgroundQueuePolicy];
 		} else {
@@ -1859,20 +1859,20 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @param policy
 	 */
 	set rdmBackgroundQueuePolicy(policy: BackgroundQueuePolicyName | number) {
-		if (typeof policy == "string") {
+		if (typeof policy === "string") {
 			assertStringEnum(policy, backgroundQueuePolicyNames, "rdmBackgroundQueuePolicy");
-			let policyCode = BackgroundQueuePolicyNameToCode[policy];
+			const policyCode = BackgroundQueuePolicyNameToCode[policy];
 			// write2Bit(this.buffer, 229, 6, policyCode);
 			this.buffer.writeUInt8(policyCode, 229);
 		}
-		if (typeof policy == "number") {
+		if (typeof policy === "number") {
 			assertInt(policy, 5, 250, "rdmBackgroundQueuePolicy");
 			this.buffer.writeUInt8(policy, 229);
 		}
 	}
 
 	toJSON() {
-		let plainObject = {
+		const plainObject = {
 			type: this.type,
 			opCode: OpCodes.OpPollReply,
 			ipAddress: this.ipAddress,

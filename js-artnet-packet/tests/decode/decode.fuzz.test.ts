@@ -27,7 +27,7 @@ function rng(seed: number) {
 function touchEverything(pkt: object) {
 	const proto = Object.getPrototypeOf(pkt);
 	for (const key of Object.keys(Object.getOwnPropertyDescriptors(proto))) {
-		if (Object.getOwnPropertyDescriptor(proto, key)?.get) (pkt as any)[key];
+		if (Object.getOwnPropertyDescriptor(proto, key)?.get) void Reflect.get(pkt, key);
 	}
 	JSON.stringify(pkt);
 }

@@ -47,7 +47,7 @@ export function writeHeader(buf: Buffer, opCode: number, protVer?: boolean): voi
 	// assertU16(opCode, "OpCode");
 	ID.copy(buf, 0); // Byte 0-7 Art-Net0x00 in ascii: 41 72 74 2D 4E 65 74 00
 	buf.writeUInt16LE(opCode, 8);
-	if (protVer === undefined || protVer == null || protVer == true) {
+	if (protVer === undefined || protVer == null || protVer === true) {
 		buf.writeUInt16BE(PROT_VER, 10); // ProtVer: big-endia: 00 0e
 	}
 }

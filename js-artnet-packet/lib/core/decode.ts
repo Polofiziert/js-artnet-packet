@@ -56,13 +56,13 @@ export function decode(buf: Buffer): ArtPacket | null {
 		return null;
 	}
 	const opCode = buf.readUInt16LE(8);
-	let PacketClass = byOpCode.get(opCode);
+	const PacketClass = byOpCode.get(opCode);
 
 	if (PacketClass) {
-		let pkt = PacketClass.decode(buf);
+		const pkt = PacketClass.decode(buf);
 		return pkt as ArtPacket | null;
 	} else {
-		let unknownPacket: UnknownPacket = { type: "unknown", opCode: opCode, buffer: buf };
+		const unknownPacket: UnknownPacket = { type: "unknown", opCode: opCode, buffer: buf };
 		return unknownPacket;
 	}
 }

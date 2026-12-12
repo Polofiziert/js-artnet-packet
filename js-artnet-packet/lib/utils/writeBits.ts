@@ -8,7 +8,7 @@
  * @param bitOffset offset in the Byte.
  */
 export function readBit(buffer: Buffer, bufOffset: number, bitOffset: number): boolean {
-	return (buffer[bufOffset] >> bitOffset) % 2 == 1;
+	return (buffer[bufOffset] >> bitOffset) % 2 === 1;
 }
 
 /**
@@ -27,7 +27,7 @@ export function writeBit(
 	bitOffset: number,
 	value: boolean,
 ): void {
-	if (value == false) {
+	if (value === false) {
 		buffer[bufOffset] &= ~(1 << bitOffset); // Write Zero
 	} else {
 		buffer[bufOffset] |= 1 << bitOffset; // Write One
@@ -48,8 +48,8 @@ export function write2Bit(
 	bitOffset: number,
 	value: number,
 ): void {
-	let bit1 = Boolean(value & 0b01);
-	let bit2 = Boolean(value & 0b10);
+	const bit1 = Boolean(value & 0b01);
+	const bit2 = Boolean(value & 0b10);
 	writeBit(buffer, bufOffset, bitOffset, bit1);
 	writeBit(buffer, bufOffset, bitOffset + 1, bit2);
 }
@@ -81,11 +81,11 @@ export function write5Bit(
 	bitOffset: number,
 	value: number,
 ): void {
-	let bit1 = Boolean(value & 0b00001);
-	let bit2 = Boolean(value & 0b00010);
-	let bit3 = Boolean(value & 0b00100);
-	let bit4 = Boolean(value & 0b01000);
-	let bit5 = Boolean(value & 0b10000);
+	const bit1 = Boolean(value & 0b00001);
+	const bit2 = Boolean(value & 0b00010);
+	const bit3 = Boolean(value & 0b00100);
+	const bit4 = Boolean(value & 0b01000);
+	const bit5 = Boolean(value & 0b10000);
 	writeBit(buffer, bufOffset, bitOffset, bit1);
 	writeBit(buffer, bufOffset, bitOffset + 1, bit2);
 	writeBit(buffer, bufOffset, bitOffset + 2, bit3);

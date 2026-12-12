@@ -13,16 +13,16 @@ describe("Accessors Unit", () => {
 		}
 
 		for (let i = 0; i < accessorTestData.length; i++) {
-			let funcName = accessorTestData[i].name;
-			let funcErrType = accessorTestData[i].errType;
-			let funcErrValue = accessorTestData[i].errValue;
+			const funcName = accessorTestData[i].name;
+			const funcErrType = accessorTestData[i].errType;
+			const funcErrValue = accessorTestData[i].errValue;
 
 			describe(funcName + "", () => {
 				for (let j = 0; j < funcErrValue.length; j++) {
 					it("throws " + funcErrType + " for wrong input: " + funcErrValue[j], () => {
 						assert.throws(
 							() => {
-								// @ts-ignore
+								// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
 								pkt[funcName] = funcErrValue[j];
 							},
 							{ name: funcErrType },
@@ -41,13 +41,13 @@ describe("Accessors Unit", () => {
 		}
 
 		for (let i = 0; i < accessorTestData.length; i++) {
-			let funcName = accessorTestData[i].name;
-			let funcExpValue = accessorTestData[i].expValue;
+			const funcName = accessorTestData[i].name;
+			const funcExpValue = accessorTestData[i].expValue;
 
 			describe(funcName + "", () => {
 				for (let j = 0; j < funcExpValue.length; j++) {
 					it("outputs expected on input: " + funcExpValue[j], () => {
-						// @ts-ignore
+						// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
 						pkt[funcName] = funcExpValue[j];
 						assert.deepEqual(
 							pkt[funcName],

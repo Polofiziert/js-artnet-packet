@@ -143,12 +143,12 @@ export class ArtDmx extends ArtnetPacket {
 	 * @returns ArtDmx or null if options are malformed.
 	 */
 	static create(opts: ArtDmxOptions): ArtDmx | null {
-		let portAddress = paFromPortAddressInput(opts.address ?? 0, "ArtDmx opts.address");
+		const portAddress = paFromPortAddressInput(opts.address ?? 0, "ArtDmx opts.address");
 
 		const len = opts.data.length; // Zahl, 2..512
 		assertInt(len, 2, 512, "The Length of the data Array", true);
 
-		if (len >= 2 && len <= 512 && len % 2 == 0) {
+		if (len >= 2 && len <= 512 && len % 2 === 0) {
 			const buf = Buffer.alloc(18 + len);
 			writeHeader(buf, OpCodes.OpDmx);
 
@@ -195,7 +195,7 @@ export class ArtDmx extends ArtnetPacket {
 	 */
 	set sequence(sequenceNumber: number) {
 		assertByte(sequenceNumber, "sequenceNumber");
-		let hexMask = 0xff;
+		const hexMask = 0xff;
 		this.buffer[12] = sequenceNumber & hexMask; // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
 	}
 
@@ -225,7 +225,7 @@ export class ArtDmx extends ArtnetPacket {
 	 */
 	set physical(physicalNumber: number) {
 		assertByte(physicalNumber, "physicalNumber");
-		let hexMask = 0xff;
+		const hexMask = 0xff;
 		this.buffer[13] = physicalNumber & hexMask; // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
 	}
 
@@ -249,7 +249,7 @@ export class ArtDmx extends ArtnetPacket {
 	 */
 	set subUni(subUniNumber: number) {
 		assertByte(subUniNumber, "subUniNumber");
-		let hexMask = 0xff;
+		const hexMask = 0xff;
 		this.buffer[14] = subUniNumber & hexMask; // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
 	}
 
@@ -273,7 +273,7 @@ export class ArtDmx extends ArtnetPacket {
 	 */
 	set net(netNumber: number) {
 		assertNet(netNumber, "netNumber");
-		let hexMask = 0x7f;
+		const hexMask = 0x7f;
 		this.buffer[15] = netNumber & hexMask; // Capping the sequence value between 0-127; 0x00 and 0x7f; using a bitwise AND operation.
 	}
 
@@ -371,10 +371,10 @@ export class ArtDmx extends ArtnetPacket {
 	set portAddress(portAddress: number) {
 		assertPortAddress(portAddress, "portAddress");
 		if (portAddress >= 0 && portAddress <= 32767) {
-			let hexMask = 0xff;
+			const hexMask = 0xff;
 
-			let net = portAddress >> 8; // move the last bits to the front, deletes the first bits.
-			let subUni = portAddress & hexMask; // clamps the value to 0-255 so the last bits get deleted.
+			const net = portAddress >> 8; // move the last bits to the front, deletes the first bits.
+			const subUni = portAddress & hexMask; // clamps the value to 0-255 so the last bits get deleted.
 
 			this.net = net;
 			this.subUni = subUni;
@@ -418,7 +418,7 @@ export class ArtDmx extends ArtnetPacket {
 			"new data length is longer than old data length: ",
 			true,
 		);
-		if (channels.length == this.length && channels.length % 2 == 0) {
+		if (channels.length === this.length && channels.length % 2 === 0) {
 			this.buffer.set(channels, 18);
 		}
 	}
@@ -449,7 +449,7 @@ export class ArtDmx extends ArtnetPacket {
 	}
 
 	toJSON() {
-		let plainObject = {
+		const plainObject = {
 			type: this.type,
 			protocolVersion: this.protocolVersion,
 			sequence: this.sequence,

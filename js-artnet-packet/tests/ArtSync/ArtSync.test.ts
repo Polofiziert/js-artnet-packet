@@ -6,20 +6,20 @@ import { goldenArtSync1 } from "../goldenSnippets.ts";
 
 describe("decode", () => {
 	it("Reads Fields", () => {
-		let buff = Buffer.from(goldenArtSync1);
-		let p = ArtSync.decode(buff);
+		const buff = Buffer.from(goldenArtSync1);
+		const p = ArtSync.decode(buff);
 		assert.ok(p);
 		assert.equal(p.type, "ArtSync");
 		assert.equal(p.protocolVersion, 14);
 	});
 	it("takes buffer without a copy (Ownership as per Docu)", () => {
-		let buff = Buffer.from(goldenArtSync1);
+		const buff = Buffer.from(goldenArtSync1);
 		const pkt = ArtSync.decode(buff);
 		assert.ok(pkt);
 		assert.equal(pkt.buffer, buff); // same Referenz
 	});
 	it("Returns null on wrong OpCode", () => {
-		let buff = Buffer.from(goldenArtSync1);
+		const buff = Buffer.from(goldenArtSync1);
 		buff.writeUInt16LE(0x2000, 8);
 		assert.equal(ArtSync.decode(buff), null);
 	});
@@ -27,38 +27,37 @@ describe("decode", () => {
 		assert.equal(ArtSync.decode(Buffer.alloc(17)), null);
 	});
 	it("Returns null on wrong ID", () => {
-		let buff = Buffer.from(goldenArtSync1);
+		const buff = Buffer.from(goldenArtSync1);
 		buff.writeUInt16LE(0x71, 2);
-		let p = ArtSync.decode(buff);
+		const p = ArtSync.decode(buff);
 		assert.equal(p, null);
 	});
 });
 
 describe("create()", () => {
-	let opts: ArtSyncOptions = {
+	const opts: ArtSyncOptions = {
 		aux1: 0,
 		aux2: 0,
 	};
 	it("creates correct Buffer; Spec === Bytes", () => {
-		let pkt = ArtSync.create(opts);
-		let buff = Buffer.from(goldenArtSync1);
+		const pkt = ArtSync.create(opts);
+		const buff = Buffer.from(goldenArtSync1);
 		assert.ok(pkt);
 		assert.deepEqual(pkt.buffer, buff);
 	});
 	it("throws correct error; RangeError: enableTargetedMode", () => {
-		// @ts-ignore
 		opts.aux1 = 270;
 		assert.throws(() => ArtSync.create(opts), { name: "RangeError" });
 	});
 });
 
 describe("create -> decode", () => {
-	let opts: ArtSyncOptions = {
+	const opts: ArtSyncOptions = {
 		aux1: 0,
 		aux2: 0,
 	};
-	let createdPacket = ArtSync.create(opts);
-	let decodedPacket = ArtSync.decode(goldenArtSync1);
+	const createdPacket = ArtSync.create(opts);
+	const decodedPacket = ArtSync.decode(goldenArtSync1);
 
 	assert.ok(createdPacket);
 	assert.ok(decodedPacket);

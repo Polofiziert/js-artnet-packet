@@ -168,11 +168,11 @@ export class ArtPoll extends ArtnetPacket {
 	 * @returns ArtPoll or null if options are malformed.
 	 */
 	static create(opts: ArtPollOptions): ArtPoll {
-		let portAddressTop = paFromPortAddressInput(
+		const portAddressTop = paFromPortAddressInput(
 			opts.targetPortAddressTop ?? 32767,
 			"ArtPoll opts.targetPortAddressTop",
 		);
-		let portAddressBottom = paFromPortAddressInput(
+		const portAddressBottom = paFromPortAddressInput(
 			opts.targetPortAddressBottom ?? 0,
 			"ArtPoll opts.targetPortAddressBottom",
 		);
@@ -278,10 +278,10 @@ export class ArtPoll extends ArtnetPacket {
 	 * @returns
 	 */
 	get diagnosticMessagesMode(): DiagnosticMessagesModes {
-		let transmissionState = readBit(this.buffer, 12, 2); // sending on or off
-		let sendingMode = readBit(this.buffer, 12, 3); // mode unicast or broadcast
+		const transmissionState = readBit(this.buffer, 12, 2); // sending on or off
+		const sendingMode = readBit(this.buffer, 12, 3); // mode unicast or broadcast
 		if (transmissionState) {
-			if (sendingMode == true) {
+			if (sendingMode === true) {
 				return diagnosticMessagesModes[2];
 			} else {
 				return diagnosticMessagesModes[1];
@@ -304,10 +304,10 @@ export class ArtPoll extends ArtnetPacket {
 	 */
 	set diagnosticMessagesMode(mode: DiagnosticMessagesModes) {
 		assertStringEnum(mode ?? "off", diagnosticMessagesModes, "diagnosticMessagesMode");
-		if (mode == "off") {
+		if (mode === "off") {
 			writeBit(this.buffer, 12, 2, false);
 		} else {
-			let modeBit = mode == "unicast" ? true : false;
+			const modeBit = mode === "unicast" ? true : false;
 			writeBit(this.buffer, 12, 3, modeBit);
 			writeBit(this.buffer, 12, 2, true); // Turn on sending
 		}
@@ -362,7 +362,7 @@ export class ArtPoll extends ArtnetPacket {
 	 * @returns number
 	 */
 	get diagPriority(): PriorityCodeName {
-		let readValue = this.buffer[13];
+		const readValue = this.buffer[13];
 		if (PriorityCodesToName[readValue as PriorityCode]) {
 			return PriorityCodesToName[readValue as PriorityCode];
 		} else {
@@ -381,9 +381,9 @@ export class ArtPoll extends ArtnetPacket {
 	 */
 	set diagPriority(diagPriority: PriorityCodeName) {
 		assertStringEnum(diagPriority, priorityCodeNames, "diagPriority");
-		let priorityCode = PriorityCodeNamesToCode[diagPriority];
+		const priorityCode = PriorityCodeNamesToCode[diagPriority];
 		// this.buffer.writeUInt16BE(priorityCode, 12);
-		let hexMask = 0xff;
+		const hexMask = 0xff;
 		this.buffer[13] = priorityCode & hexMask;
 	}
 
@@ -413,7 +413,7 @@ export class ArtPoll extends ArtnetPacket {
 	 */
 	set targetPortAddressTop(targetPortAddressTop: number) {
 		assertPortAddress(targetPortAddressTop, "targetPortAddressTop");
-		let hexMask = 0xffff;
+		const hexMask = 0xffff;
 		this.buffer.writeUInt16BE(targetPortAddressTop & hexMask, 14); // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
 	}
 
@@ -443,7 +443,7 @@ export class ArtPoll extends ArtnetPacket {
 	 */
 	set targetPortAddressBottom(targetPortAddressBottom: number) {
 		assertPortAddress(targetPortAddressBottom, "targetPortAddressBottom");
-		let hexMask = 0xffff;
+		const hexMask = 0xffff;
 		this.buffer.writeUInt16BE(targetPortAddressBottom & hexMask, 16); // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
 	}
 
@@ -471,7 +471,7 @@ export class ArtPoll extends ArtnetPacket {
 	 */
 	set estaMan(estaManNumber: number) {
 		assertU16(estaManNumber, "estaManNumber");
-		let hexMask = 0xffff;
+		const hexMask = 0xffff;
 		this.buffer.writeUInt16BE(estaManNumber & hexMask, 18); // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
 	}
 
@@ -499,12 +499,12 @@ export class ArtPoll extends ArtnetPacket {
 	 */
 	set oem(oemNumber: number) {
 		assertU16(oemNumber, "oemNumber");
-		let hexMask = 0xffff;
+		const hexMask = 0xffff;
 		this.buffer.writeUInt16BE(oemNumber & hexMask, 20); // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
 	}
 
 	toJSON() {
-		let plainObject = {
+		const plainObject = {
 			type: this.type,
 			opCode: OpCodes.OpPoll,
 			protocolVersion: this.protocolVersion,

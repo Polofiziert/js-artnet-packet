@@ -17,11 +17,11 @@ import { ArtPollReply } from "../../lib/core/ArtPollReply/ArtPollReply.ts";
 import { ArtSync } from "../../lib/core/ArtSync.ts";
 
 describe("decode() buffer router", () => {
-	let artDmxBuf = Buffer.from(goldenArtDmx1);
-	let artDmxObj = ArtDmx.decode(artDmxBuf);
+	const artDmxBuf = Buffer.from(goldenArtDmx1);
+	const artDmxObj = ArtDmx.decode(artDmxBuf);
 
 	it("decodes a artDmx buffer to an ArtDmx Object", () => {
-		let decodedBuffer = decode(artDmxBuf);
+		const decodedBuffer = decode(artDmxBuf);
 
 		assert.ok(decodedBuffer);
 		assert.ok(artDmxObj);
@@ -31,11 +31,11 @@ describe("decode() buffer router", () => {
 		assert.deepEqual(decodedBuffer.length, artDmxObj.length);
 	});
 
-	let artSyncBuf = Buffer.from(goldenArtSync1);
-	let artSyncObj = ArtSync.decode(artSyncBuf);
+	const artSyncBuf = Buffer.from(goldenArtSync1);
+	const artSyncObj = ArtSync.decode(artSyncBuf);
 
 	it("decodes a artSync buffer to an ArtSync Object", () => {
-		let decodedBuffer = decode(artSyncBuf);
+		const decodedBuffer = decode(artSyncBuf);
 
 		assert.ok(decodedBuffer);
 		assert.ok(artSyncObj);
@@ -45,11 +45,11 @@ describe("decode() buffer router", () => {
 		assert.deepEqual(decodedBuffer.aux2, artSyncObj.aux2);
 	});
 
-	let artPollBuf = Buffer.from(goldenArtPoll1);
-	let artPollObj = ArtPoll.decode(artPollBuf);
+	const artPollBuf = Buffer.from(goldenArtPoll1);
+	const artPollObj = ArtPoll.decode(artPollBuf);
 
 	it("decodes a artPoll buffer to an ArtPoll Object", () => {
-		let decodedBuffer = decode(artPollBuf);
+		const decodedBuffer = decode(artPollBuf);
 
 		assert.ok(decodedBuffer);
 		assert.ok(artPollObj);
@@ -60,11 +60,11 @@ describe("decode() buffer router", () => {
 		assert.deepEqual(decodedBuffer.diagPriority, artPollObj.diagPriority);
 	});
 
-	let artPollReplyBuf = Buffer.from(goldenArtPollReply1);
-	let artPollReplyObj = ArtPollReply.decode(artPollReplyBuf);
+	const artPollReplyBuf = Buffer.from(goldenArtPollReply1);
+	const artPollReplyObj = ArtPollReply.decode(artPollReplyBuf);
 
 	it("decodes a artPollReply buffer to an ArtPollReply Object", () => {
-		let decodedBuffer = decode(artPollReplyBuf);
+		const decodedBuffer = decode(artPollReplyBuf);
 
 		assert.ok(decodedBuffer);
 		assert.ok(artPollReplyObj);
@@ -75,11 +75,11 @@ describe("decode() buffer router", () => {
 		assert.deepEqual(decodedBuffer.macAddress, artPollReplyObj.macAddress);
 	});
 
-	let artUnknownBuf = Buffer.from(goldenArtIpProg1);
-	let artUnknownObj: UnknownPacket = { type: "unknown", opCode: 0xf800, buffer: artUnknownBuf };
+	const artUnknownBuf = Buffer.from(goldenArtIpProg1);
+	const artUnknownObj: UnknownPacket = { type: "unknown", opCode: 0xf800, buffer: artUnknownBuf };
 
 	it("decodes a unknown ArtNet buffer to an UnknownPacket", () => {
-		let decodedBuffer = decode(artUnknownBuf);
+		const decodedBuffer = decode(artUnknownBuf);
 
 		assert.ok(decodedBuffer);
 		assert.ok(artUnknownObj);
@@ -90,10 +90,10 @@ describe("decode() buffer router", () => {
 		assert.deepEqual(decodedBuffer.buffer, artUnknownObj.buffer);
 	});
 
-	let notArtnetBuf = Buffer.from(goldenNotAnArtnetPacket1);
+	const notArtnetBuf = Buffer.from(goldenNotAnArtnetPacket1);
 
 	it("decodes a buffer that is not ArtNet to null", () => {
-		let decodedBuffer = decode(notArtnetBuf);
+		const decodedBuffer = decode(notArtnetBuf);
 
 		assert.deepEqual(decodedBuffer, null);
 	});
@@ -103,8 +103,8 @@ describe("decode() on wrong input", () => {
 	it("throws TypeError when wrong Type is given is handed", () => {
 		assert.throws(
 			() => {
-				// @ts-ignore
-				let pkt = decode(1234);
+				// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
+				decode(1234);
 			},
 			{ name: "TypeError" },
 		);

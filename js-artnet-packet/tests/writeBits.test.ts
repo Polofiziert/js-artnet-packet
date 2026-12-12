@@ -15,11 +15,11 @@ describe("writeBits", () => {
 		assert.ok(true);
 	});
 	it("writes bit == read bit. Buffer full 0", () => {
-		let valuesToWriteRead = 1;
-		let lastByteOffset = 7;
-		let lastBufferOffset = 9;
-		let buf = Buffer.alloc(10);
-		let bufOrig = Buffer.from(buf);
+		const valuesToWriteRead = 1;
+		const lastByteOffset = 7;
+		const lastBufferOffset = 9;
+		const buf = Buffer.alloc(10);
+		const bufOrig = Buffer.from(buf);
 
 		// console.log(`writes bit == read bit. Buffer full 0`)
 		// console.log(bufToBinString(buf));
@@ -50,13 +50,13 @@ describe("writeBits", () => {
 	});
 
 	it("writes bit == read bit. Buffer full 1", () => {
-		let valuesToWriteRead = 1;
-		let lastByteOffset = 7;
-		let lastBufferOffset = 9;
-		let buf = Buffer.alloc(10);
+		const valuesToWriteRead = 1;
+		const lastByteOffset = 7;
+		const lastBufferOffset = 9;
+		const buf = Buffer.alloc(10);
 		buf.fill(255);
 
-		let bufOrig = Buffer.from(buf);
+		const bufOrig = Buffer.from(buf);
 
 		// console.log(`writes bit == read bit. Buffer full 1`)
 		// console.log(bufToBinString(buf));
@@ -91,11 +91,11 @@ describe("writeBits", () => {
 
 describe("write and read 2 Bits", () => {
 	it("writes 2 bits == read 2 bits. Buffer full 0", () => {
-		let valuesToWriteRead = 3;
-		let lastByteOffset = 6;
-		let lastBufferOffset = 9;
-		let buf = Buffer.alloc(10);
-		let bufOrig = Buffer.from(buf);
+		const valuesToWriteRead = 3;
+		const lastByteOffset = 6;
+		const lastBufferOffset = 9;
+		const buf = Buffer.alloc(10);
+		const bufOrig = Buffer.from(buf);
 
 		// console.log(`writes 2 bits == read 2 bits. Buffer full 0`)
 		// console.log(bufToBinString(buf));
@@ -126,13 +126,13 @@ describe("write and read 2 Bits", () => {
 	});
 
 	it("writes 2 bits == read 2 bits. Buffer full 1", () => {
-		let valuesToWriteRead = 3;
-		let lastByteOffset = 6;
-		let lastBufferOffset = 9;
-		let buf = Buffer.alloc(10);
+		const valuesToWriteRead = 3;
+		const lastByteOffset = 6;
+		const lastBufferOffset = 9;
+		const buf = Buffer.alloc(10);
 		buf.fill(255);
 
-		let bufOrig = Buffer.from(buf);
+		const bufOrig = Buffer.from(buf);
 
 		// console.log(`writes 2 bits == read 2 bits. Buffer full 1`)
 		// console.log(bufToBinString(buf));
@@ -167,12 +167,12 @@ describe("write and read 2 Bits", () => {
 
 describe("write and read 5 Bits", () => {
 	it("writes 5 bits == read 5 bits. Buffer full 0", () => {
-		let valuesToWriteRead = 31;
-		let lastByteOffset = 3;
+		const valuesToWriteRead = 31;
+		const lastByteOffset = 3;
 
-		let lastBufferOffset = 9;
-		let buf = Buffer.alloc(10);
-		let bufOrig = Buffer.from(buf);
+		const lastBufferOffset = 9;
+		const buf = Buffer.alloc(10);
+		const bufOrig = Buffer.from(buf);
 
 		// console.log(`writes 5 bits == read 5 bits. Buffer full 0`)
 		// console.log(bufToBinString(buf));
@@ -203,14 +203,14 @@ describe("write and read 5 Bits", () => {
 	});
 
 	it("writes 5 bits == read 5 bits. Buffer full 1", () => {
-		let valuesToWriteRead = 31;
-		let lastByteOffset = 3;
+		const valuesToWriteRead = 31;
+		const lastByteOffset = 3;
 
-		let lastBufferOffset = 9;
-		let buf = Buffer.alloc(10);
+		const lastBufferOffset = 9;
+		const buf = Buffer.alloc(10);
 		buf.fill(255);
 
-		let bufOrig = Buffer.from(buf);
+		const bufOrig = Buffer.from(buf);
 
 		// console.log(`writes 5 bits == read 5 bits. Buffer full 1`)
 		// console.log(bufToBinString(buf));

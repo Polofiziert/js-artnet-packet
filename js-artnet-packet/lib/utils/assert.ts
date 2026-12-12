@@ -36,8 +36,8 @@ export function assertPortAddressInput(v: PortAddressInput, name: string): void 
 	if (typeof v === "number") {
 		assertPortAddress(v, name + " portAddress");
 	} else if (
-		v != undefined &&
-		(v.net != undefined || v.subnet != undefined || v.universe != undefined)
+		v !== undefined &&
+		(v.net !== undefined || v.subnet !== undefined || v.universe !== undefined)
 	) {
 		assertNet(v.net ?? 0, name + " {net: }");
 		assertSubnet(v.subnet ?? 0, name + " {subnet: }");
@@ -55,8 +55,8 @@ export function assertPortAddressInput(v: PortAddressInput, name: string): void 
  * @param name name of v for thrown error.
  * @throws TypeError
  */
-export function assertBoolean(v: Boolean, name: string): void {
-	if (typeof v != "boolean") {
+export function assertBoolean(v: boolean, name: string): void {
+	if (typeof v !== "boolean") {
 		throw new TypeError(`${name} must be an Boolean; received: "${v}" of Type ${typeof v}`);
 	}
 }
@@ -99,7 +99,7 @@ export function assertLlrpUid(v: string, name: string): void {
 			`${name} must be an LLRP Default Responder UID String; received: ${v} of Type ${typeof v}`,
 		);
 	}
-	if (verifyLlrpUid(v) == false) {
+	if (verifyLlrpUid(v) === false) {
 		throw new TypeError(
 			`${name} must be an LLRP Default Responder UID; received: ${v} of Type ${typeof v}; expected "MMMM:DDDDDDDD"`,
 		);
@@ -118,7 +118,7 @@ export function assertMacAddress(v: string, name: string): void {
 			`${name} must be an Mac Address String; received: ${v} of Type ${typeof v}`,
 		);
 	}
-	if (verifyMacAddress(v) == false) {
+	if (verifyMacAddress(v) === false) {
 		throw new TypeError(
 			`${name} must be an Mac Address; received: ${v} of Type ${typeof v}; expected "xx:xx:xx:xx:xx:xx"`,
 		);
@@ -157,7 +157,7 @@ export function assertInt(
 	name: string,
 	mustBeEven?: boolean,
 ): void {
-	if (!Number.isInteger(v) || v < min || v > max || (mustBeEven && v % 2 != 0)) {
+	if (!Number.isInteger(v) || v < min || v > max || (mustBeEven && v % 2 !== 0)) {
 		// TODO decouple Type and Range errors ?
 		if (mustBeEven) {
 			throw new RangeError(
@@ -241,7 +241,7 @@ export function assertStringEnum(
 	fields: Array<string> | Readonly<Array<string>>,
 	name: string,
 ): void {
-	if (!fields.find((element) => element == v)) {
+	if (!fields.find((element) => element === v)) {
 		throw new TypeError(
 			`${name} must be an String of Enum; received: ${v} of Type ${typeof v}`,
 		);

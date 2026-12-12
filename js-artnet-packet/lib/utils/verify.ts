@@ -5,7 +5,7 @@
  */
 export function verifyNodeReportFormatted(v: string): boolean {
 	if (typeof v === "string") {
-		let regEx = /#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm;
+		const regEx = /#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm;
 
 		if (regEx.test(v)) {
 			return true;

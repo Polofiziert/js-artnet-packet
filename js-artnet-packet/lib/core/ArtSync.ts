@@ -147,7 +147,7 @@ export class ArtSync extends ArtnetPacket {
 	}
 
 	toJSON() {
-		let plainObject = {
+		const plainObject = {
 			type: this.type,
 			opCode: OpCodes.OpSync,
 			protocolVersion: this.protocolVersion,

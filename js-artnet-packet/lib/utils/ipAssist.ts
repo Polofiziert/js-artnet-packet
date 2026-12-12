@@ -27,7 +27,7 @@ export function ipFromBuffer(buf: Buffer, offset: number): string {
  */
 export function ipToBuffer(buf: Buffer, ip: string, offset: number): void {
 	if (isIPv4(ip)) {
-		let parts = ip.split(".");
+		const parts = ip.split(".");
 		buf.writeUInt8(parseInt(parts[0]), offset);
 		buf.writeUInt8(parseInt(parts[1]), offset + 1);
 		buf.writeUInt8(parseInt(parts[2]), offset + 2);

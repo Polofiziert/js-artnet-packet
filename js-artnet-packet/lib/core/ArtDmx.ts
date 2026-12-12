@@ -42,10 +42,7 @@ import {
 	assertUni,
 	assertPortAddress,
 } from "../utils/assert.ts";
-import {
-	paFromPortAddressInput,
-	type PortAddressInput,
-} from "../utils/portAddress.ts";
+import { paFromPortAddressInput, type PortAddressInput } from "../utils/portAddress.ts";
 
 /*
 TODO: Add field Table: (and replaye hardcoded fields)

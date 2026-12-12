@@ -838,7 +838,9 @@ export class ArtPollReply extends ArtnetPacket {
 
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
-			const reportArray = report.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ ]*)/gm).toArray(); // TODO extract the RegEx
+			const reportArray = report
+				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ ]*)/gm)
+				.toArray(); // TODO extract the RegEx
 			return parseInt(reportArray[0][1]); // Return just xxxx from #xxxx [yyyy] zzzzz
 		}
 		return 0;

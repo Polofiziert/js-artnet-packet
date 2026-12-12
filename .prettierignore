@@ -1,4 +1,5 @@
 dist/*
 docs/*
-./pnpm-lock.yaml
+pnpm-lock.yaml
+package.json
 src/*

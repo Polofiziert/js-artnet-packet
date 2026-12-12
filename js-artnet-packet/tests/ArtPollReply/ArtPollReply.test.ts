@@ -300,7 +300,7 @@ describe("create()", () => {
 	it("creates correct Buffer; Spec === Bytes", () => {
 		let pkt = ArtPollReply.create(opts);
 		let buff = Buffer.from(goldenArtPollReply3);
-		let bufPkt = ArtPollReply.decode(buff);
+		// let bufPkt = ArtPollReply.decode(buff);
 
 		// console.log(buff)
 		// console.log(pkt.buffer);

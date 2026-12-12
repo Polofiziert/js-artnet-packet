@@ -1,4 +1,4 @@
-import { describe, it, beforeEach } from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 import { ArtDmx } from "../../lib/core/ArtDmx.ts";
@@ -268,7 +268,6 @@ describe("Dmx data writes reads correct", () => {
 		it("throws an error, dataArray + offset to long; l413, o100", () => {
 			let sampleData = Buffer.from(ramp(413));
 			let offset = 100;
-			let sampleDataLength = sampleData.length;
 
 			assert.throws(
 				() => {
@@ -280,7 +279,6 @@ describe("Dmx data writes reads correct", () => {
 		it("throws an error, dataArray + offset to long; l20, o100", () => {
 			let sampleData = Buffer.from(ramp(20));
 			let offset = 500;
-			let sampleDataLength = sampleData.length;
 
 			assert.throws(
 				() => {

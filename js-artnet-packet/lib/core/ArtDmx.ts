@@ -45,7 +45,6 @@ import {
 import {
 	paFromPortAddressInput,
 	type PortAddressInput,
-	toPortAddress,
 } from "../utils/portAddress.ts";
 
 /*

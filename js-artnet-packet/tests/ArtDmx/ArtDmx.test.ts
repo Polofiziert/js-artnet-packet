@@ -72,7 +72,7 @@ describe("create()", () => {
 		assert.throws(() => ArtDmx.create(opts), { name: "RangeError" });
 	});
 
-	it("throws correct error; RangeError: Net", (t) => {
+	it("throws correct error; RangeError: Net", () => {
 		opts.data = new Uint8Array(512);
 		opts.address = { net: 129 };
 		assert.throws(() => ArtDmx.create(opts), { name: "RangeError" }); // ArtNet Header for Wrong OpCode

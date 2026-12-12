@@ -3,21 +3,20 @@
  * @author polofiziert
  * @version 0.0.1
  */
-import { ID, PROT_VER } from '../constants/index.ts'
-import {assertU16} from "../utils/assert.ts";
-
+import { ID, PROT_VER } from "../constants/index.ts";
+import { assertU16 } from "../utils/assert.ts";
 
 /**
  * Abstract Artnet Packet Class for ArtNet Packets to inherit from.
  * Every ArtNetPacket has is Buffer. This is the raw Buffer from for example, an received message .
  */
 export abstract class ArtnetPacket {
-    abstract readonly type:string;
-    readonly buffer: Buffer;
+	abstract readonly type: string;
+	readonly buffer: Buffer;
 
-    constructor(buffer: Buffer) {
-        this.buffer = buffer;
-    }
+	constructor(buffer: Buffer) {
+		this.buffer = buffer;
+	}
 }
 
 /**
@@ -27,11 +26,13 @@ export abstract class ArtnetPacket {
  * @param minLength the minimum Length of the Packet.
  * @throws RangeError
  */
-export function checkHeader(buf: Buffer, opCode: number, minLength: number): boolean{
-    assertU16(opCode, "OpCode");
-    return buf.length >= minLength
-        && buf.compare(ID, 0, 8, 0, 8) === 0
-        && buf.readUInt16LE(8) === opCode        // OpCode: little-endian
+export function checkHeader(buf: Buffer, opCode: number, minLength: number): boolean {
+	assertU16(opCode, "OpCode");
+	return (
+		buf.length >= minLength &&
+		buf.compare(ID, 0, 8, 0, 8) === 0 &&
+		buf.readUInt16LE(8) === opCode
+	); // OpCode: little-endian
 }
 
 /**
@@ -42,11 +43,11 @@ export function checkHeader(buf: Buffer, opCode: number, minLength: number): boo
  * @param opCode The Opcode to write to Buffer.
  * @param protVer If the Protocol Version should be written to Buffer.
  */
-export function writeHeader(buf: Buffer, opCode:number, protVer?: boolean): void{
-    // assertU16(opCode, "OpCode");
-    ID.copy(buf, 0)                         // Byte 0-7 Art-Net0x00 in ascii: 41 72 74 2D 4E 65 74 00
-    buf.writeUInt16LE(opCode, 8)
-    if (protVer === undefined || protVer == null || protVer == true) {
-        buf.writeUInt16BE(PROT_VER, 10)            // ProtVer: big-endia: 00 0e
-    }
+export function writeHeader(buf: Buffer, opCode: number, protVer?: boolean): void {
+	// assertU16(opCode, "OpCode");
+	ID.copy(buf, 0); // Byte 0-7 Art-Net0x00 in ascii: 41 72 74 2D 4E 65 74 00
+	buf.writeUInt16LE(opCode, 8);
+	if (protVer === undefined || protVer == null || protVer == true) {
+		buf.writeUInt16BE(PROT_VER, 10); // ProtVer: big-endia: 00 0e
+	}
 }

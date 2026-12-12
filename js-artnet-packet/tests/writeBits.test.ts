@@ -1,13 +1,20 @@
-import {describe, it} from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import {read2Bit, write2Bit, readBit, writeBit, read5Bit, write5Bit} from "../lib/utils/writeBits.ts";
-import {bufToBinString} from "./helper.ts";
+import {
+	read2Bit,
+	write2Bit,
+	readBit,
+	writeBit,
+	read5Bit,
+	write5Bit,
+} from "../lib/utils/writeBits.ts";
+import { bufToBinString } from "./helper.ts";
 
 describe("writeBits", () => {
-	it.todo("writes bits on correct place.", ()=>{
+	it.todo("writes bits on correct place.", () => {
 		assert.ok(true);
 	});
-	it("writes bit == read bit. Buffer full 0", ()=>{
+	it("writes bit == read bit. Buffer full 0", () => {
 		let valuesToWriteRead = 1;
 		let lastByteOffset = 7;
 		let lastBufferOffset = 9;
@@ -17,15 +24,15 @@ describe("writeBits", () => {
 		// console.log(`writes bit == read bit. Buffer full 0`)
 		// console.log(bufToBinString(buf));
 
-		for(let i = 0; i <= lastBufferOffset; i++) {
+		for (let i = 0; i <= lastBufferOffset; i++) {
 			for (let j = 0; j <= lastByteOffset; j++) {
 				// console.log(`write byte: ${i}; bit: ${j};`)
-				for(let k = 0; k <= valuesToWriteRead; k++) {
+				for (let k = 0; k <= valuesToWriteRead; k++) {
 					writeBit(buf, i, j, Boolean(k));
 
 					// console.log(bufToBinString(buf));
 
-					let msg = `failed at byte: ${i}; bit: ${j}; with val: ${k}`
+					let msg = `failed at byte: ${i}; bit: ${j}; with val: ${k}`;
 					msg = msg + "\n" + "Changed  buf: " + bufToBinString(buf);
 					msg = msg + "\n" + "Original buf: " + bufToBinString(bufOrig);
 
@@ -33,7 +40,7 @@ describe("writeBits", () => {
 				}
 				writeBit(buf, i, j, false);
 
-				let msg = `failed at byte: ${i}; bit: ${j};`
+				let msg = `failed at byte: ${i}; bit: ${j};`;
 				msg = msg + "\n" + "Changed  buf: " + bufToBinString(buf);
 				msg = msg + "\n" + "Original buf: " + bufToBinString(bufOrig);
 
@@ -42,7 +49,7 @@ describe("writeBits", () => {
 		}
 	});
 
-	it("writes bit == read bit. Buffer full 1", ()=>{
+	it("writes bit == read bit. Buffer full 1", () => {
 		let valuesToWriteRead = 1;
 		let lastByteOffset = 7;
 		let lastBufferOffset = 9;
@@ -54,16 +61,16 @@ describe("writeBits", () => {
 		// console.log(`writes bit == read bit. Buffer full 1`)
 		// console.log(bufToBinString(buf));
 
-		for(let i = 0; i <= lastBufferOffset; i++) {
+		for (let i = 0; i <= lastBufferOffset; i++) {
 			for (let j = 0; j <= lastByteOffset; j++) {
 				// console.log(`write byte: ${i}; bit: ${j};`)
 
-				for(let k = 0; k <= valuesToWriteRead; k++) {
+				for (let k = 0; k <= valuesToWriteRead; k++) {
 					writeBit(buf, i, j, Boolean(k));
 
 					// console.log(bufToBinString(buf));
 
-					let msg = `failed at byte: ${i}; bit: ${j}; with val: ${k}`
+					let msg = `failed at byte: ${i}; bit: ${j}; with val: ${k}`;
 					msg = msg + "\n" + "Changed  buf: " + bufToBinString(buf);
 					msg = msg + "\n" + "Original buf: " + bufToBinString(bufOrig);
 
@@ -72,7 +79,7 @@ describe("writeBits", () => {
 
 				writeBit(buf, i, j, true);
 
-				let msg = `failed at byte: ${i}; bit: ${j};`
+				let msg = `failed at byte: ${i}; bit: ${j};`;
 				msg = msg + "\n" + "Changed  buf: " + bufToBinString(buf);
 				msg = msg + "\n" + "Original buf: " + bufToBinString(bufOrig);
 
@@ -82,9 +89,8 @@ describe("writeBits", () => {
 	});
 });
 
-
 describe("write and read 2 Bits", () => {
-	it("writes 2 bits == read 2 bits. Buffer full 0", ()=>{
+	it("writes 2 bits == read 2 bits. Buffer full 0", () => {
 		let valuesToWriteRead = 3;
 		let lastByteOffset = 6;
 		let lastBufferOffset = 9;
@@ -94,15 +100,15 @@ describe("write and read 2 Bits", () => {
 		// console.log(`writes 2 bits == read 2 bits. Buffer full 0`)
 		// console.log(bufToBinString(buf));
 
-		for(let i = 0; i <= lastBufferOffset; i++) {
+		for (let i = 0; i <= lastBufferOffset; i++) {
 			for (let j = 0; j <= lastByteOffset; j++) {
 				// console.log(`write byte: ${i}; bit: ${j};`)
-				for(let k = 0; k <= valuesToWriteRead; k++) {
+				for (let k = 0; k <= valuesToWriteRead; k++) {
 					write2Bit(buf, i, j, k);
 
 					// console.log(bufToBinString(buf));
 
-					let msg = `failed at byte: ${i}; bit: ${j}; with val: ${k}`
+					let msg = `failed at byte: ${i}; bit: ${j}; with val: ${k}`;
 					msg = msg + "\n" + "Changed  buf: " + bufToBinString(buf);
 					msg = msg + "\n" + "Original buf: " + bufToBinString(bufOrig);
 
@@ -110,7 +116,7 @@ describe("write and read 2 Bits", () => {
 				}
 				write2Bit(buf, i, j, 0);
 
-				let msg = `failed at byte: ${i}; bit: ${j};`
+				let msg = `failed at byte: ${i}; bit: ${j};`;
 				msg = msg + "\n" + "Changed  buf: " + bufToBinString(buf);
 				msg = msg + "\n" + "Original buf: " + bufToBinString(bufOrig);
 
@@ -119,7 +125,7 @@ describe("write and read 2 Bits", () => {
 		}
 	});
 
-	it("writes 2 bits == read 2 bits. Buffer full 1", ()=>{
+	it("writes 2 bits == read 2 bits. Buffer full 1", () => {
 		let valuesToWriteRead = 3;
 		let lastByteOffset = 6;
 		let lastBufferOffset = 9;
@@ -131,16 +137,16 @@ describe("write and read 2 Bits", () => {
 		// console.log(`writes 2 bits == read 2 bits. Buffer full 1`)
 		// console.log(bufToBinString(buf));
 
-		for(let i = 0; i <= lastBufferOffset; i++) {
+		for (let i = 0; i <= lastBufferOffset; i++) {
 			for (let j = 0; j <= lastByteOffset; j++) {
 				// console.log(`write byte: ${i}; bit: ${j};`)
 
-				for(let k = 0; k <= valuesToWriteRead; k++) {
+				for (let k = 0; k <= valuesToWriteRead; k++) {
 					write2Bit(buf, i, j, k);
 
 					// console.log(bufToBinString(buf));
 
-					let msg = `failed at byte: ${i}; bit: ${j}; with val: ${k}`
+					let msg = `failed at byte: ${i}; bit: ${j}; with val: ${k}`;
 					msg = msg + "\n" + "Changed  buf: " + bufToBinString(buf);
 					msg = msg + "\n" + "Original buf: " + bufToBinString(bufOrig);
 
@@ -149,7 +155,7 @@ describe("write and read 2 Bits", () => {
 
 				write2Bit(buf, i, j, 3);
 
-				let msg = `failed at byte: ${i}; bit: ${j};`
+				let msg = `failed at byte: ${i}; bit: ${j};`;
 				msg = msg + "\n" + "Changed  buf: " + bufToBinString(buf);
 				msg = msg + "\n" + "Original buf: " + bufToBinString(bufOrig);
 
@@ -160,7 +166,7 @@ describe("write and read 2 Bits", () => {
 });
 
 describe("write and read 5 Bits", () => {
-	it("writes 5 bits == read 5 bits. Buffer full 0", ()=>{
+	it("writes 5 bits == read 5 bits. Buffer full 0", () => {
 		let valuesToWriteRead = 31;
 		let lastByteOffset = 3;
 
@@ -171,15 +177,15 @@ describe("write and read 5 Bits", () => {
 		// console.log(`writes 5 bits == read 5 bits. Buffer full 0`)
 		// console.log(bufToBinString(buf));
 
-		for(let i = 0; i <= lastBufferOffset; i++) {
+		for (let i = 0; i <= lastBufferOffset; i++) {
 			for (let j = 0; j <= lastByteOffset; j++) {
 				// console.log(`write byte: ${i}; bit: ${j};`)
-				for(let k = 0; k <= valuesToWriteRead; k++) {
+				for (let k = 0; k <= valuesToWriteRead; k++) {
 					write5Bit(buf, i, j, k);
 
 					// console.log(bufToBinString(buf));
 
-					let msg = `failed at byte: ${i}; bit: ${j}; with val: ${k}`
+					let msg = `failed at byte: ${i}; bit: ${j}; with val: ${k}`;
 					msg = msg + "\n" + "Changed  buf: " + bufToBinString(buf);
 					msg = msg + "\n" + "Original buf: " + bufToBinString(bufOrig);
 
@@ -187,7 +193,7 @@ describe("write and read 5 Bits", () => {
 				}
 				write5Bit(buf, i, j, 0);
 
-				let msg = `failed at byte: ${i}; bit: ${j};`
+				let msg = `failed at byte: ${i}; bit: ${j};`;
 				msg = msg + "\n" + "Changed  buf: " + bufToBinString(buf);
 				msg = msg + "\n" + "Original buf: " + bufToBinString(bufOrig);
 
@@ -196,7 +202,7 @@ describe("write and read 5 Bits", () => {
 		}
 	});
 
-	it("writes 5 bits == read 5 bits. Buffer full 1", ()=>{
+	it("writes 5 bits == read 5 bits. Buffer full 1", () => {
 		let valuesToWriteRead = 31;
 		let lastByteOffset = 3;
 
@@ -209,16 +215,16 @@ describe("write and read 5 Bits", () => {
 		// console.log(`writes 5 bits == read 5 bits. Buffer full 1`)
 		// console.log(bufToBinString(buf));
 
-		for(let i = 0; i <= lastBufferOffset; i++) {
+		for (let i = 0; i <= lastBufferOffset; i++) {
 			for (let j = 0; j <= lastByteOffset; j++) {
 				// console.log(`write byte: ${i}; bit: ${j};`)
 
-				for(let k = 0; k <= valuesToWriteRead; k++) {
+				for (let k = 0; k <= valuesToWriteRead; k++) {
 					write5Bit(buf, i, j, k);
 
 					// console.log(bufToBinString(buf));
 
-					let msg = `failed at byte: ${i}; bit: ${j}; with val: ${k}`
+					let msg = `failed at byte: ${i}; bit: ${j}; with val: ${k}`;
 					msg = msg + "\n" + "Changed  buf: " + bufToBinString(buf);
 					msg = msg + "\n" + "Original buf: " + bufToBinString(bufOrig);
 
@@ -227,7 +233,7 @@ describe("write and read 5 Bits", () => {
 
 				write5Bit(buf, i, j, valuesToWriteRead); // Reset the Buffer with max value so Buffer gets on 11111 ones....
 
-				let msg = `failed at byte: ${i}; bit: ${j};`
+				let msg = `failed at byte: ${i}; bit: ${j};`;
 				msg = msg + "\n" + "Changed  buf: " + bufToBinString(buf);
 				msg = msg + "\n" + "Original buf: " + bufToBinString(bufOrig);
 

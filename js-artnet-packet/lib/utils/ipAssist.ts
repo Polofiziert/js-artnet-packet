@@ -26,7 +26,7 @@ export function ipFromBuffer(buf: Buffer, offset: number): string {
  * @throws ERR_OUT_OF_RANGE When  offset + 4 > buf.length
  */
 export function ipToBuffer(buf: Buffer, ip: string, offset: number): void {
-	if(isIPv4(ip)) {
+	if (isIPv4(ip)) {
 		let parts = ip.split(".");
 		buf.writeUInt8(parseInt(parts[0]), offset);
 		buf.writeUInt8(parseInt(parts[1]), offset + 1);

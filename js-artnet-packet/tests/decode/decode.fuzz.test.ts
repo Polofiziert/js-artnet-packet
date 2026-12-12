@@ -15,7 +15,8 @@ import * as golden from "../goldenSnippets.ts";
 // Tiny seeded PRNG (mulberry32): failures are reproducible via the seed.
 function rng(seed: number) {
 	return () => {
-		seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+		seed |= 0;
+		seed = (seed + 0x6d2b79f5) | 0;
 		let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
 		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
 		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -60,7 +61,8 @@ describe("fuzz: decode() never throws on hostile input", () => {
 	});
 
 	it("every golden packet truncated at every length", () => {
-		for (const g of goldens) for (let n = 0; n <= g.length; n++) check(g.subarray(0, n), `truncated ${n}`);
+		for (const g of goldens)
+			for (let n = 0; n <= g.length; n++) check(g.subarray(0, n), `truncated ${n}`);
 	});
 
 	it("every golden packet with random bytes mutated", () => {

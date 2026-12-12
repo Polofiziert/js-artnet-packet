@@ -13,12 +13,19 @@ import { verifyMacAddress } from "./verify.ts";
  * @throws ERR_OUT_OF_RANGE When  offset + 6 > buf.length
  */
 export function macFromBuffer(buf: Buffer, offset: number): string {
-	return buf[offset].toString(16).padStart(2, "0") + ":"
-		+ buf[offset + 1].toString(16).padStart(2, "0") + ":"
-		+ buf[offset + 2].toString(16).padStart(2, "0") + ":"
-		+ buf[offset + 3].toString(16).padStart(2, "0") + ":"
-		+ buf[offset + 4].toString(16).padStart(2, "0") + ":"
-		+ buf[offset + 5].toString(16).padStart(2, "0");
+	return (
+		buf[offset].toString(16).padStart(2, "0") +
+		":" +
+		buf[offset + 1].toString(16).padStart(2, "0") +
+		":" +
+		buf[offset + 2].toString(16).padStart(2, "0") +
+		":" +
+		buf[offset + 3].toString(16).padStart(2, "0") +
+		":" +
+		buf[offset + 4].toString(16).padStart(2, "0") +
+		":" +
+		buf[offset + 5].toString(16).padStart(2, "0")
+	);
 }
 
 /**
@@ -32,7 +39,7 @@ export function macFromBuffer(buf: Buffer, offset: number): string {
  * @throws ERR_OUT_OF_RANGE When  offset + 5 > buf.length
  */
 export function macToBuffer(buf: Buffer, mac: string, offset: number): void {
-	if(verifyMacAddress(mac)) {
+	if (verifyMacAddress(mac)) {
 		let parts = mac.split(":");
 		buf.writeUInt8(parseInt("0x" + parts[0]), offset);
 		buf.writeUInt8(parseInt("0x" + parts[1]), offset + 1);

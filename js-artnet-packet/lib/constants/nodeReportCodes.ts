@@ -35,7 +35,7 @@ export const NodeReportCodeNamesToCode = Object.freeze({
 	/** Last UDP from Node failed due to truncated length, Most likely caused by a collision. */
 	RcSocketWr1: 0x0003,
 	/** Unable to identify last UDP transmission. Check OpCode and packet length. */
-	RcParseFail : 0x0004,
+	RcParseFail: 0x0004,
 	/** Unable to open Udp Socket in last transmission attempt. */
 	RcUdpFail: 0x0005,
 	/** Confirms that Port Name programming via ArtAddress, was successful. */
@@ -53,7 +53,7 @@ export const NodeReportCodeNamesToCode = Object.freeze({
 	/** Product configuration does not match firmware. */
 	RcConfigErr: 0x000c,
 	/** DMX output short detected. See GoodOutput field. */
-	RcDmxShort : 0x000d,
+	RcDmxShort: 0x000d,
 	/** Last attempt to upload new firmware failed. */
 	RcFirmwareFail: 0x000e,
 	/** User changed switch settings when address locked by remote programming. User changes ignored. */
@@ -76,12 +76,9 @@ export const nodeReportCodeNames = Object.keys(NodeReportCodeNamesToCode).map((k
 
 export const NodeReportCodesToName = Object.freeze(
 	Object.fromEntries(
-		Object.entries(NodeReportCodeNamesToCode).map(
-			([k, v]) => [v, k] as const
-		)
-	) as Record<NodeReportCode, NodeReportCodeName>
+		Object.entries(NodeReportCodeNamesToCode).map(([k, v]) => [v, k] as const),
+	) as Record<NodeReportCode, NodeReportCodeName>,
 );
-
 
 /**
  * Table 3 – NodeReport Codes:
@@ -96,9 +93,10 @@ export const NodeReportCodeNamesToMsgFull = Object.freeze({
 	/** Hardware tests failed at Power On. */
 	RcPowerFail: "Hardware tests failed at Power On.",
 	/** Last UDP from Node failed due to truncated length, Most likely caused by a collision. */
-	RcSocketWr1: "Last UDP from Node failed due to truncated length, Most likely caused by a collision.",
+	RcSocketWr1:
+		"Last UDP from Node failed due to truncated length, Most likely caused by a collision.",
 	/** Unable to identify last UDP transmission. Check OpCode and packet length. */
-	RcParseFail : "Unable to identify last UDP transmission. Check OpCode and packet length.",
+	RcParseFail: "Unable to identify last UDP transmission. Check OpCode and packet length.",
 	/** Unable to open Udp Socket in last transmission attempt. */
 	RcUdpFail: "Unable to open Udp Socket in last transmission attempt.",
 	/** Confirms that Port Name programming via ArtAddress, was successful. */
@@ -116,11 +114,12 @@ export const NodeReportCodeNamesToMsgFull = Object.freeze({
 	/** Product configuration does not match firmware. */
 	RcConfigErr: "Product configuration does not match firmware.",
 	/** DMX output short detected. See GoodOutput field. */
-	RcDmxShort : "DMX output short detected. See GoodOutput field.",
+	RcDmxShort: "DMX output short detected. See GoodOutput field.",
 	/** Last attempt to upload new firmware failed. */
 	RcFirmwareFail: "Last attempt to upload new firmware failed.",
 	/** User changed switch settings when address locked by remote programming. User changes ignored. */
-	RcUserFail: "User changed switch settings when address locked by remote programming. User changes ignored.",
+	RcUserFail:
+		"User changed switch settings when address locked by remote programming. User changes ignored.",
 	/** Factory reset has occurred. */
 	RcFactoryRes: "Factory reset has occurred.",
 } as const);
@@ -130,10 +129,8 @@ export const nodeReportCodeMsgFull = Object.keys(NodeReportCodeNamesToMsgFull).m
 
 export const NodeReportMsgFullToName = Object.freeze(
 	Object.fromEntries(
-		Object.entries(NodeReportCodeNamesToMsgFull).map(
-			([k, v]) => [v, k] as const
-		)
-	) as Record<NodeReportMsgFull, NodeReportCodeName>
+		Object.entries(NodeReportCodeNamesToMsgFull).map(([k, v]) => [v, k] as const),
+	) as Record<NodeReportMsgFull, NodeReportCodeName>,
 );
 
 /**
@@ -153,7 +150,7 @@ export const NodeReportCodeNamesToMsg = Object.freeze({
 	/** Last UDP from Node failed due to truncated length. */
 	RcSocketWr1: "Last UDP from Node failed due to truncated length.",
 	/** Unable to identify last UDP transmission. */
-	RcParseFail : "Unable to identify last UDP transmission.",
+	RcParseFail: "Unable to identify last UDP transmission.",
 	/** Unable to open Udp Socket. */
 	RcUdpFail: "Unable to open Udp Socket.",
 	/** Port Name programming was successful. */
@@ -171,7 +168,7 @@ export const NodeReportCodeNamesToMsg = Object.freeze({
 	/** Product configuration does not match firmware. */
 	RcConfigErr: "Product configuration does not match firmware.",
 	/** DMX output short detected. */
-	RcDmxShort : "DMX output short detected.",
+	RcDmxShort: "DMX output short detected.",
 	/** Last attempt to upload new firmware failed. */
 	RcFirmwareFail: "Last attempt to upload new firmware failed.",
 	/** User changes ignored. */
@@ -185,8 +182,6 @@ export const nodeReportCodeMsg = Object.keys(NodeReportCodeNamesToMsg).map((key)
 
 export const NodeReportMsgToName = Object.freeze(
 	Object.fromEntries(
-		Object.entries(NodeReportCodeNamesToMsg).map(
-			([k, v]) => [v, k] as const
-		)
-	) as Record<NodeReportCode, NodeReportCodeName>
+		Object.entries(NodeReportCodeNamesToMsg).map(([k, v]) => [v, k] as const),
+	) as Record<NodeReportCode, NodeReportCodeName>,
 );

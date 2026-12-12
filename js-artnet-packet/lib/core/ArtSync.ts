@@ -7,14 +7,12 @@ import { ArtnetPacket, checkHeader, writeHeader } from "./ArtnetPacket.ts";
 import { OpCodes } from "../constants/index.ts";
 import { assertByte } from "../utils/assert.ts";
 
-
 export interface ArtSyncOptions {
 	/** Transmit as zero. */
 	aux1?: number;
 	/** Transmit as zero. */
 	aux2?: number;
 }
-
 
 /**
  * ## ArtSync
@@ -64,10 +62,9 @@ export interface ArtSyncOptions {
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec ArtSync Packet definition - Page 67-68}
  */
 export class ArtSync extends ArtnetPacket {
-	readonly type = 'ArtSync' as const
+	readonly type = "ArtSync" as const;
 	static readonly opCode = OpCodes.OpSync;
 	readonly opCode = OpCodes.OpSync;
-
 
 	/**
 	 * Decodes the buffer if its correct and returns a new Object if so.
@@ -78,7 +75,7 @@ export class ArtSync extends ArtnetPacket {
 	 * @throws RangeError
 	 */
 	static decode(buf: Buffer): ArtSync | null {
-		return checkHeader(buf, OpCodes.OpSync, 14) ? new ArtSync(buf) : null
+		return checkHeader(buf, OpCodes.OpSync, 14) ? new ArtSync(buf) : null;
 	}
 
 	/**
@@ -89,7 +86,7 @@ export class ArtSync extends ArtnetPacket {
 	 * @returns {ArtSync | null} if options are malformed.
 	 */
 	static create(opts?: ArtSyncOptions): ArtSync {
-		if(opts){
+		if (opts) {
 			assertByte(opts.aux1 ?? 0, "opts.aux1");
 			assertByte(opts.aux2 ?? 0, "opts.aux2");
 		}
@@ -99,7 +96,7 @@ export class ArtSync extends ArtnetPacket {
 
 		const pkt = new ArtSync(buf);
 
-		if(opts) {
+		if (opts) {
 			pkt.aux1 = opts.aux1 ?? 0;
 			pkt.aux2 = opts.aux2 ?? 0;
 		}
@@ -149,17 +146,15 @@ export class ArtSync extends ArtnetPacket {
 		this.buffer.writeUInt8(aux, 13);
 	}
 
-
-	toJSON(){
-			let plainObject = {
-				type: this.type,
-				opCode: OpCodes.OpSync,
-				protocolVersion: this.protocolVersion,
-				aux1: this.aux1,
-				aux2: this.aux2,
-				buffer: Buffer.from(this.buffer)
-			}
-			return plainObject;
+	toJSON() {
+		let plainObject = {
+			type: this.type,
+			opCode: OpCodes.OpSync,
+			protocolVersion: this.protocolVersion,
+			aux1: this.aux1,
+			aux2: this.aux2,
+			buffer: Buffer.from(this.buffer),
+		};
+		return plainObject;
 	}
-
 }

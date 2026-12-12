@@ -1,4 +1,4 @@
-import {assertNet, assertPortAddress, assertSubnet, assertUni} from "./assert.ts";
+import { assertNet, assertPortAddress, assertSubnet, assertUni } from "./assert.ts";
 
 /*
                     00000001 00000010  (258)
@@ -35,9 +35,7 @@ Bitwise AND ->       & 00000000 00001111  (15)      (0xf)
  * Use paFromPortAddressInput to get a plain number from this Type.
  * Use assertPortAddressInput to assert this Type with an Range or Type Error.
  */
-export type PortAddressInput =
-	| number
-	| { net?: number; subnet?: number; universe?: number }
+export type PortAddressInput = number | { net?: number; subnet?: number; universe?: number };
 
 /**
  * Returns a Art-Net Port-Address from net subnet and universe.
@@ -46,7 +44,12 @@ export type PortAddressInput =
  * @param universe
  * @param name name for the Error Message.
  */
-export function toPortAddress(net: number, subnet:number, universe:number, name?: string): number {
+export function toPortAddress(
+	net: number,
+	subnet: number,
+	universe: number,
+	name?: string,
+): number {
 	assertNet(net, name + "toPortAddress {net: }");
 	assertSubnet(subnet, name + "toPortAddress {subnet: }");
 	assertUni(universe, name + "toPortAddress {universe: }");
@@ -63,13 +66,13 @@ export function toPortAddress(net: number, subnet:number, universe:number, name?
  * @param portAddress
  * @param name name for the Error Message.
  */
-export function splitPortAddress(portAddress: number, name?:string) {
+export function splitPortAddress(portAddress: number, name?: string) {
 	assertPortAddress(portAddress, name + " splitPortAddress needs a Port-Address");
-	let net = (portAddress >> 8) & 0x7F; 			// portAddress 0b0 xxx xxxx 0000 0000 >> 8 => 0b 0000 0000 0xxx xxxx & 0b 0000 0000 0111 1111 = 0b0xxx xxxx = net
-	let subnet = (portAddress >> 4) & 0x0F; 		// portAddress 0b0 000 0000 xxxx 0000 >> 4 => 0b 0000 0000 0000 xxxx & 0b 0000 0000 0000 1111 = 0b0xxxx = subnet
-	let universe = portAddress & 0x0F;				// portAddress 0b0 000 0000 0000 xxxx >> 0 => 0b 0000 0000 0000 xxxx & 0b 0000 0000 0000 1111 = 0b0xxxx = universe
+	let net = (portAddress >> 8) & 0x7f; // portAddress 0b0 xxx xxxx 0000 0000 >> 8 => 0b 0000 0000 0xxx xxxx & 0b 0000 0000 0111 1111 = 0b0xxx xxxx = net
+	let subnet = (portAddress >> 4) & 0x0f; // portAddress 0b0 000 0000 xxxx 0000 >> 4 => 0b 0000 0000 0000 xxxx & 0b 0000 0000 0000 1111 = 0b0xxxx = subnet
+	let universe = portAddress & 0x0f; // portAddress 0b0 000 0000 0000 xxxx >> 0 => 0b 0000 0000 0000 xxxx & 0b 0000 0000 0000 1111 = 0b0xxxx = universe
 
-	return {net: net, subnet: subnet, universe: universe};
+	return { net: net, subnet: subnet, universe: universe };
 }
 
 /**
@@ -79,19 +82,28 @@ export function splitPortAddress(portAddress: number, name?:string) {
  * @param portAddressInput
  * @param name name for the error message.
  */
-export function paFromPortAddressInput(portAddressInput: PortAddressInput, name:string) {
+export function paFromPortAddressInput(portAddressInput: PortAddressInput, name: string) {
 	let portAddress = 0;
-	if(typeof portAddressInput === "number"){
+	if (typeof portAddressInput === "number") {
 		assertPortAddress(portAddressInput, "splitPortAddress needs a Port-Address");
 
 		portAddress = portAddressInput;
-	}else if(portAddressInput != undefined && (portAddressInput.net != undefined || portAddressInput.subnet != undefined || portAddressInput.universe != undefined)) {
-
-		portAddress = toPortAddress(portAddressInput.net ?? portAddress, portAddressInput.subnet ?? portAddress, portAddressInput.universe ?? portAddress, name);
-	}else{
-		throw new TypeError(`${name} must be Type PortAddressInput; received: "${portAddressInput}" of Type ${typeof portAddressInput}`);
+	} else if (
+		portAddressInput != undefined &&
+		(portAddressInput.net != undefined ||
+			portAddressInput.subnet != undefined ||
+			portAddressInput.universe != undefined)
+	) {
+		portAddress = toPortAddress(
+			portAddressInput.net ?? portAddress,
+			portAddressInput.subnet ?? portAddress,
+			portAddressInput.universe ?? portAddress,
+			name,
+		);
+	} else {
+		throw new TypeError(
+			`${name} must be Type PortAddressInput; received: "${portAddressInput}" of Type ${typeof portAddressInput}`,
+		);
 	}
 	return portAddress;
 }
-
-

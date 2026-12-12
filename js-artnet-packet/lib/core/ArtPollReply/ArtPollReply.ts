@@ -4,45 +4,74 @@
  * @version 0.0.1
  */
 
-
 import { ArtnetPacket, checkHeader, writeHeader } from "../ArtnetPacket.ts";
 import {
 	OpCodes,
-	NodeReportCodesToName, NodeReportCodeNamesToCode, NodeReportCodeNamesToMsg, nodeReportCodeNames,
-	type NodeReportCode, type NodeReportCodeName,
-	styleCodeNames, StyleCodeNamesToCode, StyleCodesToName,
-	type StyleCode, type StyleCodeName,
-} from '../../constants/index.ts';
+	NodeReportCodesToName,
+	NodeReportCodeNamesToCode,
+	NodeReportCodeNamesToMsg,
+	nodeReportCodeNames,
+	type NodeReportCode,
+	type NodeReportCodeName,
+	styleCodeNames,
+	StyleCodeNamesToCode,
+	StyleCodesToName,
+	type StyleCode,
+	type StyleCodeName,
+} from "../../constants/index.ts";
 import {
 	assertArray,
 	assertBoolean,
-	assertByte, assertInt,
-	assertIPv4, assertLlrpUid, assertMacAddress,
-	assertNet, assertString,
+	assertByte,
+	assertInt,
+	assertIPv4,
+	assertLlrpUid,
+	assertMacAddress,
+	assertNet,
+	assertString,
 	assertStringEnum,
 	assertSubnet,
-	assertU16
+	assertU16,
 } from "../../utils/assert.ts";
 import { ipFromBuffer, ipToBuffer } from "../../utils/ipAssist.ts";
 import {
-	IndicatorStateNameToCode, IndicatorStateToName, indicatorStateNames,
-	type IndicatorState, type IndicatorStateName,
-	paProgrammingAuthorityNames, PaProgrammingAuthorityToName, PaProgrammingAuthorityNameToCode,
-	type PaProgrammingAuthority, type PaProgrammingAuthorityName,
-	FailsafeStateToName, failsafeStateNames, FailsafeStateNameToCode,
-	type FailsafeStateName, type FailsafeState,
-	BackgroundQueuePolicyNameToCode, backgroundQueuePolicyNames, BackgroundQueuePolicyToName,
-	type BackgroundQueuePolicyName, type BackgroundQueuePolicy,
+	IndicatorStateNameToCode,
+	IndicatorStateToName,
+	indicatorStateNames,
+	type IndicatorState,
+	type IndicatorStateName,
+	paProgrammingAuthorityNames,
+	PaProgrammingAuthorityToName,
+	PaProgrammingAuthorityNameToCode,
+	type PaProgrammingAuthority,
+	type PaProgrammingAuthorityName,
+	FailsafeStateToName,
+	failsafeStateNames,
+	FailsafeStateNameToCode,
+	type FailsafeStateName,
+	type FailsafeState,
+	BackgroundQueuePolicyNameToCode,
+	backgroundQueuePolicyNames,
+	BackgroundQueuePolicyToName,
+	type BackgroundQueuePolicyName,
+	type BackgroundQueuePolicy,
 	type PortTypes,
 	type GoodOutputA,
 	type GoodInput,
 	type GoodOutputB,
 } from "./types.ts";
-import {read2Bit, read5Bit, readBit, write2Bit, write5Bit, writeBit} from "../../utils/writeBits.ts";
-import {verifyNodeReportFormatted} from "../../utils/verify.ts";
+import {
+	read2Bit,
+	read5Bit,
+	readBit,
+	write2Bit,
+	write5Bit,
+	writeBit,
+} from "../../utils/writeBits.ts";
+import { verifyNodeReportFormatted } from "../../utils/verify.ts";
 
-import {macFromBuffer, macToBuffer} from "../../utils/macAssist.ts";
-import {llrpUidFromBuffer, llrpUidToBuffer} from "../../utils/llrpUidAssist.ts";
+import { macFromBuffer, macToBuffer } from "../../utils/macAssist.ts";
+import { llrpUidFromBuffer, llrpUidToBuffer } from "../../utils/llrpUidAssist.ts";
 
 const ARTPOLLREPLY_MIN_LENGTH = 207;
 const ARTPOLLREPLY_LENGTH = 239; // Min Length of ArtPoll 207, ArtNet4 normal length 229 + 10x filler = 239
@@ -193,8 +222,8 @@ export interface ArtPollReplyOptions {
 	swRemote?: Array<boolean>;
 	style?: StyleCodeName;
 	macAddress?: string;
-	bindIpAddress?: string,
-	bindIndex?: number,
+	bindIpAddress?: string;
+	bindIndex?: number;
 	rdmControlSupported?: boolean;
 	outputStyleSwitchSupported?: boolean;
 	squawking?: boolean;
@@ -215,7 +244,6 @@ export interface ArtPollReplyOptions {
 	userData?: number;
 	refreshRate?: number;
 	rdmBackgroundQueuePolicy?: BackgroundQueuePolicyName | number;
-
 }
 
 /**
@@ -242,7 +270,7 @@ export interface ArtPollReplyOptions {
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec ArtPoll Packet definition - Page 25-33}
  */
 export class ArtPollReply extends ArtnetPacket {
-	readonly type = 'ArtPollReply' as const
+	readonly type = "ArtPollReply" as const;
 	static readonly opCode = OpCodes.OpPollReply;
 	readonly opCode = OpCodes.OpPollReply;
 
@@ -255,12 +283,12 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @throws RangeError
 	 */
 	static decode(buf: Buffer): ArtPollReply | null {
-		if( checkHeader(buf, OpCodes.OpPollReply, ARTPOLLREPLY_MIN_LENGTH) ) {
-			if(buf.length < ARTPOLLREPLY_LENGTH){
+		if (checkHeader(buf, OpCodes.OpPollReply, ARTPOLLREPLY_MIN_LENGTH)) {
+			if (buf.length < ARTPOLLREPLY_LENGTH) {
 				buf = Buffer.concat([buf], ARTPOLLREPLY_LENGTH); // copy, zero-padded
 			}
 			return new ArtPollReply(buf);
-		}else{
+		} else {
 			return null;
 		}
 	}
@@ -273,7 +301,6 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @returns {ArtPollReply | null} if options are malformed.
 	 */
 	static create(opts: ArtPollReplyOptions): ArtPollReply {
-
 		const buf = Buffer.alloc(ARTPOLLREPLY_LENGTH);
 		writeHeader(buf, OpCodes.OpPollReply, false);
 
@@ -293,27 +320,95 @@ export class ArtPollReply extends ArtnetPacket {
 		pkt.estaMan = opts.estaMan ?? 0;
 		pkt.portName = opts.portName ?? "Port 1";
 		pkt.longName = opts.longName ?? "JS ArtNet Packet";
-		pkt.nodeReportRaw = "#0001 [0000] Power on tests successful"
+		pkt.nodeReportRaw = "#0001 [0000] Power on tests successful";
 		pkt.nodeReport = opts.nodeReport ?? "RcDebug";
 		pkt.nodeReportCounter = opts.nodeReportCounter ?? 0;
 		pkt.numPorts = opts.numPorts ?? 0;
 		pkt.portTypes = opts.portTypes ?? [
-			{"canInput": false, "canOutput": false, "portProtocol": 0},
-			{"canInput": false, "canOutput": false, "portProtocol": 0},
-			{"canInput": false, "canOutput": false, "portProtocol": 0},
-			{"canInput": false, "canOutput": false, "portProtocol": 0}
+			{ canInput: false, canOutput: false, portProtocol: 0 },
+			{ canInput: false, canOutput: false, portProtocol: 0 },
+			{ canInput: false, canOutput: false, portProtocol: 0 },
+			{ canInput: false, canOutput: false, portProtocol: 0 },
 		];
 		pkt.goodInput = opts.goodInput ?? [
-			{"dataReceived": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "inputDisabled": false, "receivedErrors": false, "convertsToAcn": false},
-			{"dataReceived": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "inputDisabled": false, "receivedErrors": false, "convertsToAcn": false},
-			{"dataReceived": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "inputDisabled": false, "receivedErrors": false, "convertsToAcn": false},
-			{"dataReceived": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "inputDisabled": false, "receivedErrors": false, "convertsToAcn": false},
+			{
+				dataReceived: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				inputDisabled: false,
+				receivedErrors: false,
+				convertsToAcn: false,
+			},
+			{
+				dataReceived: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				inputDisabled: false,
+				receivedErrors: false,
+				convertsToAcn: false,
+			},
+			{
+				dataReceived: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				inputDisabled: false,
+				receivedErrors: false,
+				convertsToAcn: false,
+			},
+			{
+				dataReceived: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				inputDisabled: false,
+				receivedErrors: false,
+				convertsToAcn: false,
+			},
 		];
 		pkt.goodOutputA = opts.goodOutputA ?? [
-			{"dataTransmitted": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "merging": false, "shortDetected": false, "mergeLtp": false, "convertsToAcn": false },
-			{"dataTransmitted": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "merging": false, "shortDetected": false, "mergeLtp": false, "convertsToAcn": false },
-			{"dataTransmitted": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "merging": false, "shortDetected": false, "mergeLtp": false, "convertsToAcn": false },
-			{"dataTransmitted": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "merging": false, "shortDetected": false, "mergeLtp": false, "convertsToAcn": false },
+			{
+				dataTransmitted: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				merging: false,
+				shortDetected: false,
+				mergeLtp: false,
+				convertsToAcn: false,
+			},
+			{
+				dataTransmitted: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				merging: false,
+				shortDetected: false,
+				mergeLtp: false,
+				convertsToAcn: false,
+			},
+			{
+				dataTransmitted: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				merging: false,
+				shortDetected: false,
+				mergeLtp: false,
+				convertsToAcn: false,
+			},
+			{
+				dataTransmitted: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				merging: false,
+				shortDetected: false,
+				mergeLtp: false,
+				convertsToAcn: false,
+			},
 		];
 		pkt.swIn = opts.swIn ?? [0, 0, 0, 0];
 		pkt.swOut = opts.swOut ?? [0, 0, 0, 0];
@@ -332,14 +427,22 @@ export class ArtPollReply extends ArtnetPacket {
 		pkt.dhcpSuppported = opts.dhcpSuppported ?? false;
 		pkt.dhcpConfigured = opts.dhcpConfigured ?? false;
 		pkt.webConfigSupported = opts.webConfigSupported ?? false;
-		pkt.goodOutputB = opts.goodOutputB ?? [{rdmEnabled: false, outputStyleContinuous: false, rdmDiscoveryRunning: false, rdmBackgroundDiscoveryEnabled: false}];
+		pkt.goodOutputB = opts.goodOutputB ?? [
+			{
+				rdmEnabled: false,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: false,
+				rdmBackgroundDiscoveryEnabled: false,
+			},
+		];
 		pkt.failsafeState = opts.failsafeState ?? "hold";
 		pkt.programmableFailsafeSupported = opts.programmableFailsafeSupported ?? false;
 		pkt.rdmLlrpSupported = opts.rdmLlrpSupported ?? false;
 		pkt.portDirectionSwitchSupported = opts.portDirectionSwitchSupported ?? false;
 		pkt.rdmNetSupported = opts.rdmNetSupported ?? false;
 		pkt.rdmBackgroundQueueSupported = opts.rdmBackgroundQueueSupported ?? false;
-		pkt.rdmBackgroundDiscoverySwitchSupported = opts.rdmBackgroundDiscoverySwitchSupported ?? false;
+		pkt.rdmBackgroundDiscoverySwitchSupported =
+			opts.rdmBackgroundDiscoverySwitchSupported ?? false;
 		pkt.defaultResponderUID = opts.defaultResponderUID ?? "0000:00000000";
 		pkt.userData = opts.userData ?? 0;
 		pkt.refreshRate = opts.refreshRate ?? 0;
@@ -361,12 +464,12 @@ export class ArtPollReply extends ArtnetPacket {
 	 */
 	set ipAddress(ip: string) {
 		assertIPv4(ip ?? "", "ipAddress");
-		ipToBuffer(this.buffer, ip, 10)
+		ipToBuffer(this.buffer, ip, 10);
 	}
 
 	/** Gets the Port of the Device sending the Packet. */
 	get port(): number {
-		return this.buffer.readUInt16LE(14)
+		return this.buffer.readUInt16LE(14);
 	}
 
 	/**
@@ -382,7 +485,7 @@ export class ArtPollReply extends ArtnetPacket {
 
 	/** Gets the Firmware Version of the Device sending the Packet. */
 	get versInfo(): number {
-		return this.buffer.readUInt16BE(16)
+		return this.buffer.readUInt16BE(16);
 	}
 
 	/**
@@ -401,7 +504,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * This is used in combination with SubSwitch (Artnet Subnet) and SwIn[](Universe) or SwOut[](Universe) to produce the full universe address (net + subnet + universe) for a Devices Port.
 	 */
 	get netSwitch(): number {
-		return this.buffer.readUInt8(18)
+		return this.buffer.readUInt8(18);
 	}
 
 	/**
@@ -420,7 +523,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * This is used in combination with NetSwitch (ArtNet Net) and SwIn[](Universe) or SwOut[](Universe) to produce the full universe address (net + subnet + universe) for a Devices Port.
 	 */
 	get subSwitch(): number {
-		return this.buffer.readUInt8(19)
+		return this.buffer.readUInt8(19);
 	}
 
 	/**
@@ -437,7 +540,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *  The Oem code uniquely identifies the product.
 	 */
 	get oem(): number {
-		return this.buffer.readUInt16BE(20)
+		return this.buffer.readUInt16BE(20);
 	}
 
 	/**
@@ -457,7 +560,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * If the UBEA is not programmed, this field contains zero.
 	 */
 	get ubeaVersion(): number {
-		return this.buffer.readUInt8(22)
+		return this.buffer.readUInt8(22);
 	}
 
 	/**
@@ -472,9 +575,9 @@ export class ArtPollReply extends ArtnetPacket {
 	/** Gets the State of the Indicator of the Device sending the Packet. */
 	get indicatorState(): IndicatorStateName {
 		let readValue = read2Bit(this.buffer, 23, 6);
-		if(IndicatorStateToName[readValue as IndicatorState]) {
+		if (IndicatorStateToName[readValue as IndicatorState]) {
 			return IndicatorStateToName[readValue as IndicatorState];
-		}else{
+		} else {
 			return IndicatorStateToName[0x00];
 		}
 	}
@@ -496,9 +599,9 @@ export class ArtPollReply extends ArtnetPacket {
 	 */
 	get paProgrammingAuthority(): PaProgrammingAuthorityName {
 		let readValue = read2Bit(this.buffer, 23, 4);
-		if(PaProgrammingAuthorityToName[readValue as PaProgrammingAuthority]) {
+		if (PaProgrammingAuthorityToName[readValue as PaProgrammingAuthority]) {
 			return PaProgrammingAuthorityToName[readValue as PaProgrammingAuthority];
-		}else{
+		} else {
 			return PaProgrammingAuthorityToName[0x00];
 		}
 	}
@@ -518,7 +621,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * Devices that do not support Dual Boot, clear this Field to Zero.
 	 */
-	get normalFirmwareBoot(){
+	get normalFirmwareBoot() {
 		return !readBit(this.buffer, 23, 2); // Inverted, normal = 0, fromRom = 1
 	}
 
@@ -526,7 +629,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Sets the State of the Firmware Boot of the Device sending the Packet.
 	 * @param normalFirmwareBoot
 	 */
-	set normalFirmwareBoot(normalFirmwareBoot:boolean) {
+	set normalFirmwareBoot(normalFirmwareBoot: boolean) {
 		assertBoolean(normalFirmwareBoot, "normalFirmwareBoot");
 		writeBit(this.buffer, 23, 2, !normalFirmwareBoot); // Inverted, normal = 0, fromRom = 1
 	}
@@ -537,7 +640,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * - true: Capable of / Supports Remote Device Management (RDM).
 	 * - false: Not capable of / Does not support Remote Device Management (RDM).
 	 */
-	get rdmSupported(){
+	get rdmSupported() {
 		return readBit(this.buffer, 23, 1);
 	}
 
@@ -545,7 +648,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Sets the RDM Support of the Device sending the Packet.
 	 * @param rdmCapable
 	 */
-	set rdmSupported(rdmCapable:boolean) {
+	set rdmSupported(rdmCapable: boolean) {
 		assertBoolean(rdmCapable, "rdmCapable");
 		writeBit(this.buffer, 23, 1, rdmCapable);
 	}
@@ -556,7 +659,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * - true: UBEA present.
 	 * - false: UBEA not present or corrupt.
 	 */
-	get ubeaPresent(){
+	get ubeaPresent() {
 		return readBit(this.buffer, 23, 0);
 	}
 
@@ -564,7 +667,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Sets weather the UBEA is present on the Device sending the Packet.
 	 * @param ubeaPresent
 	 */
-	set ubeaPresent(ubeaPresent:boolean) {
+	set ubeaPresent(ubeaPresent: boolean) {
 		assertBoolean(ubeaPresent, "ubeaPresent");
 		writeBit(this.buffer, 23, 0, ubeaPresent);
 	}
@@ -575,7 +678,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * The ESTA Manufacturer Code is assigned by ESTA and uniquely identifies the manufacturer that generated this packet.
 	 */
 	get estaMan(): number {
-		return this.buffer.readUInt16LE(24)
+		return this.buffer.readUInt16LE(24);
 	}
 
 	/**
@@ -599,7 +702,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 */
 	get portName(): string {
 		let name = this.buffer.toString("ascii", 26, 42);
-		name = name.replaceAll('\u0000', '');
+		name = name.replaceAll("\u0000", "");
 		return name;
 	}
 
@@ -608,10 +711,10 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @param name
 	 */
 	set portName(name: string) {
-		assertString(name, 0, 17,"portName");
-		name = name.padEnd(18, "\u0000")
+		assertString(name, 0, 17, "portName");
+		name = name.padEnd(18, "\u0000");
 
-		this.buffer.write(name, 26, 17, "ascii")
+		this.buffer.write(name, 26, 17, "ascii");
 		this.buffer.writeUint8(0, 43);
 	}
 
@@ -626,7 +729,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 */
 	get longName(): string {
 		let name = this.buffer.toString("ascii", 44, 107);
-		name = name.replaceAll('\u0000', '');
+		name = name.replaceAll("\u0000", "");
 
 		return name;
 	}
@@ -636,7 +739,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @param name
 	 */
 	set longName(name: string) {
-		assertString(name, 0, 63,"longName");
+		assertString(name, 0, 63, "longName");
 		name = name.padEnd(64, "\u0000");
 
 		this.buffer.write(name, 44, 64, "ascii");
@@ -654,8 +757,8 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * @returns Name (Mnemonic) of the Node Report Code.
 	 */
-	get nodeReport(): NodeReportCodeName{
-		let reportCode = this.nodeReportCode ;
+	get nodeReport(): NodeReportCodeName {
+		let reportCode = this.nodeReportCode;
 		let reportName = NodeReportCodesToName[reportCode as NodeReportCode];
 
 		return reportName;
@@ -671,7 +774,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec | Table 3 – NodeReport Codes - Page 23}
 	 * @param reportName
 	 */
-	set nodeReport(reportName: NodeReportCodeName){
+	set nodeReport(reportName: NodeReportCodeName) {
 		assertStringEnum(reportName, nodeReportCodeNames, "nodeReport");
 
 		let reportCode = NodeReportCodeNamesToCode[reportName];
@@ -703,7 +806,7 @@ export class ArtPollReply extends ArtnetPacket {
 	get nodeReportRaw(): string {
 		let report = this.buffer.toString("ascii", 108, 171);
 
-		report = report.replaceAll('\u0000', '');
+		report = report.replaceAll("\u0000", "");
 		return report;
 	}
 
@@ -715,10 +818,10 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @param report
 	 */
 	set nodeReportRaw(report: string) {
-		assertString(report, 0, 63,"nodeReport");
-		report = report.padEnd(64, "\u0000")
+		assertString(report, 0, 63, "nodeReport");
+		report = report.padEnd(64, "\u0000");
 
-		this.buffer.write(report, 108, 63, "ascii")
+		this.buffer.write(report, 108, 63, "ascii");
 		this.buffer.writeUint8(0, 171);
 	}
 
@@ -733,9 +836,10 @@ export class ArtPollReply extends ArtnetPacket {
 	get nodeReportCode(): number {
 		let report = this.nodeReportRaw;
 
-		if(verifyNodeReportFormatted(report)){ // Verify format: #xxxx [yyyy] zzzzz
+		if (verifyNodeReportFormatted(report)) {
+			// Verify format: #xxxx [yyyy] zzzzz
 			let reportArray = report.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ ]*)/gm).toArray(); // TODO extract the RegEx
-			return parseInt(reportArray[0][1])// Return just xxxx from #xxxx [yyyy] zzzzz
+			return parseInt(reportArray[0][1]); // Return just xxxx from #xxxx [yyyy] zzzzz
 		}
 		return 0;
 	}
@@ -751,11 +855,14 @@ export class ArtPollReply extends ArtnetPacket {
 		assertInt(code, 0, 9999, "nodeReportCode");
 		let report = this.nodeReportRaw;
 
-		if(verifyNodeReportFormatted(report)){ // Verify format: #xxxx [yyyy] zzzzz
-			let reportArray = report.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm).toArray();
+		if (verifyNodeReportFormatted(report)) {
+			// Verify format: #xxxx [yyyy] zzzzz
+			let reportArray = report
+				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
+				.toArray();
 
-			let codeString = code.toString().padStart(4,"0"); // 1 -> 0001
-			report = "#" + codeString + " [" + reportArray[0][2] + "] " + reportArray[0][3]
+			let codeString = code.toString().padStart(4, "0"); // 1 -> 0001
+			report = "#" + codeString + " [" + reportArray[0][2] + "] " + reportArray[0][3];
 
 			this.nodeReportRaw = report;
 		}
@@ -773,9 +880,12 @@ export class ArtPollReply extends ArtnetPacket {
 	get nodeReportCounter(): number {
 		let report = this.nodeReportRaw;
 
-		if(verifyNodeReportFormatted(report)){ // Verify format: #xxxx [yyyy] zzzzz
-			let reportArray = report.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm).toArray();
-			return parseInt(reportArray[0][2]) // Return just xxxx from #xxxx [yyyy] zzzzz
+		if (verifyNodeReportFormatted(report)) {
+			// Verify format: #xxxx [yyyy] zzzzz
+			let reportArray = report
+				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
+				.toArray();
+			return parseInt(reportArray[0][2]); // Return just xxxx from #xxxx [yyyy] zzzzz
 		}
 
 		return 0;
@@ -789,11 +899,14 @@ export class ArtPollReply extends ArtnetPacket {
 		assertInt(counter, 0, 9999, "nodeReportCounterRaw");
 		let report = this.nodeReportRaw;
 
-		if(verifyNodeReportFormatted(report)){ // Verify format: #xxxx [yyyy] zzzzz
-			let reportArray = report.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm).toArray();
+		if (verifyNodeReportFormatted(report)) {
+			// Verify format: #xxxx [yyyy] zzzzz
+			let reportArray = report
+				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
+				.toArray();
 
-			let counterString = counter.toString().padStart(4,"0"); // 1 -> 0001
-			report = "#" + reportArray[0][1] + " [" + counterString + "] " + reportArray[0][3]
+			let counterString = counter.toString().padStart(4, "0"); // 1 -> 0001
+			report = "#" + reportArray[0][1] + " [" + counterString + "] " + reportArray[0][3];
 
 			this.nodeReportRaw = report;
 		}
@@ -802,8 +915,8 @@ export class ArtPollReply extends ArtnetPacket {
 	/**
 	 * Increments the NodeReport Counter by 1.
 	 */
-	incrementNodeReportConter(){
-		this.nodeReportCounter = this.nodeReportCounter + 1 % 9999;
+	incrementNodeReportConter() {
+		this.nodeReportCounter = this.nodeReportCounter + (1 % 9999);
 	}
 
 	/**
@@ -818,9 +931,12 @@ export class ArtPollReply extends ArtnetPacket {
 	get nodeReportMsg(): string {
 		let report = this.nodeReportRaw;
 
-		if(verifyNodeReportFormatted(report)){ // Verify format: #xxxx [yyyy] zzzzz
-			let reportArray = report.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm).toArray();
-			return reportArray[0][3] // Return just xxxx from #xxxx [yyyy] zzzzz
+		if (verifyNodeReportFormatted(report)) {
+			// Verify format: #xxxx [yyyy] zzzzz
+			let reportArray = report
+				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
+				.toArray();
+			return reportArray[0][3]; // Return just xxxx from #xxxx [yyyy] zzzzz
 		}
 
 		return report;
@@ -837,10 +953,13 @@ export class ArtPollReply extends ArtnetPacket {
 		assertString(msg, 0, 50, "nodeReportMsg");
 		let report = this.nodeReportRaw;
 
-		if(verifyNodeReportFormatted(report)){ // Verify format: #xxxx [yyyy] zzzzz
-			let reportArray = report.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm).toArray();
+		if (verifyNodeReportFormatted(report)) {
+			// Verify format: #xxxx [yyyy] zzzzz
+			let reportArray = report
+				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
+				.toArray();
 
-			report = "#" + reportArray[0][1] + " [" + reportArray[0][2] + "] " + msg
+			report = "#" + reportArray[0][1] + " [" + reportArray[0][2] + "] " + msg;
 
 			this.nodeReportRaw = report;
 		}
@@ -855,7 +974,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Nodes can ignore this field as the information is implicit in PortTypes[].
 	 */
 	get numPorts(): number {
-		return this.buffer.readUInt16BE(172)
+		return this.buffer.readUInt16BE(172);
 	}
 
 	/**
@@ -879,14 +998,13 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Each Entry of the Array is an Obj representing a Port of the Device.
 	 */
 	get portTypes(): Array<PortTypes> {
-
 		let arr: Array<PortTypes> = [];
 
-		for(let i = 0; i < 4; i++) {
-			let portType: PortTypes = {"canInput": false, "canOutput": false, "portProtocol": 0}
-			portType.canInput = readBit(this.buffer, 174+i, 7);
-			portType.canOutput = readBit(this.buffer, 174+i, 6);
-			portType.portProtocol = read5Bit(this.buffer, 174+i, 0)
+		for (let i = 0; i < 4; i++) {
+			let portType: PortTypes = { canInput: false, canOutput: false, portProtocol: 0 };
+			portType.canInput = readBit(this.buffer, 174 + i, 7);
+			portType.canOutput = readBit(this.buffer, 174 + i, 6);
+			portType.portProtocol = read5Bit(this.buffer, 174 + i, 0);
 			arr.push(portType);
 		}
 
@@ -903,16 +1021,16 @@ export class ArtPollReply extends ArtnetPacket {
 	set portTypes(portTypes: Array<PortTypes>) {
 		assertArray(portTypes, "portTypes", 4);
 
-		for(let i = 0; i < portTypes.length; i++) {
-			assertBoolean(portTypes[i].canInput, `portTypes[${i}].canInput`)
-			assertBoolean(portTypes[i].canOutput, `portTypes[${i}].canOutput`)
+		for (let i = 0; i < portTypes.length; i++) {
+			assertBoolean(portTypes[i].canInput, `portTypes[${i}].canInput`);
+			assertBoolean(portTypes[i].canOutput, `portTypes[${i}].canOutput`);
 			assertInt(portTypes[i].portProtocol, 0, 30, `portTypes[${i}].portProtocol`);
 		}
 
-		for(let i = 0; i < portTypes.length; i++) {
-			writeBit(this.buffer, 174+i, 7, portTypes[i].canInput); 	// portType.canInput =
-			writeBit(this.buffer, 174+i, 6, portTypes[i].canOutput); 	// portType.canOutput =
-			write5Bit(this.buffer, 174+i, 0, portTypes[i].portProtocol); 			// portType.portProtocol =
+		for (let i = 0; i < portTypes.length; i++) {
+			writeBit(this.buffer, 174 + i, 7, portTypes[i].canInput); // portType.canInput =
+			writeBit(this.buffer, 174 + i, 6, portTypes[i].canOutput); // portType.canOutput =
+			write5Bit(this.buffer, 174 + i, 0, portTypes[i].portProtocol); // portType.portProtocol =
 		}
 	}
 
@@ -924,18 +1042,25 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Each Entry of the Array is an Obj representing a Port of the Device.
 	 */
 	get goodInput(): Array<GoodInput> {
-
 		let arr: Array<GoodInput> = [];
 
-		for(let i = 0; i < 4; i++) {
-			let goodInput: GoodInput = {"dataReceived": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "inputDisabled": false, "receivedErrors": false, "convertsToAcn": false}
-			goodInput.dataReceived = readBit(this.buffer, 178+i, 7);
-			goodInput.dmxTestPackets = readBit(this.buffer, 178+i, 6);
-			goodInput.dmxSipPackets = readBit(this.buffer, 178+i, 5);
-			goodInput.dmxTextPackets = readBit(this.buffer, 178+i, 4);
-			goodInput.inputDisabled = readBit(this.buffer, 178+i, 3);
-			goodInput.receivedErrors = readBit(this.buffer, 178+i, 2);
-			goodInput.convertsToAcn = readBit(this.buffer, 178+i, 0);
+		for (let i = 0; i < 4; i++) {
+			let goodInput: GoodInput = {
+				dataReceived: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				inputDisabled: false,
+				receivedErrors: false,
+				convertsToAcn: false,
+			};
+			goodInput.dataReceived = readBit(this.buffer, 178 + i, 7);
+			goodInput.dmxTestPackets = readBit(this.buffer, 178 + i, 6);
+			goodInput.dmxSipPackets = readBit(this.buffer, 178 + i, 5);
+			goodInput.dmxTextPackets = readBit(this.buffer, 178 + i, 4);
+			goodInput.inputDisabled = readBit(this.buffer, 178 + i, 3);
+			goodInput.receivedErrors = readBit(this.buffer, 178 + i, 2);
+			goodInput.convertsToAcn = readBit(this.buffer, 178 + i, 0);
 
 			arr.push(goodInput);
 		}
@@ -952,24 +1077,24 @@ export class ArtPollReply extends ArtnetPacket {
 	set goodInput(goodInput: Array<GoodInput>) {
 		assertArray(goodInput, "goodInput", 4);
 
-		for(let i = 0; i < goodInput.length; i++) {
-			assertBoolean(goodInput[i].dataReceived, `goodInput[${i}].dataReceived`)
-			assertBoolean(goodInput[i].dmxTestPackets, `goodInput[${i}].dmxTestPackets`)
-			assertBoolean(goodInput[i].dmxSipPackets, `goodInput[${i}].dmxSipPackets`)
-			assertBoolean(goodInput[i].dmxTextPackets, `goodInput[${i}].dmxTextPackets`)
-			assertBoolean(goodInput[i].inputDisabled, `goodInput[${i}].inputDisabled`)
-			assertBoolean(goodInput[i].receivedErrors, `goodInput[${i}].receivedErrors`)
-			assertBoolean(goodInput[i].convertsToAcn, `goodInput[${i}].convertsToAcn`)
+		for (let i = 0; i < goodInput.length; i++) {
+			assertBoolean(goodInput[i].dataReceived, `goodInput[${i}].dataReceived`);
+			assertBoolean(goodInput[i].dmxTestPackets, `goodInput[${i}].dmxTestPackets`);
+			assertBoolean(goodInput[i].dmxSipPackets, `goodInput[${i}].dmxSipPackets`);
+			assertBoolean(goodInput[i].dmxTextPackets, `goodInput[${i}].dmxTextPackets`);
+			assertBoolean(goodInput[i].inputDisabled, `goodInput[${i}].inputDisabled`);
+			assertBoolean(goodInput[i].receivedErrors, `goodInput[${i}].receivedErrors`);
+			assertBoolean(goodInput[i].convertsToAcn, `goodInput[${i}].convertsToAcn`);
 		}
 
-		for(let i = 0; i < goodInput.length; i++) {
-			writeBit(this.buffer, 178+i, 7, goodInput[i].dataReceived);
-			writeBit(this.buffer, 178+i, 6, goodInput[i].dmxTestPackets);
-			writeBit(this.buffer, 178+i, 5, goodInput[i].dmxSipPackets);
-			writeBit(this.buffer, 178+i, 4, goodInput[i].dmxTextPackets);
-			writeBit(this.buffer, 178+i, 3, goodInput[i].inputDisabled);
-			writeBit(this.buffer, 178+i, 2, goodInput[i].receivedErrors);
-			writeBit(this.buffer, 178+i, 0, goodInput[i].convertsToAcn);
+		for (let i = 0; i < goodInput.length; i++) {
+			writeBit(this.buffer, 178 + i, 7, goodInput[i].dataReceived);
+			writeBit(this.buffer, 178 + i, 6, goodInput[i].dmxTestPackets);
+			writeBit(this.buffer, 178 + i, 5, goodInput[i].dmxSipPackets);
+			writeBit(this.buffer, 178 + i, 4, goodInput[i].dmxTextPackets);
+			writeBit(this.buffer, 178 + i, 3, goodInput[i].inputDisabled);
+			writeBit(this.buffer, 178 + i, 2, goodInput[i].receivedErrors);
+			writeBit(this.buffer, 178 + i, 0, goodInput[i].convertsToAcn);
 		}
 	}
 
@@ -981,19 +1106,27 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Each Entry of the Array is an Obj representing a Port of the Device.
 	 */
 	get goodOutputA(): Array<GoodOutputA> {
-
 		let arr: Array<GoodOutputA> = [];
 
-		for(let i = 0; i < 4; i++) {
-			let goodOutputA: GoodOutputA = {"dataTransmitted": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "merging": false, "shortDetected": false, "mergeLtp": false, "convertsToAcn": false }
-			goodOutputA.dataTransmitted = readBit(this.buffer, 182+i, 7);
-			goodOutputA.dmxTestPackets = readBit(this.buffer, 182+i, 6);
-			goodOutputA.dmxSipPackets = readBit(this.buffer, 182+i, 5);
-			goodOutputA.dmxTextPackets = readBit(this.buffer, 182+i, 4);
-			goodOutputA.merging = readBit(this.buffer, 182+i, 3);
-			goodOutputA.shortDetected = readBit(this.buffer, 182+i, 2);
-			goodOutputA.mergeLtp = readBit(this.buffer, 182+i, 1);
-			goodOutputA.convertsToAcn = readBit(this.buffer, 182+i, 0);
+		for (let i = 0; i < 4; i++) {
+			let goodOutputA: GoodOutputA = {
+				dataTransmitted: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				merging: false,
+				shortDetected: false,
+				mergeLtp: false,
+				convertsToAcn: false,
+			};
+			goodOutputA.dataTransmitted = readBit(this.buffer, 182 + i, 7);
+			goodOutputA.dmxTestPackets = readBit(this.buffer, 182 + i, 6);
+			goodOutputA.dmxSipPackets = readBit(this.buffer, 182 + i, 5);
+			goodOutputA.dmxTextPackets = readBit(this.buffer, 182 + i, 4);
+			goodOutputA.merging = readBit(this.buffer, 182 + i, 3);
+			goodOutputA.shortDetected = readBit(this.buffer, 182 + i, 2);
+			goodOutputA.mergeLtp = readBit(this.buffer, 182 + i, 1);
+			goodOutputA.convertsToAcn = readBit(this.buffer, 182 + i, 0);
 
 			arr.push(goodOutputA);
 		}
@@ -1009,26 +1142,26 @@ export class ArtPollReply extends ArtnetPacket {
 	set goodOutputA(goodOutputA: Array<GoodOutputA>) {
 		assertArray(goodOutputA, "goodOutputA", 4);
 
-		for(let i = 0; i < goodOutputA.length; i++) {
-			assertBoolean(goodOutputA[i].dataTransmitted, `goodOutputA[${i}].dataTransmitted`)
-			assertBoolean(goodOutputA[i].dmxTestPackets, `goodOutputA[${i}].dmxTestPackets`)
-			assertBoolean(goodOutputA[i].dmxSipPackets, `goodOutputA[${i}].dmxSipPackets`)
-			assertBoolean(goodOutputA[i].dmxTextPackets, `goodOutputA[${i}].dmxTextPackets`)
-			assertBoolean(goodOutputA[i].merging, `goodOutputA[${i}].merging`)
-			assertBoolean(goodOutputA[i].shortDetected, `goodOutputA[${i}].shortDetected`)
-			assertBoolean(goodOutputA[i].mergeLtp, `goodOutputA[${i}].mergeLtp`)
-			assertBoolean(goodOutputA[i].convertsToAcn, `goodOutputA[${i}].convertsToAcn`)
+		for (let i = 0; i < goodOutputA.length; i++) {
+			assertBoolean(goodOutputA[i].dataTransmitted, `goodOutputA[${i}].dataTransmitted`);
+			assertBoolean(goodOutputA[i].dmxTestPackets, `goodOutputA[${i}].dmxTestPackets`);
+			assertBoolean(goodOutputA[i].dmxSipPackets, `goodOutputA[${i}].dmxSipPackets`);
+			assertBoolean(goodOutputA[i].dmxTextPackets, `goodOutputA[${i}].dmxTextPackets`);
+			assertBoolean(goodOutputA[i].merging, `goodOutputA[${i}].merging`);
+			assertBoolean(goodOutputA[i].shortDetected, `goodOutputA[${i}].shortDetected`);
+			assertBoolean(goodOutputA[i].mergeLtp, `goodOutputA[${i}].mergeLtp`);
+			assertBoolean(goodOutputA[i].convertsToAcn, `goodOutputA[${i}].convertsToAcn`);
 		}
 
-		for(let i = 0; i < goodOutputA.length; i++) {
-			writeBit(this.buffer, 182+i, 7, goodOutputA[i].dataTransmitted);
-			writeBit(this.buffer, 182+i, 6, goodOutputA[i].dmxTestPackets);
-			writeBit(this.buffer, 182+i, 5, goodOutputA[i].dmxSipPackets);
-			writeBit(this.buffer, 182+i, 4, goodOutputA[i].dmxTextPackets);
-			writeBit(this.buffer, 182+i, 3, goodOutputA[i].merging);
-			writeBit(this.buffer, 182+i, 2, goodOutputA[i].shortDetected);
-			writeBit(this.buffer, 182+i, 1, goodOutputA[i].mergeLtp);
-			writeBit(this.buffer, 182+i, 0, goodOutputA[i].convertsToAcn);
+		for (let i = 0; i < goodOutputA.length; i++) {
+			writeBit(this.buffer, 182 + i, 7, goodOutputA[i].dataTransmitted);
+			writeBit(this.buffer, 182 + i, 6, goodOutputA[i].dmxTestPackets);
+			writeBit(this.buffer, 182 + i, 5, goodOutputA[i].dmxSipPackets);
+			writeBit(this.buffer, 182 + i, 4, goodOutputA[i].dmxTextPackets);
+			writeBit(this.buffer, 182 + i, 3, goodOutputA[i].merging);
+			writeBit(this.buffer, 182 + i, 2, goodOutputA[i].shortDetected);
+			writeBit(this.buffer, 182 + i, 1, goodOutputA[i].mergeLtp);
+			writeBit(this.buffer, 182 + i, 0, goodOutputA[i].convertsToAcn);
 		}
 	}
 
@@ -1043,8 +1176,8 @@ export class ArtPollReply extends ArtnetPacket {
 	get swIn(): Array<number> {
 		let arr: Array<number> = [];
 
-		for(let i = 0; i < 4; i++) {
-			let swIn = this.buffer.readUInt8(186+i);
+		for (let i = 0; i < 4; i++) {
+			let swIn = this.buffer.readUInt8(186 + i);
 			arr.push(swIn);
 		}
 
@@ -1060,12 +1193,12 @@ export class ArtPollReply extends ArtnetPacket {
 	set swIn(swIn: Array<number>) {
 		assertArray(swIn, "swIn", 4);
 
-		for(let i = 0; i < swIn.length; i++) {
-			assertInt(swIn[i], 0, 15,`swIn[${i}]`)
+		for (let i = 0; i < swIn.length; i++) {
+			assertInt(swIn[i], 0, 15, `swIn[${i}]`);
 		}
 
-		for(let i = 0; i < swIn.length; i++) {
-			this.buffer.writeUInt8(swIn[i], 186+i);
+		for (let i = 0; i < swIn.length; i++) {
+			this.buffer.writeUInt8(swIn[i], 186 + i);
 		}
 	}
 
@@ -1080,8 +1213,8 @@ export class ArtPollReply extends ArtnetPacket {
 	get swOut(): Array<number> {
 		let arr: Array<number> = [];
 
-		for(let i = 0; i < 4; i++) {
-			let swOut = this.buffer.readUInt8(190+i);
+		for (let i = 0; i < 4; i++) {
+			let swOut = this.buffer.readUInt8(190 + i);
 			arr.push(swOut);
 		}
 
@@ -1097,12 +1230,12 @@ export class ArtPollReply extends ArtnetPacket {
 	set swOut(swOut: Array<number>) {
 		assertArray(swOut, "swOut", 4);
 
-		for(let i = 0; i < swOut.length; i++) {
-			assertInt(swOut[i], 0, 15,`swOut[${i}]`)
+		for (let i = 0; i < swOut.length; i++) {
+			assertInt(swOut[i], 0, 15, `swOut[${i}]`);
 		}
 
-		for(let i = 0; i < swOut.length; i++) {
-			this.buffer.writeUInt8(swOut[i], 190+i);
+		for (let i = 0; i < swOut.length; i++) {
+			this.buffer.writeUInt8(swOut[i], 190 + i);
 		}
 	}
 
@@ -1140,8 +1273,8 @@ export class ArtPollReply extends ArtnetPacket {
 	get swMacro(): Array<boolean> {
 		let arr: Array<boolean> = [];
 
-		for(let i = 0; i < 8; i++) {
-			arr.push( readBit(this.buffer, 195, i) );
+		for (let i = 0; i < 8; i++) {
+			arr.push(readBit(this.buffer, 195, i));
 		}
 
 		return arr;
@@ -1155,11 +1288,11 @@ export class ArtPollReply extends ArtnetPacket {
 	set swMacro(swMacro: Array<boolean>) {
 		assertArray(swMacro, "swMacro", 8);
 
-		for(let i = 0; i < swMacro.length; i++) {
-			assertBoolean(swMacro[i], `swMacro[${i}]`)
+		for (let i = 0; i < swMacro.length; i++) {
+			assertBoolean(swMacro[i], `swMacro[${i}]`);
 		}
 
-		for(let i = 0; i < swMacro.length; i++) {
+		for (let i = 0; i < swMacro.length; i++) {
 			writeBit(this.buffer, 195, i, swMacro[i]);
 		}
 	}
@@ -1179,8 +1312,8 @@ export class ArtPollReply extends ArtnetPacket {
 	get swRemote(): Array<boolean> {
 		let arr: Array<boolean> = [];
 
-		for(let i = 0; i < 8; i++) {
-			arr.push( readBit(this.buffer, 196, i) );
+		for (let i = 0; i < 8; i++) {
+			arr.push(readBit(this.buffer, 196, i));
 		}
 
 		return arr;
@@ -1194,11 +1327,11 @@ export class ArtPollReply extends ArtnetPacket {
 	set swRemote(swRemote: Array<boolean>) {
 		assertArray(swRemote, "swRemote", 8);
 
-		for(let i = 0; i < swRemote.length; i++) {
-			assertBoolean(swRemote[i], `swRemote[${i}]`)
+		for (let i = 0; i < swRemote.length; i++) {
+			assertBoolean(swRemote[i], `swRemote[${i}]`);
 		}
 
-		for(let i = 0; i < swRemote.length; i++) {
+		for (let i = 0; i < swRemote.length; i++) {
 			writeBit(this.buffer, 196, i, swRemote[i]);
 		}
 	}
@@ -1213,9 +1346,9 @@ export class ArtPollReply extends ArtnetPacket {
 	 */
 	get style(): StyleCodeName {
 		let readValue = this.buffer[200];
-		if(StyleCodesToName[readValue as StyleCode]) {
+		if (StyleCodesToName[readValue as StyleCode]) {
 			return StyleCodesToName[readValue as StyleCode];
-		}else{
+		} else {
 			return StyleCodesToName[0x00];
 		}
 	}
@@ -1267,7 +1400,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 */
 	set bindIpAddress(ip: string) {
 		assertIPv4(ip ?? "", "bindIpAddress");
-		ipToBuffer(this.buffer, ip, 207)
+		ipToBuffer(this.buffer, ip, 207);
 	}
 
 	/**
@@ -1281,7 +1414,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * The BindIndex allows all Art-Net devices to identify the ‘page of DMX ports’ to which a packet refers.
 	 * This simply means encoding a single DMX port in each ArtPollReply.
 	 */
-	get bindIndex(){
+	get bindIndex() {
 		return this.buffer[211]; // Inverted, normal = 0, fromRom = 1
 	}
 
@@ -1299,7 +1432,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * Node supports control of RDM using ArtAddress.
 	 */
-	get rdmControlSupported(){
+	get rdmControlSupported() {
 		return readBit(this.buffer, 212, 7);
 	}
 
@@ -1317,7 +1450,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * Node supports switching of output style using ArtAddress. (i.e.: Switch between Continuous or Delta Output Style)
 	 */
-	get outputStyleSwitchSupported(){
+	get outputStyleSwitchSupported() {
 		return readBit(this.buffer, 212, 6);
 	}
 
@@ -1337,7 +1470,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * This is the reversed counterpart of the Indicator State.
 	 */
-	get squawking(){
+	get squawking() {
 		return readBit(this.buffer, 212, 5);
 	}
 
@@ -1355,7 +1488,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * Node is able to switch between Art-Net and sACN.
 	 */
-	get sacnSwitchSupported(){
+	get sacnSwitchSupported() {
 		return readBit(this.buffer, 212, 4);
 	}
 
@@ -1373,7 +1506,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * Node supports 15-bit Port-Address (Art-Net 3 or 4).
 	 */
-	get portAddress15Bit(){
+	get portAddress15Bit() {
 		return readBit(this.buffer, 212, 3);
 	}
 
@@ -1391,7 +1524,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * Node is DHCP capable or not.
 	 */
-	get dhcpSuppported(){
+	get dhcpSuppported() {
 		return readBit(this.buffer, 212, 2);
 	}
 
@@ -1407,7 +1540,7 @@ export class ArtPollReply extends ArtnetPacket {
 	/**
 	 * Gets if the IP Address, of the Device sending the Packet, is configured with DHCP or not.
 	 */
-	get dhcpConfigured(){
+	get dhcpConfigured() {
 		return readBit(this.buffer, 212, 1);
 	}
 
@@ -1425,7 +1558,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * True if the device has a website for configuration. A Webinterface.
 	 */
-	get webConfigSupported(){
+	get webConfigSupported() {
 		return readBit(this.buffer, 212, 0);
 	}
 
@@ -1450,15 +1583,19 @@ export class ArtPollReply extends ArtnetPacket {
 	 * - rdmBackgroundDiscoveryEnabled: Set – Background discovery is disabled.
 	 */
 	get goodOutputB(): Array<GoodOutputB> {
-
 		let arr: Array<GoodOutputB> = [];
 
-		for(let i = 0; i < 4; i++) {
-			let goodOutputB: GoodOutputB = { rdmEnabled: false, outputStyleContinuous: false, rdmDiscoveryRunning: false, rdmBackgroundDiscoveryEnabled: false };
-			goodOutputB.rdmEnabled = !readBit(this.buffer, 214+i, 7);
-			goodOutputB.outputStyleContinuous = readBit(this.buffer, 214+i, 6);
-			goodOutputB.rdmDiscoveryRunning = !readBit(this.buffer, 214+i, 5);
-			goodOutputB.rdmBackgroundDiscoveryEnabled = !readBit(this.buffer, 214+i, 4);
+		for (let i = 0; i < 4; i++) {
+			let goodOutputB: GoodOutputB = {
+				rdmEnabled: false,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: false,
+				rdmBackgroundDiscoveryEnabled: false,
+			};
+			goodOutputB.rdmEnabled = !readBit(this.buffer, 214 + i, 7);
+			goodOutputB.outputStyleContinuous = readBit(this.buffer, 214 + i, 6);
+			goodOutputB.rdmDiscoveryRunning = !readBit(this.buffer, 214 + i, 5);
+			goodOutputB.rdmBackgroundDiscoveryEnabled = !readBit(this.buffer, 214 + i, 4);
 
 			arr.push(goodOutputB);
 		}
@@ -1473,18 +1610,27 @@ export class ArtPollReply extends ArtnetPacket {
 	set goodOutputB(goodOutputB: Array<GoodOutputB>) {
 		assertArray(goodOutputB, "goodOutputB", 4);
 
-		for(let i = 0; i < goodOutputB.length; i++) {
-			assertBoolean(goodOutputB[i].rdmEnabled, `goodOutputB[${i}].rdmEnabled`)
-			assertBoolean(goodOutputB[i].outputStyleContinuous, `goodOutputB[${i}].outputStyleContinuous`)
-			assertBoolean(goodOutputB[i].rdmDiscoveryRunning, `goodOutputB[${i}].rdmDiscoveryRunning`)
-			assertBoolean(goodOutputB[i].rdmBackgroundDiscoveryEnabled, `goodOutputB[${i}].rdmBackgroundDiscoveryEnabled`)
+		for (let i = 0; i < goodOutputB.length; i++) {
+			assertBoolean(goodOutputB[i].rdmEnabled, `goodOutputB[${i}].rdmEnabled`);
+			assertBoolean(
+				goodOutputB[i].outputStyleContinuous,
+				`goodOutputB[${i}].outputStyleContinuous`,
+			);
+			assertBoolean(
+				goodOutputB[i].rdmDiscoveryRunning,
+				`goodOutputB[${i}].rdmDiscoveryRunning`,
+			);
+			assertBoolean(
+				goodOutputB[i].rdmBackgroundDiscoveryEnabled,
+				`goodOutputB[${i}].rdmBackgroundDiscoveryEnabled`,
+			);
 		}
 
-		for(let i = 0; i < goodOutputB.length; i++) {
-			writeBit(this.buffer, 214+i, 7, !goodOutputB[i].rdmEnabled);
-			writeBit(this.buffer, 214+i, 6, goodOutputB[i].outputStyleContinuous);
-			writeBit(this.buffer, 214+i, 5, !goodOutputB[i].rdmDiscoveryRunning);
-			writeBit(this.buffer, 214+i, 4, !goodOutputB[i].rdmBackgroundDiscoveryEnabled);
+		for (let i = 0; i < goodOutputB.length; i++) {
+			writeBit(this.buffer, 214 + i, 7, !goodOutputB[i].rdmEnabled);
+			writeBit(this.buffer, 214 + i, 6, goodOutputB[i].outputStyleContinuous);
+			writeBit(this.buffer, 214 + i, 5, !goodOutputB[i].rdmDiscoveryRunning);
+			writeBit(this.buffer, 214 + i, 4, !goodOutputB[i].rdmBackgroundDiscoveryEnabled);
 		}
 	}
 
@@ -1495,9 +1641,9 @@ export class ArtPollReply extends ArtnetPacket {
 	 */
 	get failsafeState(): FailsafeStateName {
 		let readValue = read2Bit(this.buffer, 218, 6);
-		if(FailsafeStateToName[readValue as FailsafeState]) {
+		if (FailsafeStateToName[readValue as FailsafeState]) {
 			return FailsafeStateToName[readValue as FailsafeState];
-		}else{
+		} else {
 			return FailsafeStateToName[0x00];
 		}
 	}
@@ -1517,7 +1663,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * Node supports programmable failsafe.
 	 */
-	get programmableFailsafeSupported(){
+	get programmableFailsafeSupported() {
 		return readBit(this.buffer, 218, 5);
 	}
 
@@ -1535,7 +1681,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * LLRP (Low-Level Reader Protocol) from RDMnet.
 	 */
-	get rdmLlrpSupported(){
+	get rdmLlrpSupported() {
 		return readBit(this.buffer, 218, 4);
 	}
 
@@ -1553,7 +1699,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * Node (Device) supports switching ports between input and output. (PortTypes[] shows the current direction)
 	 */
-	get portDirectionSwitchSupported(){
+	get portDirectionSwitchSupported() {
 		return readBit(this.buffer, 218, 3);
 	}
 
@@ -1571,7 +1717,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * @see {@link https://www.rdmprotocol.org/rdm/ RDMnet.org}
 	 */
-	get rdmNetSupported(){
+	get rdmNetSupported() {
 		return readBit(this.buffer, 218, 2);
 	}
 
@@ -1587,7 +1733,7 @@ export class ArtPollReply extends ArtnetPacket {
 	/**
 	 * Gets the Status of the RDMnet Background Queue Support of the Device sending the Packet.
 	 */
-	get rdmBackgroundQueueSupported(){
+	get rdmBackgroundQueueSupported() {
 		return readBit(this.buffer, 218, 1);
 	}
 
@@ -1605,7 +1751,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * Background discovery can be disabled or enabled by ArtAddress.
 	 */
-	get rdmBackgroundDiscoverySwitchSupported(){
+	get rdmBackgroundDiscoverySwitchSupported() {
 		return readBit(this.buffer, 218, 0);
 	}
 
@@ -1614,7 +1760,10 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @param rdmBackgroundDiscoverySwitchSupported
 	 */
 	set rdmBackgroundDiscoverySwitchSupported(rdmBackgroundDiscoverySwitchSupported: boolean) {
-		assertBoolean(rdmBackgroundDiscoverySwitchSupported, "rdmBackgroundDiscoverySwitchSupported");
+		assertBoolean(
+			rdmBackgroundDiscoverySwitchSupported,
+			"rdmBackgroundDiscoverySwitchSupported",
+		);
 		writeBit(this.buffer, 218, 0, rdmBackgroundDiscoverySwitchSupported);
 	}
 
@@ -1642,7 +1791,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Available for user specific data
 	 */
 	get userData(): number {
-		return this.buffer.readUInt16BE(225)
+		return this.buffer.readUInt16BE(225);
 	}
 
 	/**
@@ -1665,7 +1814,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * A value of 0 to 44 represents the maximum DMX512 rate of 44Hz.
 	 */
 	get refreshRate(): number {
-		return this.buffer.readUInt16BE(227)
+		return this.buffer.readUInt16BE(227);
 	}
 
 	/**
@@ -1698,9 +1847,9 @@ export class ArtPollReply extends ArtnetPacket {
 	get rdmBackgroundQueuePolicy(): BackgroundQueuePolicyName | number {
 		// let readValue = read2Bit(this.buffer, 229, 6);
 		let readValue = this.buffer[229];
-		if(BackgroundQueuePolicyToName[readValue as BackgroundQueuePolicy]) {
+		if (BackgroundQueuePolicyToName[readValue as BackgroundQueuePolicy]) {
 			return BackgroundQueuePolicyToName[readValue as BackgroundQueuePolicy];
-		}else{
+		} else {
 			return readValue;
 		}
 	}
@@ -1710,80 +1859,78 @@ export class ArtPollReply extends ArtnetPacket {
 	 * @param policy
 	 */
 	set rdmBackgroundQueuePolicy(policy: BackgroundQueuePolicyName | number) {
-		if(typeof policy == "string"){
+		if (typeof policy == "string") {
 			assertStringEnum(policy, backgroundQueuePolicyNames, "rdmBackgroundQueuePolicy");
 			let policyCode = BackgroundQueuePolicyNameToCode[policy];
 			// write2Bit(this.buffer, 229, 6, policyCode);
 			this.buffer.writeUInt8(policyCode, 229);
 		}
-		if(typeof policy == "number"){
-			assertInt(policy, 5, 250, "rdmBackgroundQueuePolicy")
-			this.buffer.writeUInt8(policy, 229)
+		if (typeof policy == "number") {
+			assertInt(policy, 5, 250, "rdmBackgroundQueuePolicy");
+			this.buffer.writeUInt8(policy, 229);
 		}
 	}
 
-	toJSON(){
-			let plainObject = {
-				type: this.type,
-				opCode: OpCodes.OpPollReply,
-				ipAddress: this.ipAddress,
-				port: this.port,
-				versInfo: this.versInfo,
-				netSwitch: this.netSwitch,
-				subSwitch: this.subSwitch,
-				oem: this.oem,
-				ubeaVersion: this.ubeaVersion,
-				indicatorState: this.indicatorState,
-				paProgrammingAuthority: this.paProgrammingAuthority,
-				normalFirmwareBoot: this.normalFirmwareBoot,
-				rdmSupported: this.rdmSupported,
-				ubeaPresent: this.ubeaPresent,
-				estaMan: this.estaMan,
-				portName: this.portName,
-				longName: this.longName,
-				nodeReport: this.nodeReport,
-				nodeReportCode: this.nodeReportCode,
-				nodeReportCounter: this.nodeReportCounter,
-				nodeReportMsg: this.nodeReportMsg,
-				nodeReportRaw: this.nodeReportRaw,
-				numPorts: this.numPorts,
-				portTypes: this.portTypes,
-				goodInput: this.goodInput,
-				goodOutputA: this.goodOutputA,
-				swIn: this.swIn,
-				swOut: this.swOut,
-				acnPriority: this.acnPriority,
-				swMacro: this.swMacro,
-				swRemote: this.swRemote,
-				style: this.style,
-				macAddress: this.macAddress,
-				bindIpAddress: this.bindIpAddress,
-				bindIndex: this.bindIndex,
-				rdmControlSupported: this.rdmControlSupported,
-				outputStyleSwitchSupported: this.outputStyleSwitchSupported,
-				squawking: this.squawking,
-				sacnSwitchSupported: this.sacnSwitchSupported,
-				portAddress15Bit: this.portAddress15Bit,
-				dhcpSupported: this.dhcpSuppported,
-				dhcpConfigured: this.dhcpConfigured,
-				webConfigSupported: this.webConfigSupported,
-				goodOutputB: this.goodOutputB,
-				failsafeState: this.failsafeState,
-				programmableFailsafeSupported: this.programmableFailsafeSupported,
-				rdmLlrpSupported: this.rdmLlrpSupported,
-				portDirectionSwitchSupported: this.portDirectionSwitchSupported,
-				rdmNetSupported: this.rdmNetSupported,
-				rdmBackgroundQueueSupported: this.rdmBackgroundQueueSupported,
-				rdmBackgroundDiscoverySwitchSupported: this.rdmBackgroundDiscoverySwitchSupported,
-				defaultResponderUID: this.defaultResponderUID,
-				userData: this.userData,
-				refreshRate: this.refreshRate,
-				rdmBackgroundQueuePolicy: this.rdmBackgroundQueuePolicy,
+	toJSON() {
+		let plainObject = {
+			type: this.type,
+			opCode: OpCodes.OpPollReply,
+			ipAddress: this.ipAddress,
+			port: this.port,
+			versInfo: this.versInfo,
+			netSwitch: this.netSwitch,
+			subSwitch: this.subSwitch,
+			oem: this.oem,
+			ubeaVersion: this.ubeaVersion,
+			indicatorState: this.indicatorState,
+			paProgrammingAuthority: this.paProgrammingAuthority,
+			normalFirmwareBoot: this.normalFirmwareBoot,
+			rdmSupported: this.rdmSupported,
+			ubeaPresent: this.ubeaPresent,
+			estaMan: this.estaMan,
+			portName: this.portName,
+			longName: this.longName,
+			nodeReport: this.nodeReport,
+			nodeReportCode: this.nodeReportCode,
+			nodeReportCounter: this.nodeReportCounter,
+			nodeReportMsg: this.nodeReportMsg,
+			nodeReportRaw: this.nodeReportRaw,
+			numPorts: this.numPorts,
+			portTypes: this.portTypes,
+			goodInput: this.goodInput,
+			goodOutputA: this.goodOutputA,
+			swIn: this.swIn,
+			swOut: this.swOut,
+			acnPriority: this.acnPriority,
+			swMacro: this.swMacro,
+			swRemote: this.swRemote,
+			style: this.style,
+			macAddress: this.macAddress,
+			bindIpAddress: this.bindIpAddress,
+			bindIndex: this.bindIndex,
+			rdmControlSupported: this.rdmControlSupported,
+			outputStyleSwitchSupported: this.outputStyleSwitchSupported,
+			squawking: this.squawking,
+			sacnSwitchSupported: this.sacnSwitchSupported,
+			portAddress15Bit: this.portAddress15Bit,
+			dhcpSupported: this.dhcpSuppported,
+			dhcpConfigured: this.dhcpConfigured,
+			webConfigSupported: this.webConfigSupported,
+			goodOutputB: this.goodOutputB,
+			failsafeState: this.failsafeState,
+			programmableFailsafeSupported: this.programmableFailsafeSupported,
+			rdmLlrpSupported: this.rdmLlrpSupported,
+			portDirectionSwitchSupported: this.portDirectionSwitchSupported,
+			rdmNetSupported: this.rdmNetSupported,
+			rdmBackgroundQueueSupported: this.rdmBackgroundQueueSupported,
+			rdmBackgroundDiscoverySwitchSupported: this.rdmBackgroundDiscoverySwitchSupported,
+			defaultResponderUID: this.defaultResponderUID,
+			userData: this.userData,
+			refreshRate: this.refreshRate,
+			rdmBackgroundQueuePolicy: this.rdmBackgroundQueuePolicy,
 
-
-				buffer: Buffer.from(this.buffer)
-			}
-			return plainObject;
+			buffer: Buffer.from(this.buffer),
+		};
+		return plainObject;
 	}
-
 }

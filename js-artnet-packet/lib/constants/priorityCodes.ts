@@ -19,18 +19,18 @@
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec Table 5 - Page 53}
  */
 export const PriorityCodeNamesToCode = Object.freeze({
-    /** All priority message. */
-    DpAll: 0x00,
-    /** Low priority message. */
-    DpLow: 0x10,
-    /** Medium priority message. */
-    DpMed: 0x40,
-    /** High priority message. */
-    DpHigh: 0x80,
-    /** Critical priority message. */
-    DpCritical: 0xe0,
-    /** Volatile message. */
-    DpVolatile: 0xf0,
+	/** All priority message. */
+	DpAll: 0x00,
+	/** Low priority message. */
+	DpLow: 0x10,
+	/** Medium priority message. */
+	DpMed: 0x40,
+	/** High priority message. */
+	DpHigh: 0x80,
+	/** Critical priority message. */
+	DpCritical: 0xe0,
+	/** Volatile message. */
+	DpVolatile: 0xf0,
 } as const);
 
 /**
@@ -53,7 +53,6 @@ export type PriorityCodeName = keyof typeof PriorityCodeNamesToCode;
 export type PriorityCode = (typeof PriorityCodeNamesToCode)[PriorityCodeName];
 export const priorityCodeNames = Object.keys(PriorityCodeNamesToCode).map((key) => key);
 
-
 /**
  * Returns the Priority Code Name (Mnemonic) for a given Priority Code
  *
@@ -64,18 +63,15 @@ export const priorityCodeNames = Object.keys(PriorityCodeNamesToCode).map((key) 
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec Table 5 - Page 53}
  */
 export const PriorityCodesToName = Object.freeze(
-    Object.fromEntries(
-        Object.entries(PriorityCodeNamesToCode).map(
-            ([k, v]) => [v, k] as const
-        )
-    ) as Record<PriorityCode, PriorityCodeName>
+	Object.fromEntries(
+		Object.entries(PriorityCodeNamesToCode).map(([k, v]) => [v, k] as const),
+	) as Record<PriorityCode, PriorityCodeName>,
 );
 
-
 export function isPriorityCode(a: number): a is PriorityCode {
-    return Object.hasOwn(PriorityCodesToName, a);
+	return Object.hasOwn(PriorityCodesToName, a);
 }
 
 export function isPriorityCodeName(a: string): a is PriorityCodeName {
-    return Object.hasOwn(PriorityCodeNamesToCode, a);
+	return Object.hasOwn(PriorityCodeNamesToCode, a);
 }

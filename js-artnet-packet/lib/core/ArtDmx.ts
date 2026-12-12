@@ -33,16 +33,20 @@ Bitwise AND ->       & 00000000 00001111  (15)      (0xf)
 */
 
 import { ArtnetPacket, writeHeader, checkHeader } from "./ArtnetPacket.ts";
-import { OpCodes } from '../constants/index.ts';
+import { OpCodes } from "../constants/index.ts";
 import {
-    assertByte,
-    assertInt,
-    assertNet,
-    assertSubnet,
-    assertUni,
-    assertPortAddress
+	assertByte,
+	assertInt,
+	assertNet,
+	assertSubnet,
+	assertUni,
+	assertPortAddress,
 } from "../utils/assert.ts";
-import {paFromPortAddressInput, type PortAddressInput, toPortAddress} from "../utils/portAddress.ts";
+import {
+	paFromPortAddressInput,
+	type PortAddressInput,
+	toPortAddress,
+} from "../utils/portAddress.ts";
 
 /*
 TODO: Add field Table: (and replaye hardcoded fields)
@@ -56,10 +60,10 @@ const ArtDmxFields = {
  */
 
 export interface ArtDmxOptions {
-    address?: PortAddressInput;
-    physical?: number;
-    sequence?: number;
-    data: Uint8Array
+	address?: PortAddressInput;
+	physical?: number;
+	sequence?: number;
+	data: Uint8Array;
 }
 
 /**
@@ -116,338 +120,350 @@ export interface ArtDmxOptions {
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec ArtDmx Packet definition - Page 62}
  */
 export class ArtDmx extends ArtnetPacket {
-    readonly type = 'ArtDmx' as const
-    static readonly opCode = OpCodes.OpDmx;
+	readonly type = "ArtDmx" as const;
+	static readonly opCode = OpCodes.OpDmx;
 
-    /**
-     * Decodes the buffer if its correct and returns a new ArtDmx Obj if so.
-     * The new ArtDmx Object owns the given Buffer!
-     *
-     * @param buf the Buffer to decode into a Packet
-     * @returns {ArtDmx | null} - a new ArtDmx Object or null if the buffer was wrong.
-     * @throws RangeError
-     */
-    static decode(buf: Buffer): ArtDmx | null {
-        // TODO check buffer for uneven data length. maybe fill up to make even? good idea? so when packet is reused to send something, a correct buffer is send?
-        return checkHeader(buf, OpCodes.OpDmx, 18) ? new ArtDmx(buf) : null
-    }
+	/**
+	 * Decodes the buffer if its correct and returns a new ArtDmx Obj if so.
+	 * The new ArtDmx Object owns the given Buffer!
+	 *
+	 * @param buf the Buffer to decode into a Packet
+	 * @returns {ArtDmx | null} - a new ArtDmx Object or null if the buffer was wrong.
+	 * @throws RangeError
+	 */
+	static decode(buf: Buffer): ArtDmx | null {
+		// TODO check buffer for uneven data length. maybe fill up to make even? good idea? so when packet is reused to send something, a correct buffer is send?
+		return checkHeader(buf, OpCodes.OpDmx, 18) ? new ArtDmx(buf) : null;
+	}
 
-    /**
-     * Creates a new ArtDmx Obj with given input Data and returns it.
-     * The new ArtDmx Obj has a new Buffer that it owns.
-     *
-     * @param opts Object of the options.
-     * @returns ArtDmx or null if options are malformed.
-     */
-    static create(opts: ArtDmxOptions): ArtDmx | null {
-        let portAddress = paFromPortAddressInput(opts.address ?? 0, "ArtDmx opts.address");
+	/**
+	 * Creates a new ArtDmx Obj with given input Data and returns it.
+	 * The new ArtDmx Obj has a new Buffer that it owns.
+	 *
+	 * @param opts Object of the options.
+	 * @returns ArtDmx or null if options are malformed.
+	 */
+	static create(opts: ArtDmxOptions): ArtDmx | null {
+		let portAddress = paFromPortAddressInput(opts.address ?? 0, "ArtDmx opts.address");
 
+		const len = opts.data.length; // Zahl, 2..512
+		assertInt(len, 2, 512, "The Length of the data Array", true);
 
-        const len = opts.data.length;                   // Zahl, 2..512
-        assertInt(len, 2, 512, "The Length of the data Array", true)
+		if (len >= 2 && len <= 512 && len % 2 == 0) {
+			const buf = Buffer.alloc(18 + len);
+			writeHeader(buf, OpCodes.OpDmx);
 
-        if (len >= 2 && len <= 512 && len % 2 == 0) {
-            const buf = Buffer.alloc(18 + len);
-            writeHeader(buf, OpCodes.OpDmx);
+			buf.writeUInt16BE(len, 16);
+			buf.set(opts.data, 18);
 
-            buf.writeUInt16BE(len, 16);
-            buf.set(opts.data, 18);
+			const pkt = new ArtDmx(buf);
+			pkt.physical = opts.physical ?? 0;
+			pkt.sequence = opts.sequence ?? 0;
+			pkt.portAddress = portAddress;
+			return pkt;
+		}
+		return null;
+	}
 
-            const pkt = new ArtDmx(buf);
-            pkt.physical = opts.physical ?? 0;
-            pkt.sequence = opts.sequence ?? 0;
-            pkt.portAddress = portAddress;
-            return pkt;
-        }
-        return null;
-    }
+	// Getter/Setter: lesen und schreiben direkt im Buffer
 
-    // Getter/Setter: lesen und schreiben direkt im Buffer
+	/**
+	 * Gets the Protocol Version of the artDmx Packet.
+	 * Reads from the Buffer.
+	 *
+	 * @returns number
+	 */
+	get protocolVersion(): number {
+		return this.buffer.readUInt16BE(10);
+	}
 
-    /**
-     * Gets the Protocol Version of the artDmx Packet.
-     * Reads from the Buffer.
-     *
-     * @returns number
-     */
-    get protocolVersion(): number {
-        return  this.buffer.readUInt16BE(10);
-    }
+	/**
+	 * Gets the Sequence-Number of the artDmx Packet.
+	 * Reads from the Buffer.
+	 *
+	 * @returns number
+	 */
+	get sequence(): number {
+		return this.buffer[12];
+	}
 
-    /**
-     * Gets the Sequence-Number of the artDmx Packet.
-     * Reads from the Buffer.
-     *
-     * @returns number
-     */
-    get sequence(): number {
-        return this.buffer[12];
-    }
+	/**
+	 * Sets the Sequence-Number of the artDmx Packet.
+	 * Written and stored in the Buffer.
+	 *
+	 * @param sequenceNumber The incrementing Number of the artDmx Packet in the Sequence of artDmx Packets that it is sent in.
+	 * @throws RangeError
+	 */
+	set sequence(sequenceNumber: number) {
+		assertByte(sequenceNumber, "sequenceNumber");
+		let hexMask = 0xff;
+		this.buffer[12] = sequenceNumber & hexMask; // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
+	}
 
-    /**
-     * Sets the Sequence-Number of the artDmx Packet.
-     * Written and stored in the Buffer.
-     *
-     * @param sequenceNumber The incrementing Number of the artDmx Packet in the Sequence of artDmx Packets that it is sent in.
-     * @throws RangeError
-     */
-    set sequence(sequenceNumber: number) {
-        assertByte(sequenceNumber, "sequenceNumber");
-        let hexMask = 0xff;
-        this.buffer[12] = sequenceNumber & hexMask; // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
-    }
+	/**
+	 * Gets the Physical-Number of the artDmx Packet.
+	 * The physical input port from which DMX512 data was input.
+	 *
+	 * This field is used by the receiving device to discriminate between packets with
+	 * identical Port-Address that have been generated by different input ports and so need to be merged.
+	 * Reads from the Buffer.
+	 *
+	 * @returns number
+	 */
+	get physical(): number {
+		return this.buffer[13];
+	}
 
-    /**
-     * Gets the Physical-Number of the artDmx Packet.
-     * The physical input port from which DMX512 data was input.
-     *
-     * This field is used by the receiving device to discriminate between packets with
-     * identical Port-Address that have been generated by different input ports and so need to be merged.
-     * Reads from the Buffer.
-     *
-     * @returns number
-     */
-    get physical(): number {
-        return this.buffer[13];
-    }
+	/**
+	 * Sets the physical-Number of the artDmx Packet.
+	 *
+	 * This field is used by the receiving device to discriminate between packets with
+	 * identical Port-Address that have been generated by different input ports and so need to be merged.
+	 * Written and stored in the Buffer.
+	 *
+	 * @param physicalNumber The physical input port from which DMX512 data was input.
+	 * @throws RangeError
+	 */
+	set physical(physicalNumber: number) {
+		assertByte(physicalNumber, "physicalNumber");
+		let hexMask = 0xff;
+		this.buffer[13] = physicalNumber & hexMask; // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
+	}
 
-    /**
-     * Sets the physical-Number of the artDmx Packet.
-     *
-     * This field is used by the receiving device to discriminate between packets with
-     * identical Port-Address that have been generated by different input ports and so need to be merged.
-     * Written and stored in the Buffer.
-     *
-     * @param physicalNumber The physical input port from which DMX512 data was input.
-     * @throws RangeError
-     */
-    set physical(physicalNumber: number) {
-        assertByte(physicalNumber, "physicalNumber");
-        let hexMask = 0xff;
-        this.buffer[13] = physicalNumber & hexMask; // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
-    }
+	/**
+	 * Gets the subUni (sub-net + universe) of the artDmx Packet.
+	 * The low byte of the 15 bit Port-Address to which this packet is destined.
+	 * Reads from the Buffer.
+	 *
+	 * @returns number
+	 */
+	get subUni(): number {
+		return this.buffer[14];
+	}
 
-    /**
-     * Gets the subUni (sub-net + universe) of the artDmx Packet.
-     * The low byte of the 15 bit Port-Address to which this packet is destined.
-     * Reads from the Buffer.
-     *
-     * @returns number
-     */
-    get subUni(): number {
-        return this.buffer[14];
-    }
+	/**
+	 * Sets the sub subUni (sub-net + universe) of the artDmx Packet.
+	 * Written and stored in the Buffer.
+	 *
+	 * @param subUniNumber The low byte of the 15 bit Port-Address to which this packet is destined.
+	 * @throws RangeError
+	 */
+	set subUni(subUniNumber: number) {
+		assertByte(subUniNumber, "subUniNumber");
+		let hexMask = 0xff;
+		this.buffer[14] = subUniNumber & hexMask; // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
+	}
 
-    /**
-     * Sets the sub subUni (sub-net + universe) of the artDmx Packet.
-     * Written and stored in the Buffer.
-     *
-     * @param subUniNumber The low byte of the 15 bit Port-Address to which this packet is destined.
-     * @throws RangeError
-     */
-    set subUni(subUniNumber: number) {
-        assertByte(subUniNumber, "subUniNumber");
-        let hexMask = 0xff;
-        this.buffer[14] = subUniNumber & hexMask; // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
-    }
+	/**
+	 * Gets the net-Number of the artDmx Packet.
+	 * The top 7 bits of the 15 bit Port-Address to which this packet is destined.
+	 * Reads from the Buffer.
+	 *
+	 * @returns number
+	 */
+	get net(): number {
+		return this.buffer[15];
+	}
 
-    /**
-     * Gets the net-Number of the artDmx Packet.
-     * The top 7 bits of the 15 bit Port-Address to which this packet is destined.
-     * Reads from the Buffer.
-     *
-     * @returns number
-     */
-    get net(): number {
-        return this.buffer[15];
-    }
+	/**
+	 * Sets the net-Number of the artDmx Packet.
+	 * Written and stored in the Buffer.
+	 *
+	 * @param netNumber The top 7 bits of the 15 bit Port-Address to which this packet is destined.
+	 * @throws RangeError
+	 */
+	set net(netNumber: number) {
+		assertNet(netNumber, "netNumber");
+		let hexMask = 0x7f;
+		this.buffer[15] = netNumber & hexMask; // Capping the sequence value between 0-127; 0x00 and 0x7f; using a bitwise AND operation.
+	}
 
-    /**
-     * Sets the net-Number of the artDmx Packet.
-     * Written and stored in the Buffer.
-     *
-     * @param netNumber The top 7 bits of the 15 bit Port-Address to which this packet is destined.
-     * @throws RangeError
-     */
-    set net(netNumber: number) {
-        assertNet(netNumber, "netNumber");
-        let hexMask = 0x7f;
-        this.buffer[15] = netNumber & hexMask; // Capping the sequence value between 0-127; 0x00 and 0x7f; using a bitwise AND operation.
-    }
+	/**
+	 * Gets the subnet-Number of the artDmx Packet.
+	 * The middle 4-7 bits of the 15 bit Port-Address to which this packet is destined.
+	 * Reads from the Buffer.
+	 *
+	 * @returns number
+	 */
+	get subnet(): number {
+		return this.subUni >> 4;
+	}
 
-    /**
-     * Gets the subnet-Number of the artDmx Packet.
-     * The middle 4-7 bits of the 15 bit Port-Address to which this packet is destined.
-     * Reads from the Buffer.
-     *
-     * @returns number
-     */
-    get subnet(): number {
-        return this.subUni >> 4;
-    }
+	/**
+	 * Sets the subnet-Number of the artDmx Packet.
+	 * Written and stored in the Buffer.
+	 *
+	 * @param subnet The middle 4-7 bits of the 15 bit Port-Address to which this packet is destined.
+	 * @throws RangeError
+	 */
+	set subnet(subnet: number) {
+		assertSubnet(subnet, "subnet");
+		if (subnet >= 0 && subnet <= 15) {
+			subnet = subnet << 4;
 
-    /**
-     * Sets the subnet-Number of the artDmx Packet.
-     * Written and stored in the Buffer.
-     *
-     * @param subnet The middle 4-7 bits of the 15 bit Port-Address to which this packet is destined.
-     * @throws RangeError
-     */
-    set subnet(subnet: number) {
-        assertSubnet(subnet, "subnet");
-        if (subnet >= 0 && subnet <= 15) {
-            subnet = subnet << 4;
+			let subUni = this.subUni & 0x0f;
+			subUni = subUni | subnet;
 
-            let subUni = this.subUni & 0x0f;
-            subUni = subUni | subnet;
+			this.subUni = subUni;
+		}
+	}
 
-            this.subUni = subUni;
-        }
-    }
+	/**
+	 * Gets the universe-Number of the artDmx Packet.
+	 * The lower 3-0 bits of the 15 bit Port-Address to which this packet is destined.
+	 * Reads from the Buffer.
+	 *
+	 * @returns number
+	 */
+	get universe(): number {
+		return this.subUni & 0x0f;
+	}
 
-    /**
-     * Gets the universe-Number of the artDmx Packet.
-     * The lower 3-0 bits of the 15 bit Port-Address to which this packet is destined.
-     * Reads from the Buffer.
-     *
-     * @returns number
-     */
-    get universe(): number {
-        return this.subUni & 0x0f;
-    }
+	/**
+	 * Sets the universe-Number of the artDmx Packet.
+	 * Written and stored in the Buffer.
+	 *
+	 * @param universe The lower 3-0 bits of the 15 bit Port-Address to which this packet is destined.
+	 * @throws RangeError
+	 */
+	set universe(universe: number) {
+		assertUni(universe, "universe");
+		if (universe >= 0 && universe <= 15) {
+			let subUni = this.subUni & 0xf0;
+			subUni = subUni | universe;
 
-    /**
-     * Sets the universe-Number of the artDmx Packet.
-     * Written and stored in the Buffer.
-     *
-     * @param universe The lower 3-0 bits of the 15 bit Port-Address to which this packet is destined.
-     * @throws RangeError
-     */
-    set universe(universe: number) {
-        assertUni(universe, "universe");
-        if (universe >= 0 && universe <= 15) {
+			this.subUni = subUni;
+		}
+	}
 
-            let subUni = this.subUni & 0xf0;
-            subUni = subUni | universe;
+	/**
+	 * Gets the Port-Address of the artDmx Packet.
+	 * The 15 bit Address of the destination Port.
+	 *
+	 * One of the 32,768 possible addresses to which a DMX frame can be
+	 * directed. The Port-Address is a 15-bit number composed of Net+Sub-Net+Universe.
+	 * Reads net+subUni (net + sub-net + universe) from the Buffer.
+	 *
+	 *     Bit 15 | Bits 14-8 | Bits 7-4 | Bits 3-0
+	 *     0      | Net       | Sub-Net  | Universe
+	 *     => Port-Address
+	 *
+	 * @returns number
+	 */
+	get portAddress(): number {
+		return (this.net << 8) | this.subUni;
+	}
 
-            this.subUni = subUni;
-        }
-    }
+	/**
+	 * Converts the given Port-Address to the Net and SubUni of
+	 * the artDmx Packet and sets them.
+	 * Written and stored in the Buffer.
+	 *
+	 * One of the 32,768 possible addresses to which a DMX frame can be
+	 * directed. The Port-Address is a 15-bit number composed of Net+Sub-Net+Universe.
+	 * Reads net+subUni (net + sub-net + universe) from the Buffer.
+	 *
+	 *     Bit 15 | Bits 14-8 | Bits 7-4 | Bits 3-0
+	 *     0      | Net       | Sub-Net  | Universe
+	 *     => Port-Address
+	 *
+	 * @param portAddress The Address of the destination Port. Between 1 - 32,768.
+	 */
+	set portAddress(portAddress: number) {
+		assertPortAddress(portAddress, "portAddress");
+		if (portAddress >= 0 && portAddress <= 32767) {
+			let hexMask = 0xff;
 
+			let net = portAddress >> 8; // move the last bits to the front, deletes the first bits.
+			let subUni = portAddress & hexMask; // clamps the value to 0-255 so the last bits get deleted.
 
-    /**
-     * Gets the Port-Address of the artDmx Packet.
-     * The 15 bit Address of the destination Port.
-     *
-     * One of the 32,768 possible addresses to which a DMX frame can be
-     * directed. The Port-Address is a 15-bit number composed of Net+Sub-Net+Universe.
-     * Reads net+subUni (net + sub-net + universe) from the Buffer.
-     *
-     *     Bit 15 | Bits 14-8 | Bits 7-4 | Bits 3-0
-     *     0      | Net       | Sub-Net  | Universe
-     *     => Port-Address
-     *
-     * @returns number
-     */
-    get portAddress(): number {
-        return (this.net << 8) | this.subUni;
-    }
+			this.net = net;
+			this.subUni = subUni;
+		}
+	}
 
-    /**
-     * Converts the given Port-Address to the Net and SubUni of
-     * the artDmx Packet and sets them.
-     * Written and stored in the Buffer.
-     *
-     * One of the 32,768 possible addresses to which a DMX frame can be
-     * directed. The Port-Address is a 15-bit number composed of Net+Sub-Net+Universe.
-     * Reads net+subUni (net + sub-net + universe) from the Buffer.
-     *
-     *     Bit 15 | Bits 14-8 | Bits 7-4 | Bits 3-0
-     *     0      | Net       | Sub-Net  | Universe
-     *     => Port-Address
-     *
-     * @param portAddress The Address of the destination Port. Between 1 - 32,768.
-     */
-    set portAddress(portAddress: number) {
-        assertPortAddress(portAddress, "portAddress");
-        if (portAddress >= 0 && portAddress <= 32767) {
-            let hexMask = 0xff;
+	/**
+	 * Gets the number of DMX512 channels encoded in the packet.
+	 * This value should be an even number in the range 2 – 512.
+	 *
+	 * The length of the DMX512 data array.
+	 * Gets set once on ArtDmx.create().
+	 * NB: Products which convert Art-Net to DMX512 may opt to always send 512 channels.
+	 *
+	 * @returns number
+	 */
+	get length(): number {
+		return Math.min(this.buffer.readUInt16BE(16), this.buffer.length - 18);
+	}
 
-            let net = portAddress >> 8; // move the last bits to the front, deletes the first bits.
-            let subUni = portAddress & hexMask; // clamps the value to 0-255 so the last bits get deleted.
+	/**
+	 * Gets the DMX512 channels encoded in the Packet.
+	 * The returned Buffer is a new one, not owned by the Packet.
+	 *
+	 * @returns Buffer
+	 */
+	get data(): Buffer {
+		return this.buffer.subarray(18, 18 + this.length);
+	}
 
-            this.net = net;
-            this.subUni = subUni;
-        }
-    }
+	/**
+	 * Sets an Uint8Array as new data for the encoded DMX512 Channels.
+	 * New data length muss be equal to old data length. Create new Packet when bigger data is needed.
+	 * @param channels
+	 */
+	set data(channels: Uint8Array) {
+		assertInt(
+			channels.length,
+			this.length,
+			this.length,
+			"new data length is longer than old data length: ",
+			true,
+		);
+		if (channels.length == this.length && channels.length % 2 == 0) {
+			this.buffer.set(channels, 18);
+		}
+	}
 
-    /**
-     * Gets the number of DMX512 channels encoded in the packet.
-     * This value should be an even number in the range 2 – 512.
-     *
-     * The length of the DMX512 data array.
-     * Gets set once on ArtDmx.create().
-     * NB: Products which convert Art-Net to DMX512 may opt to always send 512 channels.
-     *
-     * @returns number
-     */
-    get length(): number {
-        return Math.min(this.buffer.readUInt16BE(16), this.buffer.length - 18);
-    }
+	/**
+	 * Sets partially new data at an offset on the encoded DMX512 Channels.
+	 * New data length muss be smaller or equal to old data length. Create new Packet when bigger data is needed.
+	 * @param channels the new data.
+	 * @param offset offset on the data array.
+	 */
+	writeChannels(channels: Uint8Array, offset: number) {
+		assertInt(
+			channels.length,
+			1,
+			this.length,
+			"new data length is longer than old data length: ",
+		);
+		assertInt(
+			offset + channels.length,
+			0,
+			this.length,
+			"offset and new Channel.length must be inside old Data length: ",
+		);
 
-    /**
-     * Gets the DMX512 channels encoded in the Packet.
-     * The returned Buffer is a new one, not owned by the Packet.
-     *
-     * @returns Buffer
-     */
-    get data(): Buffer {
-        return this.buffer.subarray(18, 18 + this.length);
-    }
+		if (channels.length <= this.length && offset + channels.length <= this.length) {
+			this.buffer.set(channels, 18 + offset);
+		}
+	}
 
-    /**
-     * Sets an Uint8Array as new data for the encoded DMX512 Channels.
-     * New data length muss be equal to old data length. Create new Packet when bigger data is needed.
-     * @param channels
-     */
-    set data(channels: Uint8Array) {
-        assertInt(channels.length, this.length, this.length, "new data length is longer than old data length: ", true);
-        if(channels.length == this.length && channels.length % 2 == 0) {
-            this.buffer.set(channels, 18);
-        }
-    }
-
-    /**
-     * Sets partially new data at an offset on the encoded DMX512 Channels.
-     * New data length muss be smaller or equal to old data length. Create new Packet when bigger data is needed.
-     * @param channels the new data.
-     * @param offset offset on the data array.
-     */
-    writeChannels(channels: Uint8Array, offset:number) {
-        assertInt(channels.length, 1, this.length, "new data length is longer than old data length: ");
-        assertInt(offset+channels.length, 0, this.length, "offset and new Channel.length must be inside old Data length: ");
-
-        if(channels.length <= this.length && offset+channels.length <= this.length) {
-            this.buffer.set(channels, 18+offset);
-        }
-    }
-
-    toJSON(){
-            let plainObject = {
-                type: this.type,
-                protocolVersion: this.protocolVersion,
-                sequence: this.sequence,
-                physical: this.physical,
-                net: this.net,
-                subUni: this.subUni,
-                subnet: this.subnet,
-                universe: this.universe,
-                portAddress: this.portAddress,
-                length: this.length,
-                data: this.data,
-                buffer: Buffer.from(this.buffer)
-            }
-            return plainObject;
-    }
-
+	toJSON() {
+		let plainObject = {
+			type: this.type,
+			protocolVersion: this.protocolVersion,
+			sequence: this.sequence,
+			physical: this.physical,
+			net: this.net,
+			subUni: this.subUni,
+			subnet: this.subnet,
+			universe: this.universe,
+			portAddress: this.portAddress,
+			length: this.length,
+			data: this.data,
+			buffer: Buffer.from(this.buffer),
+		};
+		return plainObject;
+	}
 }

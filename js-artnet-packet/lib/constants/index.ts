@@ -1,27 +1,40 @@
-export const ARTNET_PORT = 6454
-export const PROT_VER = 14
-export const ID = Buffer.from('Art-Net\0', 'ascii')
+export const ARTNET_PORT = 6454;
+export const PROT_VER = 14;
+export const ID = Buffer.from("Art-Net\0", "ascii");
 
 export {
-	PriorityCodeNamesToCode, PriorityCodesToName, priorityCodeNames,
-	type PriorityCodeName, type PriorityCode
-} from "./priorityCodes.ts"
+	PriorityCodeNamesToCode,
+	PriorityCodesToName,
+	priorityCodeNames,
+	type PriorityCodeName,
+	type PriorityCode,
+} from "./priorityCodes.ts";
 
-export { OpCodes, OpCodesName } from "./opCodes.ts"
+export { OpCodes, OpCodesName } from "./opCodes.ts";
 
 export {
-	NodeReportCodeNamesToCode, NodeReportCodesToName, nodeReportCodeNames,
-	type NodeReportCodeName, type NodeReportCode,
-	NodeReportCodeNamesToMsgFull, NodeReportMsgFullToName, nodeReportCodeMsgFull,
+	NodeReportCodeNamesToCode,
+	NodeReportCodesToName,
+	nodeReportCodeNames,
+	type NodeReportCodeName,
+	type NodeReportCode,
+	NodeReportCodeNamesToMsgFull,
+	NodeReportMsgFullToName,
+	nodeReportCodeMsgFull,
 	type NodeReportMsgFull,
-	NodeReportCodeNamesToMsg, NodeReportMsgToName, nodeReportCodeMsg,
-	type NodeReportMsg
-} from "./nodeReportCodes.ts"
+	NodeReportCodeNamesToMsg,
+	NodeReportMsgToName,
+	nodeReportCodeMsg,
+	type NodeReportMsg,
+} from "./nodeReportCodes.ts";
 
 export {
-	StyleCodeNamesToCode, StyleCodesToName, styleCodeNames,
-	type StyleCodeName, type StyleCode
-} from "./styleCodes.ts"
+	StyleCodeNamesToCode,
+	StyleCodesToName,
+	styleCodeNames,
+	type StyleCodeName,
+	type StyleCode,
+} from "./styleCodes.ts";
 
 /*
 Every Constant needs:

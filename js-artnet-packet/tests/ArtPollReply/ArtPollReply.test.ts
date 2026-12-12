@@ -1,12 +1,15 @@
-import {describe, it} from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import {ArtPollReply, type ArtPollReplyOptions} from "../../lib/core/ArtPollReply/ArtPollReply.ts";
-import {goldenArtPollReply1, goldenArtAddress1, goldenArtPollReply3} from "../goldenSnippets.ts";
+import {
+	ArtPollReply,
+	type ArtPollReplyOptions,
+} from "../../lib/core/ArtPollReply/ArtPollReply.ts";
+import { goldenArtPollReply1, goldenArtAddress1, goldenArtPollReply3 } from "../goldenSnippets.ts";
 
-describe('decode', () => {
-	it('Reads Fields', () => {
-		let buff = Buffer.from(goldenArtPollReply3)
+describe("decode", () => {
+	it("Reads Fields", () => {
+		let buff = Buffer.from(goldenArtPollReply3);
 		let pkt = ArtPollReply.decode(buff);
 		assert.ok(pkt);
 		assert.equal(pkt.type, "ArtPollReply");
@@ -32,28 +35,96 @@ describe('decode', () => {
 		assert.equal(pkt.nodeReportMsg, "Power on tests successful");
 		assert.equal(pkt.numPorts, 1);
 		assert.deepEqual(pkt.portTypes, [
-			{"canInput": true, "canOutput": true, "portProtocol": 0},
-			{"canInput": false, "canOutput": false, "portProtocol": 0},
-			{"canInput": false, "canOutput": false, "portProtocol": 0},
-			{"canInput": false, "canOutput": false, "portProtocol": 0}
+			{ canInput: true, canOutput: true, portProtocol: 0 },
+			{ canInput: false, canOutput: false, portProtocol: 0 },
+			{ canInput: false, canOutput: false, portProtocol: 0 },
+			{ canInput: false, canOutput: false, portProtocol: 0 },
 		]);
 		assert.deepEqual(pkt.goodInput, [
-			{"dataReceived": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "inputDisabled": true, "receivedErrors": false, "convertsToAcn": false},
-			{"dataReceived": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "inputDisabled": false, "receivedErrors": false, "convertsToAcn": false},
-			{"dataReceived": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "inputDisabled": false, "receivedErrors": false, "convertsToAcn": false},
-			{"dataReceived": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "inputDisabled": false, "receivedErrors": false, "convertsToAcn": false},
+			{
+				dataReceived: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				inputDisabled: true,
+				receivedErrors: false,
+				convertsToAcn: false,
+			},
+			{
+				dataReceived: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				inputDisabled: false,
+				receivedErrors: false,
+				convertsToAcn: false,
+			},
+			{
+				dataReceived: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				inputDisabled: false,
+				receivedErrors: false,
+				convertsToAcn: false,
+			},
+			{
+				dataReceived: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				inputDisabled: false,
+				receivedErrors: false,
+				convertsToAcn: false,
+			},
 		]);
 		assert.deepEqual(pkt.goodOutputA, [
-			{"dataTransmitted": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "merging": false, "shortDetected": false, "mergeLtp": false, "convertsToAcn": false },
-			{"dataTransmitted": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "merging": false, "shortDetected": false, "mergeLtp": false, "convertsToAcn": false },
-			{"dataTransmitted": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "merging": false, "shortDetected": false, "mergeLtp": false, "convertsToAcn": false },
-			{"dataTransmitted": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "merging": false, "shortDetected": false, "mergeLtp": false, "convertsToAcn": false },
+			{
+				dataTransmitted: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				merging: false,
+				shortDetected: false,
+				mergeLtp: false,
+				convertsToAcn: false,
+			},
+			{
+				dataTransmitted: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				merging: false,
+				shortDetected: false,
+				mergeLtp: false,
+				convertsToAcn: false,
+			},
+			{
+				dataTransmitted: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				merging: false,
+				shortDetected: false,
+				mergeLtp: false,
+				convertsToAcn: false,
+			},
+			{
+				dataTransmitted: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				merging: false,
+				shortDetected: false,
+				mergeLtp: false,
+				convertsToAcn: false,
+			},
 		]);
-		assert.deepEqual(pkt.swIn, [1,0,0,0]);
-		assert.deepEqual(pkt.swOut, [1,0,0,0]);
+		assert.deepEqual(pkt.swIn, [1, 0, 0, 0]);
+		assert.deepEqual(pkt.swOut, [1, 0, 0, 0]);
 		assert.equal(pkt.acnPriority, 0);
-		assert.deepEqual(pkt.swMacro, [false, false, false, false, false, false, false, false] );
-		assert.deepEqual(pkt.swRemote, [false, false, false, false, false, false, false, false] );
+		assert.deepEqual(pkt.swMacro, [false, false, false, false, false, false, false, false]);
+		assert.deepEqual(pkt.swRemote, [false, false, false, false, false, false, false, false]);
 		assert.equal(pkt.style, "StNode");
 		assert.equal(pkt.macAddress, "28:36:38:c0:64:59");
 		assert.equal(pkt.bindIpAddress, "2.0.0.200");
@@ -68,44 +139,64 @@ describe('decode', () => {
 		assert.equal(pkt.rdmControlSupported, false);
 		assert.equal(pkt.rdmControlSupported, false);
 		assert.deepEqual(pkt.goodOutputB, [
-			{rdmEnabled: true, outputStyleContinuous: false, rdmDiscoveryRunning: true, rdmBackgroundDiscoveryEnabled: true},
-			{rdmEnabled: true, outputStyleContinuous: false, rdmDiscoveryRunning: true, rdmBackgroundDiscoveryEnabled: true},
-			{rdmEnabled: true, outputStyleContinuous: false, rdmDiscoveryRunning: true, rdmBackgroundDiscoveryEnabled: true},
-			{rdmEnabled: true, outputStyleContinuous: false, rdmDiscoveryRunning: true, rdmBackgroundDiscoveryEnabled: true},
-		] );
-		assert.equal(pkt.rdmBackgroundDiscoverySwitchSupported, false  );
-		assert.equal(pkt.rdmBackgroundQueueSupported, false  );
-		assert.equal(pkt.rdmNetSupported, false  );
-		assert.equal(pkt.portDirectionSwitchSupported, false  );
-		assert.equal(pkt.rdmLlrpSupported, false  );
-		assert.equal(pkt.programmableFailsafeSupported, false  );
-		assert.equal(pkt.failsafeState, "hold"  );
-		assert.equal(pkt.defaultResponderUID, "0000:00000000"  );
-		assert.equal(pkt.userData, 0x0000 );
-		assert.equal(pkt.rdmBackgroundQueuePolicy, "STATUS_NONE" );
-		assert.equal(pkt.refreshRate, 0 );
+			{
+				rdmEnabled: true,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: true,
+				rdmBackgroundDiscoveryEnabled: true,
+			},
+			{
+				rdmEnabled: true,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: true,
+				rdmBackgroundDiscoveryEnabled: true,
+			},
+			{
+				rdmEnabled: true,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: true,
+				rdmBackgroundDiscoveryEnabled: true,
+			},
+			{
+				rdmEnabled: true,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: true,
+				rdmBackgroundDiscoveryEnabled: true,
+			},
+		]);
+		assert.equal(pkt.rdmBackgroundDiscoverySwitchSupported, false);
+		assert.equal(pkt.rdmBackgroundQueueSupported, false);
+		assert.equal(pkt.rdmNetSupported, false);
+		assert.equal(pkt.portDirectionSwitchSupported, false);
+		assert.equal(pkt.rdmLlrpSupported, false);
+		assert.equal(pkt.programmableFailsafeSupported, false);
+		assert.equal(pkt.failsafeState, "hold");
+		assert.equal(pkt.defaultResponderUID, "0000:00000000");
+		assert.equal(pkt.userData, 0x0000);
+		assert.equal(pkt.rdmBackgroundQueuePolicy, "STATUS_NONE");
+		assert.equal(pkt.refreshRate, 0);
 	});
-	it('takes buffer without a copy (Ownership as per Docu)', () => {
-		let buff = Buffer.from(goldenArtPollReply1)
-		const pkt = ArtPollReply.decode(buff)
-		assert.ok(pkt)
-		assert.equal(pkt.buffer, buff) // same Referenz
-	})
-	it('Returns null on wrong OpCode', () => {
+	it("takes buffer without a copy (Ownership as per Docu)", () => {
+		let buff = Buffer.from(goldenArtPollReply1);
+		const pkt = ArtPollReply.decode(buff);
+		assert.ok(pkt);
+		assert.equal(pkt.buffer, buff); // same Referenz
+	});
+	it("Returns null on wrong OpCode", () => {
 		let buff = Buffer.from(goldenArtAddress1);
 		// buff.writeUInt16LE(0x2000, 8);
 		assert.equal(ArtPollReply.decode(buff), null);
-	})
-	it('Returns null on wrong bufferLength', () => {
-		assert.equal(ArtPollReply.decode(Buffer.alloc(17)), null)
-	})
-	it('Returns null on wrong ID', () => {
+	});
+	it("Returns null on wrong bufferLength", () => {
+		assert.equal(ArtPollReply.decode(Buffer.alloc(17)), null);
+	});
+	it("Returns null on wrong ID", () => {
 		let buff = Buffer.from(goldenArtPollReply1);
 		buff.writeUInt16LE(0x71, 2);
 		let p = ArtPollReply.decode(buff);
 		assert.equal(p, null);
-	})
-})
+	});
+});
 
 describe("create()", () => {
 	let opts: ArtPollReplyOptions = {
@@ -127,11 +218,32 @@ describe("create()", () => {
 		nodeReport: "RcPowerOk",
 		nodeReportCounter: 201,
 		numPorts: 1,
-		portTypes: [{"canInput": true, "canOutput": true, "portProtocol": 0}],
-		goodInput: [{"dataReceived": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "inputDisabled": true, "receivedErrors": false, "convertsToAcn": false}],
-		goodOutputA: [{"dataTransmitted": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "merging": false, "shortDetected": false, "mergeLtp": false, "convertsToAcn": false }],
-		swIn: [1,0,0,0],
-		swOut: [1,0,0,0],
+		portTypes: [{ canInput: true, canOutput: true, portProtocol: 0 }],
+		goodInput: [
+			{
+				dataReceived: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				inputDisabled: true,
+				receivedErrors: false,
+				convertsToAcn: false,
+			},
+		],
+		goodOutputA: [
+			{
+				dataTransmitted: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				merging: false,
+				shortDetected: false,
+				mergeLtp: false,
+				convertsToAcn: false,
+			},
+		],
+		swIn: [1, 0, 0, 0],
+		swOut: [1, 0, 0, 0],
 		acnPriority: 0x00,
 		swMacro: [false, false, false, false, false, false, false, false],
 		swRemote: [false, false, false, false, false, false, false, false],
@@ -148,10 +260,30 @@ describe("create()", () => {
 		dhcpConfigured: false,
 		webConfigSupported: true,
 		goodOutputB: [
-			{rdmEnabled: true, outputStyleContinuous: false, rdmDiscoveryRunning: true, rdmBackgroundDiscoveryEnabled: true},
-			{rdmEnabled: true, outputStyleContinuous: false, rdmDiscoveryRunning: true, rdmBackgroundDiscoveryEnabled: true},
-			{rdmEnabled: true, outputStyleContinuous: false, rdmDiscoveryRunning: true, rdmBackgroundDiscoveryEnabled: true},
-			{rdmEnabled: true, outputStyleContinuous: false, rdmDiscoveryRunning: true, rdmBackgroundDiscoveryEnabled: true}
+			{
+				rdmEnabled: true,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: true,
+				rdmBackgroundDiscoveryEnabled: true,
+			},
+			{
+				rdmEnabled: true,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: true,
+				rdmBackgroundDiscoveryEnabled: true,
+			},
+			{
+				rdmEnabled: true,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: true,
+				rdmBackgroundDiscoveryEnabled: true,
+			},
+			{
+				rdmEnabled: true,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: true,
+				rdmBackgroundDiscoveryEnabled: true,
+			},
 		],
 		failsafeState: "hold",
 		programmableFailsafeSupported: false,
@@ -165,7 +297,7 @@ describe("create()", () => {
 		userData: 0x0000,
 		refreshRate: 0,
 	};
-	it("creates correct Buffer; Spec === Bytes", ()=>{
+	it("creates correct Buffer; Spec === Bytes", () => {
 		let pkt = ArtPollReply.create(opts);
 		let buff = Buffer.from(goldenArtPollReply3);
 		let bufPkt = ArtPollReply.decode(buff);
@@ -176,21 +308,18 @@ describe("create()", () => {
 		// console.log("");
 		// console.log("bufPkt: " + JSON.stringify(bufPkt));
 
-
 		assert.ok(pkt);
 		assert.deepEqual(pkt.buffer, buff);
 	});
-	it("creates packet with empty opts", ()=>{
+	it("creates packet with empty opts", () => {
 		let pkt = ArtPollReply.create({});
 		assert.ok(pkt);
 	});
-	it("throws correct error; TypeError: enableTargetedMode", ()=>{
+	it("throws correct error; TypeError: enableTargetedMode", () => {
 		// @ts-ignore
 		opts.dhcpSuppported = 129;
-		assert.throws(() => ArtPollReply.create(opts), {name: "TypeError"}); // ArtNet Header for Wrong OpCode
+		assert.throws(() => ArtPollReply.create(opts), { name: "TypeError" }); // ArtNet Header for Wrong OpCode
 	});
-
-
 });
 
 describe("create -> decode", () => {
@@ -213,11 +342,32 @@ describe("create -> decode", () => {
 		nodeReport: "RcPowerOk",
 		nodeReportCounter: 201,
 		numPorts: 1,
-		portTypes: [{"canInput": true, "canOutput": true, "portProtocol": 0}],
-		goodInput: [{"dataReceived": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "inputDisabled": true, "receivedErrors": false, "convertsToAcn": false}],
-		goodOutputA: [{"dataTransmitted": false, "dmxTestPackets": false, "dmxSipPackets": false, "dmxTextPackets": false, "merging": false, "shortDetected": false, "mergeLtp": false, "convertsToAcn": false }],
-		swIn: [1,0,0,0],
-		swOut: [1,0,0,0],
+		portTypes: [{ canInput: true, canOutput: true, portProtocol: 0 }],
+		goodInput: [
+			{
+				dataReceived: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				inputDisabled: true,
+				receivedErrors: false,
+				convertsToAcn: false,
+			},
+		],
+		goodOutputA: [
+			{
+				dataTransmitted: false,
+				dmxTestPackets: false,
+				dmxSipPackets: false,
+				dmxTextPackets: false,
+				merging: false,
+				shortDetected: false,
+				mergeLtp: false,
+				convertsToAcn: false,
+			},
+		],
+		swIn: [1, 0, 0, 0],
+		swOut: [1, 0, 0, 0],
 		acnPriority: 0x00,
 		swMacro: [false, false, false, false, false, false, false, false],
 		swRemote: [false, false, false, false, false, false, false, false],
@@ -234,10 +384,30 @@ describe("create -> decode", () => {
 		dhcpConfigured: false,
 		webConfigSupported: true,
 		goodOutputB: [
-			{rdmEnabled: true, outputStyleContinuous: false, rdmDiscoveryRunning: true, rdmBackgroundDiscoveryEnabled: true},
-			{rdmEnabled: true, outputStyleContinuous: false, rdmDiscoveryRunning: true, rdmBackgroundDiscoveryEnabled: true},
-			{rdmEnabled: true, outputStyleContinuous: false, rdmDiscoveryRunning: true, rdmBackgroundDiscoveryEnabled: true},
-			{rdmEnabled: true, outputStyleContinuous: false, rdmDiscoveryRunning: true, rdmBackgroundDiscoveryEnabled: true}
+			{
+				rdmEnabled: true,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: true,
+				rdmBackgroundDiscoveryEnabled: true,
+			},
+			{
+				rdmEnabled: true,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: true,
+				rdmBackgroundDiscoveryEnabled: true,
+			},
+			{
+				rdmEnabled: true,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: true,
+				rdmBackgroundDiscoveryEnabled: true,
+			},
+			{
+				rdmEnabled: true,
+				outputStyleContinuous: false,
+				rdmDiscoveryRunning: true,
+				rdmBackgroundDiscoveryEnabled: true,
+			},
 		],
 		failsafeState: "hold",
 		programmableFailsafeSupported: false,
@@ -292,15 +462,12 @@ describe("create -> decode", () => {
 	decodedPacket.subSwitch = 11;
 
 	it("decode and created buffers are same, after alteration", () => {
-
 		assert.deepEqual(createdPacket.buffer, decodedPacket.buffer);
 	});
 
 	it("decode and created obj are same, after alteration", () => {
-
 		assert.deepEqual(createdPacket, decodedPacket);
 	});
-
 
 	createdPacket.oem = 0x28c1;
 	createdPacket.rdmBackgroundQueuePolicy = "STATUS_NONE";
@@ -328,8 +495,6 @@ describe("create -> decode", () => {
 	decodedPacket.netSwitch = 0;
 	decodedPacket.subSwitch = 0;
 
-
-
 	it("decode and created obj are same, after alteration to orig state", () => {
 		assert.deepEqual(createdPacket, decodedPacket);
 	});
@@ -340,9 +505,9 @@ describe("create -> decode", () => {
 		assert.deepEqual(decodedPacket.buffer, goldenArtPollReply3);
 	});
 	it("decodes a 14 byte ArtPollReply and all getters work", () => {
-		const short = goldenArtPollReply1.subarray(0, 207)
-		const pkt = ArtPollReply.decode(short)!
-		assert.equal(pkt.buffer.length, 239)
-		assert.notEqual(pkt.buffer, short)
-	})
+		const short = goldenArtPollReply1.subarray(0, 207);
+		const pkt = ArtPollReply.decode(short)!;
+		assert.equal(pkt.buffer.length, 239);
+		assert.notEqual(pkt.buffer, short);
+	});
 });

@@ -63,14 +63,14 @@ The following table details the legal OpCode values used in Art-Net packets:
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf Table 1 - Page 20-22}
  */
 export const OpCodes = Object.freeze({
-    /** This is an ArtPoll packet, no other data is contained in this UDP packet. */
-    OpPoll: 0x2000,
-    /** This is an ArtPollReply Packet. It contains device status information. */
-    OpPollReply: 0x2100,
-    /** This is an ArtDmx data packet. It contains zero start code DMX512 information for a single Universe. */
-    OpDmx: 0x5000,
-    /** This is an ArtSync data packet. It is used to force synchronous transfer of ArtDmx packets to a node’s output. */
-    OpSync: 0x5200,
+	/** This is an ArtPoll packet, no other data is contained in this UDP packet. */
+	OpPoll: 0x2000,
+	/** This is an ArtPollReply Packet. It contains device status information. */
+	OpPollReply: 0x2100,
+	/** This is an ArtDmx data packet. It contains zero start code DMX512 information for a single Universe. */
+	OpDmx: 0x5000,
+	/** This is an ArtSync data packet. It is used to force synchronous transfer of ArtDmx packets to a node’s output. */
+	OpSync: 0x5200,
 });
 
 /**
@@ -79,7 +79,7 @@ export const OpCodes = Object.freeze({
  * Usage ```OpCodesName[opCode] = OpCodeName``` => ```OpCodesName[0x5000] = "OpDmx"```
  */
 export const OpCodesName = Object.freeze(
-    Object.fromEntries(Object.entries(OpCodes).map(([k, v]) => [v, k]))
+	Object.fromEntries(Object.entries(OpCodes).map(([k, v]) => [v, k])),
 );
 
 /*

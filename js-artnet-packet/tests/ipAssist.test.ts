@@ -1,8 +1,7 @@
-import {describe, it} from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import {ipFromBuffer, ipToBuffer} from "../lib/utils/ipAssist.ts";
-import {goldenArtPollReply1} from "./goldenSnippets.ts";
-
+import { ipFromBuffer, ipToBuffer } from "../lib/utils/ipAssist.ts";
+import { goldenArtPollReply1 } from "./goldenSnippets.ts";
 
 /*
 ipToBuffer(buffer, "10.0.2.111", 10)
@@ -14,18 +13,18 @@ console.log(isIP(ip2));
 */
 
 describe("ipFromBuffer", () => {
-	it("reads correct ip from buffer", ()=>{
+	it("reads correct ip from buffer", () => {
 		let buffer = Buffer.alloc(16);
-		buffer.writeUInt8(2, 3)
-		buffer.writeUInt8(11, 4)
-		buffer.writeUInt8(45, 5)
-		buffer.writeUInt8(112, 6)
+		buffer.writeUInt8(2, 3);
+		buffer.writeUInt8(11, 4);
+		buffer.writeUInt8(45, 5);
+		buffer.writeUInt8(112, 6);
 
 		let ip = ipFromBuffer(buffer, 3);
 		assert.ok(ip);
 		assert.deepEqual(ip, "2.11.45.112");
 	});
-	it("reads correct ip from golden buffer", ()=>{
+	it("reads correct ip from golden buffer", () => {
 		let buffer = Buffer.from(goldenArtPollReply1);
 
 		let ip = ipFromBuffer(buffer, 10);
@@ -35,7 +34,7 @@ describe("ipFromBuffer", () => {
 });
 
 describe("ipToBuffer", () => {
-	it("writes correct ip from buffer", ()=>{
+	it("writes correct ip from buffer", () => {
 		let buf = Buffer.alloc(36);
 		ipToBuffer(buf, "10.0.2.111", 15);
 
@@ -43,7 +42,7 @@ describe("ipToBuffer", () => {
 		assert.ok(ip);
 		assert.deepEqual(ip, "10.0.2.111");
 	});
-	it("reads correct ip from golden buffer", ()=>{
+	it("reads correct ip from golden buffer", () => {
 		let bufferExpected = Buffer.from(goldenArtPollReply1);
 		let bufferActual = Buffer.alloc(goldenArtPollReply1.length);
 

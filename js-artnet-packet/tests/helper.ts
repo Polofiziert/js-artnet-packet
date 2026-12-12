@@ -5,8 +5,7 @@
  * @param string Hex String "41 d2 ..."
  * @returns Buffer with the Hex Values
  */
-export const hex = (string: string) =>
-    Buffer.from(string.replace(/\s+/g, ''), 'hex');
+export const hex = (string: string) => Buffer.from(string.replace(/\s+/g, ""), "hex");
 
 /**
  * Returns a Uint8Array with values between 0 - 255.
@@ -15,25 +14,25 @@ export const hex = (string: string) =>
  * @returns Uint8Array of length n and filled with values between 0 -255.
  */
 export function ramp(n: number): Uint8Array {
-    return Uint8Array.from({ length: n }, (_, i) => i & 0xff)
+	return Uint8Array.from({ length: n }, (_, i) => i & 0xff);
 }
 
 export function bufToBinString(buf: Buffer): string {
-    if(buf){
-        let string = Array.from(buf)
-            .map(byte => byte.toString(2).padStart(8, '0'))
-            .join(' ')
-        return "<Buffer " + string + ">";
-    }else{
-        return "";
-    }
+	if (buf) {
+		let string = Array.from(buf)
+			.map((byte) => byte.toString(2).padStart(8, "0"))
+			.join(" ");
+		return "<Buffer " + string + ">";
+	} else {
+		return "";
+	}
 }
 
 export function byteToBinString(byte: number): string {
-    if(byte){
-        let string = byte.toString(2).padStart(8, '0')
-        return "<Byte " + string + ">";
-    }else{
-        return "";
-    }
+	if (byte) {
+		let string = byte.toString(2).padStart(8, "0");
+		return "<Byte " + string + ">";
+	} else {
+		return "";
+	}
 }

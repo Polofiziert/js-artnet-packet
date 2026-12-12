@@ -37,7 +37,6 @@ export const StyleCodeNamesToCode = Object.freeze({
 	StConfig: 0x05,
 	/** A visualiser. */
 	StVisual: 0x06,
-
 } as const);
 
 /**
@@ -74,10 +73,8 @@ export const styleCodeNames = Object.keys(StyleCodeNamesToCode).map((key) => key
  */
 export const StyleCodesToName = Object.freeze(
 	Object.fromEntries(
-		Object.entries(StyleCodeNamesToCode).map(
-			([k, v]) => [v, k] as const
-		)
-	) as Record<StyleCode, StyleCodeName>
+		Object.entries(StyleCodeNamesToCode).map(([k, v]) => [v, k] as const),
+	) as Record<StyleCode, StyleCodeName>,
 );
 
 export function isStyleCode(a: number): a is StyleCode {

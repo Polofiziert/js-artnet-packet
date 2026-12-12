@@ -4,53 +4,52 @@ import assert from "node:assert/strict";
 import { ArtSync, type ArtSyncOptions } from "../../lib/core/ArtSync.ts";
 import { goldenArtSync1 } from "../goldenSnippets.ts";
 
-describe('decode', () => {
-	it('Reads Fields', () => {
-		let buff = Buffer.from(goldenArtSync1)
+describe("decode", () => {
+	it("Reads Fields", () => {
+		let buff = Buffer.from(goldenArtSync1);
 		let p = ArtSync.decode(buff);
 		assert.ok(p);
 		assert.equal(p.type, "ArtSync");
 		assert.equal(p.protocolVersion, 14);
 	});
-	it('takes buffer without a copy (Ownership as per Docu)', () => {
-		let buff = Buffer.from(goldenArtSync1)
-		const pkt = ArtSync.decode(buff)
-		assert.ok(pkt)
-		assert.equal(pkt.buffer, buff) // same Referenz
-	})
-	it('Returns null on wrong OpCode', () => {
+	it("takes buffer without a copy (Ownership as per Docu)", () => {
+		let buff = Buffer.from(goldenArtSync1);
+		const pkt = ArtSync.decode(buff);
+		assert.ok(pkt);
+		assert.equal(pkt.buffer, buff); // same Referenz
+	});
+	it("Returns null on wrong OpCode", () => {
 		let buff = Buffer.from(goldenArtSync1);
 		buff.writeUInt16LE(0x2000, 8);
 		assert.equal(ArtSync.decode(buff), null);
-	})
-	it('Returns null on wrong bufferLength', () => {
-		assert.equal(ArtSync.decode(Buffer.alloc(17)), null)
-	})
-	it('Returns null on wrong ID', () => {
+	});
+	it("Returns null on wrong bufferLength", () => {
+		assert.equal(ArtSync.decode(Buffer.alloc(17)), null);
+	});
+	it("Returns null on wrong ID", () => {
 		let buff = Buffer.from(goldenArtSync1);
 		buff.writeUInt16LE(0x71, 2);
 		let p = ArtSync.decode(buff);
 		assert.equal(p, null);
-	})
-})
+	});
+});
 
 describe("create()", () => {
 	let opts: ArtSyncOptions = {
 		aux1: 0,
 		aux2: 0,
 	};
-	it("creates correct Buffer; Spec === Bytes", ()=>{
+	it("creates correct Buffer; Spec === Bytes", () => {
 		let pkt = ArtSync.create(opts);
 		let buff = Buffer.from(goldenArtSync1);
 		assert.ok(pkt);
 		assert.deepEqual(pkt.buffer, buff);
 	});
-	it("throws correct error; RangeError: enableTargetedMode", ()=>{
+	it("throws correct error; RangeError: enableTargetedMode", () => {
 		// @ts-ignore
 		opts.aux1 = 270;
-		assert.throws(() => ArtSync.create(opts), {name: "RangeError"});
+		assert.throws(() => ArtSync.create(opts), { name: "RangeError" });
 	});
-
 });
 
 describe("create -> decode", () => {
@@ -65,12 +64,10 @@ describe("create -> decode", () => {
 	assert.ok(decodedPacket);
 
 	it("decode and created buffers are same", () => {
-
 		assert.deepEqual(createdPacket.buffer, decodedPacket.buffer);
 	});
 
 	it("decode and created obj are same", () => {
-
 		assert.deepEqual(createdPacket, decodedPacket);
 	});
 
@@ -81,12 +78,10 @@ describe("create -> decode", () => {
 	decodedPacket.aux2 = 4;
 
 	it("decode and created buffers are same, after alteration", () => {
-
 		assert.deepEqual(createdPacket.buffer, decodedPacket.buffer);
 	});
 
 	it("decode and created obj are same, after alteration", () => {
-
 		assert.deepEqual(createdPacket, decodedPacket);
 	});
 

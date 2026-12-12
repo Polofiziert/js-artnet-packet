@@ -7,8 +7,8 @@
  * @param bufOffset offset in the Buffer.
  * @param bitOffset offset in the Byte.
  */
-export function readBit(buffer: Buffer, bufOffset: number, bitOffset: number): boolean{
-	return ((buffer[bufOffset] >> bitOffset) % 2) == 1;
+export function readBit(buffer: Buffer, bufOffset: number, bitOffset: number): boolean {
+	return (buffer[bufOffset] >> bitOffset) % 2 == 1;
 }
 
 /**
@@ -21,11 +21,16 @@ export function readBit(buffer: Buffer, bufOffset: number, bitOffset: number): b
  * @param bitOffset offset in the byte
  * @param value the new value of the bit
  */
-export function writeBit(buffer: Buffer, bufOffset: number, bitOffset: number, value: boolean): void{
-	if(value == false){
+export function writeBit(
+	buffer: Buffer,
+	bufOffset: number,
+	bitOffset: number,
+	value: boolean,
+): void {
+	if (value == false) {
 		buffer[bufOffset] &= ~(1 << bitOffset); // Write Zero
-	}else{
-		buffer[bufOffset] |= (1 << bitOffset); // Write One
+	} else {
+		buffer[bufOffset] |= 1 << bitOffset; // Write One
 	}
 }
 
@@ -37,11 +42,16 @@ export function writeBit(buffer: Buffer, bufOffset: number, bitOffset: number, v
  * @param bitOffset offset in the Byte.
  * @param value a 2Bit value (0-3) to write to the 2Bits.
  */
-export function write2Bit(buffer: Buffer, bufOffset: number, bitOffset: number, value: number): void{
+export function write2Bit(
+	buffer: Buffer,
+	bufOffset: number,
+	bitOffset: number,
+	value: number,
+): void {
 	let bit1 = Boolean(value & 0b01);
 	let bit2 = Boolean(value & 0b10);
 	writeBit(buffer, bufOffset, bitOffset, bit1);
-	writeBit(buffer, bufOffset, bitOffset+1, bit2);
+	writeBit(buffer, bufOffset, bitOffset + 1, bit2);
 }
 
 /**
@@ -51,10 +61,10 @@ export function write2Bit(buffer: Buffer, bufOffset: number, bitOffset: number, 
  * @param bufOffset offset in the Buffer.
  * @param bitOffset offset in the Byte.
  */
-export function read2Bit(buffer: Buffer, bufOffset: number, bitOffset: number): number{
+export function read2Bit(buffer: Buffer, bufOffset: number, bitOffset: number): number {
 	let num = readBit(buffer, bufOffset, bitOffset) ? 1 : 0;
-		num = num +  ( readBit(buffer, bufOffset, bitOffset+1) ? 2 : 0 );
-		return num;
+	num = num + (readBit(buffer, bufOffset, bitOffset + 1) ? 2 : 0);
+	return num;
 }
 
 /**
@@ -65,17 +75,22 @@ export function read2Bit(buffer: Buffer, bufOffset: number, bitOffset: number): 
  * @param bitOffset offset in the Byte.
  * @param value a 5Bit value (0-30) to write to the 5Bits.
  */
-export function write5Bit(buffer: Buffer, bufOffset: number, bitOffset: number, value: number): void{
+export function write5Bit(
+	buffer: Buffer,
+	bufOffset: number,
+	bitOffset: number,
+	value: number,
+): void {
 	let bit1 = Boolean(value & 0b00001);
 	let bit2 = Boolean(value & 0b00010);
 	let bit3 = Boolean(value & 0b00100);
 	let bit4 = Boolean(value & 0b01000);
 	let bit5 = Boolean(value & 0b10000);
 	writeBit(buffer, bufOffset, bitOffset, bit1);
-	writeBit(buffer, bufOffset, bitOffset+1, bit2);
-	writeBit(buffer, bufOffset, bitOffset+2, bit3);
-	writeBit(buffer, bufOffset, bitOffset+3, bit4);
-	writeBit(buffer, bufOffset, bitOffset+4, bit5);
+	writeBit(buffer, bufOffset, bitOffset + 1, bit2);
+	writeBit(buffer, bufOffset, bitOffset + 2, bit3);
+	writeBit(buffer, bufOffset, bitOffset + 3, bit4);
+	writeBit(buffer, bufOffset, bitOffset + 4, bit5);
 }
 
 /**
@@ -85,11 +100,11 @@ export function write5Bit(buffer: Buffer, bufOffset: number, bitOffset: number, 
  * @param bufOffset offset in the Buffer.
  * @param bitOffset offset in the Byte.
  */
-export function read5Bit(buffer: Buffer, bufOffset: number, bitOffset: number): number{
+export function read5Bit(buffer: Buffer, bufOffset: number, bitOffset: number): number {
 	let num = readBit(buffer, bufOffset, bitOffset) ? 1 : 0;
-	num = num +  ( readBit(buffer, bufOffset, bitOffset+1) ? 2 : 0 );
-	num = num +  ( readBit(buffer, bufOffset, bitOffset+2) ? 4 : 0 );
-	num = num +  ( readBit(buffer, bufOffset, bitOffset+3) ? 8 : 0 );
-	num = num +  ( readBit(buffer, bufOffset, bitOffset+4) ? 16 : 0 );
+	num = num + (readBit(buffer, bufOffset, bitOffset + 1) ? 2 : 0);
+	num = num + (readBit(buffer, bufOffset, bitOffset + 2) ? 4 : 0);
+	num = num + (readBit(buffer, bufOffset, bitOffset + 3) ? 8 : 0);
+	num = num + (readBit(buffer, bufOffset, bitOffset + 4) ? 16 : 0);
 	return num;
 }

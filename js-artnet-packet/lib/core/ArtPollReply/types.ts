@@ -18,11 +18,11 @@ export interface PortTypes {
 	/**
 	 * Set if this channel (Port) can output data from the Art-Net Network.
 	 */
-	"canInput": boolean,
+	canInput: boolean;
 	/**
 	 * Set if this channel (Port) can input onto the Art-Net Network.
 	 */
-	"canOutput": boolean,
+	canOutput: boolean;
 	/**
 	 * Defines under witch Protocol the Port Operates / to or from witch it Converts.
 	 *
@@ -37,7 +37,7 @@ export interface PortTypes {
 	 * - 0x5: ArtNet
 	 * - 0x6: DALI
 	 */
-	"portProtocol": number
+	portProtocol: number;
 }
 
 /**
@@ -56,21 +56,20 @@ export interface PortTypes {
  */
 export interface GoodInput {
 	/** Set – Data received. */
-	"dataReceived": boolean,
+	dataReceived: boolean;
 	/** Set – Channel includes DMX512 test packets. */
-	"dmxTestPackets": boolean,
+	dmxTestPackets: boolean;
 	/** Set – Channel includes DMX512 SIP’s. */
-	"dmxSipPackets": boolean,
+	dmxSipPackets: boolean;
 	/** Set – Channel includes DMX512 text packets. */
-	"dmxTextPackets": boolean,
+	dmxTextPackets: boolean;
 	/** Set – Input is disabled. */
-	"inputDisabled": boolean,
+	inputDisabled: boolean;
 	/** Set – Receive errors detected. */
-	"receivedErrors": boolean,
+	receivedErrors: boolean;
 	/** Set – Input is selected to convert to sACN. */
-	"convertsToAcn": boolean
+	convertsToAcn: boolean;
 }
-
 
 /**
  * This array defines output status of the node.
@@ -88,21 +87,21 @@ export interface GoodInput {
  */
 export interface GoodOutputA {
 	/** Set – ArtDmx or sACN data is being output as DMX512 on this port. */
-	"dataTransmitted": boolean,
+	dataTransmitted: boolean;
 	/** Set – Channel includes DMX512 test packets. */
-	"dmxTestPackets": boolean,
+	dmxTestPackets: boolean;
 	/** Set – Channel includes DMX512 SIP’s. */
-	"dmxSipPackets": boolean,
+	dmxSipPackets: boolean;
 	/** Set – Channel includes DMX512 text packets. */
-	"dmxTextPackets": boolean,
+	dmxTextPackets: boolean;
 	/** Set – Output is merging ArtNet data. */
-	"merging": boolean,
+	merging: boolean;
 	/** Set – DMX output short detected on power up. */
-	"shortDetected": boolean,
+	shortDetected: boolean;
 	/** Set – Merge Mode is LTP. */
-	"mergeLtp": boolean,
+	mergeLtp: boolean;
 	/** Output is selected to convert from sACN. Clr – Output is selected to convert to Art-Net. */
-	"convertsToAcn": boolean
+	convertsToAcn: boolean;
 }
 
 /**
@@ -114,13 +113,13 @@ export interface GoodOutputA {
  */
 export interface GoodOutputB {
 	/** Set – RDM is enabled. */
-	rdmEnabled: boolean,
+	rdmEnabled: boolean;
 	/** Set – Output style is continuous. */
-	outputStyleContinuous: boolean,
+	outputStyleContinuous: boolean;
 	/** Set – Discovery is currently running. */
-	rdmDiscoveryRunning: boolean,
+	rdmDiscoveryRunning: boolean;
 	/** Set – Background discovery is enabled. */
-	rdmBackgroundDiscoveryEnabled: boolean,
+	rdmBackgroundDiscoveryEnabled: boolean;
 }
 
 /*
@@ -162,10 +161,8 @@ export const failsafeStateNames = Object.keys(FailsafeStateNameToCode).map((key)
 
 export const FailsafeStateToName = Object.freeze(
 	Object.fromEntries(
-		Object.entries(FailsafeStateNameToCode).map(
-			([k, v]) => [v, k] as const
-		)
-	) as Record<FailsafeState, FailsafeStateName>
+		Object.entries(FailsafeStateNameToCode).map(([k, v]) => [v, k] as const),
+	) as Record<FailsafeState, FailsafeStateName>,
 );
 
 /*
@@ -196,14 +193,9 @@ export const indicatorStateNames = Object.keys(IndicatorStateNameToCode).map((ke
 
 export const IndicatorStateToName = Object.freeze(
 	Object.fromEntries(
-		Object.entries(IndicatorStateNameToCode).map(
-			([k, v]) => [v, k] as const
-		)
-	) as Record<IndicatorState, IndicatorStateName>
+		Object.entries(IndicatorStateNameToCode).map(([k, v]) => [v, k] as const),
+	) as Record<IndicatorState, IndicatorStateName>,
 );
-
-
-
 
 /*
 	+------------------------------------------------+
@@ -225,18 +217,17 @@ export const PaProgrammingAuthorityNameToCode = Object.freeze({
 /** State of the Port-Address Programming Authority of a ArtNet Device. */
 export type PaProgrammingAuthorityName = keyof typeof PaProgrammingAuthorityNameToCode; // TODO add @see statement to spec
 
-export type PaProgrammingAuthority = (typeof PaProgrammingAuthorityNameToCode)[PaProgrammingAuthorityName];
-export const paProgrammingAuthorityNames = Object.keys(PaProgrammingAuthorityNameToCode).map((key) => key);
+export type PaProgrammingAuthority =
+	(typeof PaProgrammingAuthorityNameToCode)[PaProgrammingAuthorityName];
+export const paProgrammingAuthorityNames = Object.keys(PaProgrammingAuthorityNameToCode).map(
+	(key) => key,
+);
 
 export const PaProgrammingAuthorityToName = Object.freeze(
 	Object.fromEntries(
-		Object.entries(PaProgrammingAuthorityNameToCode).map(
-			([k, v]) => [v, k] as const
-		)
-	) as Record<PaProgrammingAuthority, PaProgrammingAuthorityName>
+		Object.entries(PaProgrammingAuthorityNameToCode).map(([k, v]) => [v, k] as const),
+	) as Record<PaProgrammingAuthority, PaProgrammingAuthorityName>,
 );
-
-
 
 /*
 	+-----------------+
@@ -269,12 +260,9 @@ export const portProtocolName = Object.keys(PortProtocolNameToCode).map((key) =>
 
 export const PortTypeToName = Object.freeze(
 	Object.fromEntries(
-		Object.entries(PortProtocolNameToCode).map(
-			([k, v]) => [v, k] as const
-		)
-	) as Record<PortProtocol, PortProtocolName>
+		Object.entries(PortProtocolNameToCode).map(([k, v]) => [v, k] as const),
+	) as Record<PortProtocol, PortProtocolName>,
 );
-
 
 /*
 	+-------------------------------------+
@@ -329,15 +317,14 @@ export type BackgroundQueuePolicyName = keyof typeof BackgroundQueuePolicyNameTo
  *
  * Only used when Status3.bit1 = 1. (rdmBackgroundQueueSupported)
  */
-export type BackgroundQueuePolicy = (typeof BackgroundQueuePolicyNameToCode)[BackgroundQueuePolicyName];
-export const backgroundQueuePolicyNames = Object.keys(BackgroundQueuePolicyNameToCode).map((key) => key);
+export type BackgroundQueuePolicy =
+	(typeof BackgroundQueuePolicyNameToCode)[BackgroundQueuePolicyName];
+export const backgroundQueuePolicyNames = Object.keys(BackgroundQueuePolicyNameToCode).map(
+	(key) => key,
+);
 
 export const BackgroundQueuePolicyToName = Object.freeze(
 	Object.fromEntries(
-		Object.entries(BackgroundQueuePolicyNameToCode).map(
-			([k, v]) => [v, k] as const
-		)
-	) as Record<BackgroundQueuePolicy, BackgroundQueuePolicyName>
+		Object.entries(BackgroundQueuePolicyNameToCode).map(([k, v]) => [v, k] as const),
+	) as Record<BackgroundQueuePolicy, BackgroundQueuePolicyName>,
 );
-
-

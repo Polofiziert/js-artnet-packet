@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { ArtSync, type artSyncOptions } from "../../lib/core/ArtSync.ts";
+import { ArtSync, type ArtSyncOptions } from "../../lib/core/ArtSync.ts";
 import { goldenArtSync1 } from "../goldenSnippets.ts";
 
 describe('decode', () => {
@@ -35,7 +35,7 @@ describe('decode', () => {
 })
 
 describe("create()", () => {
-	let opts: artSyncOptions = {
+	let opts: ArtSyncOptions = {
 		aux1: 0,
 		aux2: 0,
 	};
@@ -54,7 +54,7 @@ describe("create()", () => {
 });
 
 describe("create -> decode", () => {
-	let opts: artSyncOptions = {
+	let opts: ArtSyncOptions = {
 		aux1: 0,
 		aux2: 0,
 	};

@@ -1,7 +1,7 @@
 import {describe, it} from "node:test";
 import assert from "node:assert/strict";
 
-import {ArtPollReply, type artPollReplyOptions} from "../../lib/core/ArtPollReply/ArtPollReply.ts";
+import {ArtPollReply, type ArtPollReplyOptions} from "../../lib/core/ArtPollReply/ArtPollReply.ts";
 import {goldenArtPollReply1, goldenArtAddress1, goldenArtPollReply3} from "../goldenSnippets.ts";
 
 describe('decode', () => {
@@ -108,7 +108,7 @@ describe('decode', () => {
 })
 
 describe("create()", () => {
-	let opts: artPollReplyOptions = {
+	let opts: ArtPollReplyOptions = {
 		ipAddress: "2.0.0.200",
 		port: 0x1936,
 		versInfo: 0x0103,
@@ -194,7 +194,7 @@ describe("create()", () => {
 });
 
 describe("create -> decode", () => {
-	let opts: artPollReplyOptions = {
+	let opts: ArtPollReplyOptions = {
 		ipAddress: "2.0.0.200",
 		port: 0x1936,
 		versInfo: 0x0103,

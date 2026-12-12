@@ -1,7 +1,7 @@
 import {describe, it} from "node:test";
 import assert from "node:assert/strict";
 
-import {ArtDmx, type artDmxOptions} from "../../lib/core/ArtDmx.ts";
+import {ArtDmx, type ArtDmxOptions} from "../../lib/core/ArtDmx.ts";
 import { ramp } from "../helper.ts";
 import {goldenArtDmx1, goldenArtPollReply1} from "../goldenSnippets.ts";
 
@@ -43,7 +43,7 @@ describe('decode', () => {
 })
 
 describe("create()", () => {
-    let opts: artDmxOptions = {
+    let opts: ArtDmxOptions = {
         address: {
             net: 0,
             subnet: 0,
@@ -115,7 +115,7 @@ describe("create()", () => {
 });
 
 describe("create -> decode", () => {
-    let opts: artDmxOptions = {
+    let opts: ArtDmxOptions = {
         address: 12,
         physical: 0,
         sequence: 1,

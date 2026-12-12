@@ -1,7 +1,7 @@
 import {describe, it} from "node:test";
 import assert from "node:assert/strict";
 
-import {ArtPoll, type artPollOptions} from "../../lib/core/ArtPoll.ts";
+import {ArtPoll, type ArtPollOptions} from "../../lib/core/ArtPoll.ts";
 import {goldenArtPoll1, goldenArtPollReply1} from "../goldenSnippets.ts";
 
 describe('decode', () => {
@@ -44,7 +44,7 @@ describe('decode', () => {
 })
 
 describe("create()", () => {
-	let opts: artPollOptions = {
+	let opts: ArtPollOptions = {
 		enableTargetedMode: false,
 		enableVlcTransmission: true,
 		diagnosticMessagesMode: "broadcast",
@@ -115,7 +115,7 @@ describe("create()", () => {
 });
 
 describe("create -> decode", () => {
-	let opts: artPollOptions = {
+	let opts: ArtPollOptions = {
 		enableTargetedMode: false,
 		enableVlcTransmission: true,
 		diagnosticMessagesMode: "broadcast",

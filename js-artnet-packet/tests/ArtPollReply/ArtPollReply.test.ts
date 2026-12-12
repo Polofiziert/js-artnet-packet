@@ -170,11 +170,11 @@ describe("create()", () => {
 		let buff = Buffer.from(goldenArtPollReply3);
 		let bufPkt = ArtPollReply.decode(buff);
 
-		console.log(buff)
-		console.log(pkt.buffer);
-		console.log("pkt: " + JSON.stringify(pkt));
-		console.log("");
-		console.log("bufPkt: " + JSON.stringify(bufPkt));
+		// console.log(buff)
+		// console.log(pkt.buffer);
+		// console.log("pkt: " + JSON.stringify(pkt));
+		// console.log("");
+		// console.log("bufPkt: " + JSON.stringify(bufPkt));
 
 
 		assert.ok(pkt);

@@ -44,8 +44,11 @@ describe('decode', () => {
 
 describe("create()", () => {
     let opts: artDmxOptions = {
-        net: 0,
-        subUni: 0,
+        address: {
+            net: 0,
+            subnet: 0,
+            universe: 0,
+        },
         physical: 0,
         sequence: 1,
         data: new Uint8Array(512),
@@ -57,7 +60,8 @@ describe("create()", () => {
         assert.ok(dmx);
          assert.deepEqual(dmx.buffer, buff);
    });
-    it("throws correct error on short Buffer", () => {
+
+    it("throws correct error on always to short Buffer; 1", () => {
         opts.data = new Uint8Array(1);
         assert.throws(() => ArtDmx.create(opts), {name: "RangeError"});
     });
@@ -69,18 +73,37 @@ describe("create()", () => {
         opts.data = new Uint8Array(115);
         assert.throws(() => ArtDmx.create(opts), {name: "RangeError"});
     });
-   it("throws correct error; RangeError: Net", ()=>{
-       opts.data = new Uint8Array(512);
-       opts.net = 129;
+
+   it("throws correct error; RangeError: Net", (t)=>{
+        opts.data = new Uint8Array(512);
+        opts.address = {net:129}
         assert.throws(() => ArtDmx.create(opts), {name: "RangeError"}); // ArtNet Header for Wrong OpCode
+       /*
+       assert.throws(() => ArtDmx.create(opts),  (err: unknown) => {
+            if (!(err instanceof Error)) return false;
+            t.diagnostic(`${err.name}: ${err.message}`);
+            assert.partialDeepStrictEqual(err.name, "RangeError");
+            return true;
+        }); // ArtNet Header for Wrong OpCode
+        */
    });
-    it("throws correct error; RangeError: subUni", ()=>{
-        opts.net = 0;
-        opts.subUni = 301;
+    it("throws correct error; RangeError: subnet", ()=>{
+        opts.address = {net:0}
+        opts.address = {subnet:16}
+        assert.throws(() => ArtDmx.create(opts), {name: "RangeError"}); // ArtNet Header for Wrong OpCode
+    });
+    it("throws correct error; RangeError: universe", ()=>{
+        opts.address = {subnet:0}
+        opts.address = {universe:16}
+        assert.throws(() => ArtDmx.create(opts), {name: "RangeError"}); // ArtNet Header for Wrong OpCode
+    });
+    it("throws correct error; RangeError: portAddress", ()=>{
+        opts.address = {universe:0}
+        opts.address = 32768;
         assert.throws(() => ArtDmx.create(opts), {name: "RangeError"}); // ArtNet Header for Wrong OpCode
     });
     it("throws correct error; RangeError: physical", ()=>{
-        opts.subUni = 2;
+        opts.address = 0
         opts.physical = 401;
         assert.throws(() => ArtDmx.create(opts), {name: "RangeError"}); // ArtNet Header for Wrong OpCode
     });
@@ -93,12 +116,12 @@ describe("create()", () => {
 
 describe("create -> decode", () => {
     let opts: artDmxOptions = {
-        net: 0,
-        subUni: 0,
+        address: 12,
         physical: 0,
         sequence: 1,
         data: new Uint8Array(512),
     };
+
     let createdPacket = ArtDmx.create(opts);
     let decodedPacket = ArtDmx.decode(goldenArtDmx1);
 
@@ -119,13 +142,13 @@ describe("create -> decode", () => {
    createdPacket.subUni = 5;
    createdPacket.physical = 20;
    createdPacket.sequence = 5;
-   createdPacket.data = ramp(128);
+   createdPacket.data = ramp(512);
 
     decodedPacket.net = 6;
     decodedPacket.subUni = 5;
     decodedPacket.physical = 20;
     decodedPacket.sequence = 5;
-    decodedPacket.data = ramp(128);
+    decodedPacket.data = ramp(512);
 
     it("decode and created buffers are same, after alteration", () => {
 

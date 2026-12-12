@@ -1,4 +1,4 @@
-import {describe, it} from "node:test";
+import {describe, it, beforeEach} from "node:test";
 import assert from "node:assert/strict";
 
 import { ArtDmx } from "../../lib/core/ArtDmx.ts";
@@ -111,56 +111,109 @@ describe("Dmx data writes reads correct", () => {
     if (!artDmxPkt) {
         throw Error("ArtDmxSetterGetter: could not create artDmxPkt");
     }
+    const artDmxPktLength1 = artDmxPkt.length;
 
-    describe("On Correct input", ()=>{
+    describe("data Setter: On Correct input", ()=>{
         it("writes and reads correct", () => {
             let sampleData = Buffer.from(ramp(512));
             artDmxPkt.data = sampleData;
             assert.deepEqual(artDmxPkt.data, sampleData);
-        });
-        it.todo("writes and reads correct with more variations", ()=>{
-        });
-        it.todo("works correct with buffer", ()=>{
+            assert.deepEqual(artDmxPkt.length, artDmxPktLength1);
         });
         it.todo("returns correct type and no reference of buffer", ()=>{
         });
     });
 
-    describe("On wrong input", ()=>{
-        it("throws an error, dataArray to long and uneven", () => {
+    describe("data Setter: On wrong input", ()=>{
+        it("throws an error, dataArray to long and uneven; 513", () => {
             let sampleData = Buffer.from(ramp(513));
 
             assert.throws(() => {
                 artDmxPkt.data = sampleData;
             }, {name: "RangeError"});
         });
-        it("throws an error, dataArray to long and even", () => {
+        it("throws an error, dataArray to long and even; 524", () => {
             let sampleData = Buffer.from(ramp(524));
 
             assert.throws(() => {
                 artDmxPkt.data = sampleData;
             }, {name: "RangeError"});
         });
-        it("throws an error, dataArray to short and uneven", () => {
-            let sampleData = Buffer.from(ramp(1));
-
-            assert.throws(() => {
-                artDmxPkt.data = sampleData;
-            }, {name: "RangeError"});
-        });
-        it("throws an error, dataArray to short and even/odd debatable", () => {
-            let sampleData = Buffer.from(ramp(0));
-
-            assert.throws(() => {
-                artDmxPkt.data = sampleData;
-            }, {name: "RangeError"});
-        });
-        it("throws an error, dataArray right length but uneven", () => {
+        it("throws an error, dataArray to short and uneven; 123", () => {
             let sampleData = Buffer.from(ramp(123));
 
             assert.throws(() => {
                 artDmxPkt.data = sampleData;
             }, {name: "RangeError"});
         });
+        it("throws an error, dataArray to short and even; 124", () => {
+            let sampleData = Buffer.from(ramp(124));
+
+            assert.throws(() => {
+                artDmxPkt.data = sampleData;
+            }, {name: "RangeError"});
+        });
+        it("throws an error, dataArray to way short and uneven; 1", () => {
+            let sampleData = Buffer.from(ramp(1));
+
+            assert.throws(() => {
+                artDmxPkt.data = sampleData;
+            }, {name: "RangeError"});
+        });
+        it("throws an error, dataArray to short and even/odd debatable; 0", () => {
+            let sampleData = Buffer.from(ramp(0));
+
+            assert.throws(() => {
+                artDmxPkt.data = sampleData;
+            }, {name: "RangeError"});
+        });
     });
+
+    describe("write Channel Methode: On Correct input", ()=>{
+        it("writes and reads correct with corect length and offset; l128, o13", () => {
+            let sampleData = Buffer.from(ramp(128));
+            let offset = 13;
+            let sampleDataLength = sampleData.length;
+            let offsetEnd = offset + sampleDataLength
+
+            artDmxPkt.writeChannels(sampleData, offset);
+            assert.deepEqual(artDmxPkt.data.subarray(offset, offsetEnd), sampleData);
+            assert.deepEqual(artDmxPkt.length, artDmxPktLength1);
+        });
+        it("writes and reads correct with corect length and offset; l256, o44", () => {
+            let sampleData = Buffer.from(ramp(256));
+            let offset = 44;
+            let sampleDataLength = sampleData.length;
+            let offsetEnd = offset + sampleDataLength
+
+            artDmxPkt.writeChannels(sampleData,offset);
+            assert.deepEqual(artDmxPkt.data.subarray(offset, offsetEnd), sampleData);
+            assert.deepEqual(artDmxPkt.length, artDmxPktLength1);
+        });
+        it.todo("returns correct type and no reference of buffer", ()=>{
+        });
+    });
+
+    describe("write Channel Methode: On wrong input", ()=>{
+        it("throws an error, dataArray + offset to long; l413, o100", () => {
+            let sampleData = Buffer.from(ramp(413));
+            let offset = 100;
+            let sampleDataLength = sampleData.length;
+
+            assert.throws(() => {
+                artDmxPkt.writeChannels(sampleData, offset);
+            }, {name: "RangeError"});
+        });
+        it("throws an error, dataArray + offset to long; l20, o100", () => {
+            let sampleData = Buffer.from(ramp(20));
+            let offset = 500;
+            let sampleDataLength = sampleData.length;
+
+            assert.throws(() => {
+                artDmxPkt.writeChannels(sampleData, offset);
+            }, {name: "RangeError"});
+        });
+
+    });
+
 });

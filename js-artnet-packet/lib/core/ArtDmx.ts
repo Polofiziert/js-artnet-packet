@@ -434,6 +434,12 @@ export class ArtDmx extends ArtnetPacket {
 			"new data length is longer than old data length: ",
 		);
 		assertInt(
+			offset,
+			0,
+			this.length,
+			"offset must be inside data length: ",
+		);
+		assertInt(
 			offset + channels.length,
 			0,
 			this.length,

@@ -135,13 +135,13 @@ export interface GoodOutputB {
  */
 export const FailsafeStateNameToCode = Object.freeze({
 	/** Hold last state. */
-	hold: 0,
+	hold: 0x0,
 	/** All outputs to zero. */
-	zero: 1,
+	zero: 0x1,
 	/** All outputs to full. */
-	full: 2,
+	full: 0x2,
 	/** Playback failsafe scene. */
-	scene: 3,
+	scene: 0x3,
 } as const);
 
 /**

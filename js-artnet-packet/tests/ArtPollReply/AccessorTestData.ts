@@ -88,8 +88,8 @@ export const accessorTestData = [
 	{
 		name: "portName",
 		errType: "RangeError",
-		errValue: ["123456789abcdefghi", 33, -122.22],
-		expValue: ["Port 1", "123456789abcdefg"],
+		errValue: ["123456789abcdefghi", 33, -122.22, "123456789012345678"],
+		expValue: ["Port 1", "123456789abcdefg", "12345678901234567"],
 	},
 	{
 		name: "longName",
@@ -99,10 +99,12 @@ export const accessorTestData = [
 			-33.4,
 			-4444,
 			4344,
+			"1234567890123456789012345678901234567890123456789012345678901234"
 		],
 		expValue: [
 			"Hinter eines Baumes Rinde lebt die Made mit dem Kinde. Sie istd",
 			"#zzzz Device is sleeping.",
+			"123456789012345678901234567890123456789012345678901234567890123"
 		],
 	},
 	{
@@ -110,12 +112,14 @@ export const accessorTestData = [
 		errType: "RangeError",
 		errValue: [
 			"Die Befreiung der Arbeiterklasse muß das Werk der Arbeiterklasse selbst sein.",
+			"1234567890123456789012345678901234567890123456789012345678901234",
 			-33.4,
 			-4444,
 			4344,
 		],
 		expValue: [
 			"Hinter eines Baumes Rinde lebt die Made mit dem Kinde. Sie istd",
+			"123456789012345678901234567890123456789012345678901234567890123",
 			"#zzzz Device is sleeping.",
 			"#xxxx [yyyy] zzzzz",
 			"#0001 [0201] Power on tests successful",

@@ -78,9 +78,9 @@ export const StyleCodesToName = Object.freeze(
 );
 
 export function isStyleCode(a: number): a is StyleCode {
-	return !StyleCodesToName[a as StyleCode];
+	return !!StyleCodesToName[a as StyleCode];
 }
 
 export function isStyleCodeName(a: string): a is StyleCodeName {
-	return !StyleCodeNamesToCode[a as StyleCodeName];
+	return !!StyleCodeNamesToCode[a as StyleCodeName];
 }

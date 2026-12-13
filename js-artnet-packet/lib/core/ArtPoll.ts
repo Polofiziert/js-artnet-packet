@@ -371,7 +371,7 @@ export class ArtPoll extends ArtnetPacket {
 	}
 
 	/**
-	 * Sets the diagPriority of the artDmx Packet.
+	 * Sets the diagPriority of the artPoll Packet.
 	 *
 	 * Written and stored in the Buffer.
 	 * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec Table 5 - Page 53}
@@ -402,7 +402,7 @@ export class ArtPoll extends ArtnetPacket {
 	}
 
 	/**
-	 * Sets the targetPortAddressTop of the artDmx Packet.
+	 * Sets the targetPortAddressTop of the artPoll Packet.
 	 *
 	 * Written and stored in the Buffer.
 	 *
@@ -414,7 +414,7 @@ export class ArtPoll extends ArtnetPacket {
 	set targetPortAddressTop(targetPortAddressTop: number) {
 		assertPortAddress(targetPortAddressTop, "targetPortAddressTop");
 		const hexMask = 0xffff;
-		this.buffer.writeUInt16BE(targetPortAddressTop & hexMask, 14); // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
+		this.buffer.writeUInt16BE(targetPortAddressTop & hexMask, 14); // Capping the sequence value between 0-32767; 0x0000 and 0xffff; using a bitwise AND operation.
 	}
 
 	/**
@@ -432,7 +432,7 @@ export class ArtPoll extends ArtnetPacket {
 	}
 
 	/**
-	 * Sets the TargetPortAddressBottom of the artDmx Packet.
+	 * Sets the TargetPortAddressBottom of the artPoll Packet.
 	 *
 	 * Written and stored in the Buffer.
 	 *
@@ -444,7 +444,7 @@ export class ArtPoll extends ArtnetPacket {
 	set targetPortAddressBottom(targetPortAddressBottom: number) {
 		assertPortAddress(targetPortAddressBottom, "targetPortAddressBottom");
 		const hexMask = 0xffff;
-		this.buffer.writeUInt16BE(targetPortAddressBottom & hexMask, 16); // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
+		this.buffer.writeUInt16BE(targetPortAddressBottom & hexMask, 16); // Capping the sequence value between 0-32767; 0x0000 and 0xffff; using a bitwise AND operation.
 	}
 
 	/**
@@ -460,7 +460,7 @@ export class ArtPoll extends ArtnetPacket {
 	}
 
 	/**
-	 * Sets the ESTA Manufacturer Code of the artDmx Packet.
+	 * Sets the ESTA Manufacturer Code of the artPoll Packet.
 	 * The ESTA Manufacturer Code is assigned by ESTA and uniquely identifies the manufacturer that generated this packet.
 	 * Written and stored in the Buffer.
 	 *
@@ -472,7 +472,7 @@ export class ArtPoll extends ArtnetPacket {
 	set estaMan(estaManNumber: number) {
 		assertU16(estaManNumber, "estaManNumber");
 		const hexMask = 0xffff;
-		this.buffer.writeUInt16BE(estaManNumber & hexMask, 18); // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
+		this.buffer.writeUInt16BE(estaManNumber & hexMask, 18); // Capping the sequence value between 0-32767; 0x0000 and 0xffff; using a bitwise AND operation.
 	}
 
 	/**
@@ -488,7 +488,7 @@ export class ArtPoll extends ArtnetPacket {
 	}
 
 	/**
-	 * Sets the oem-Number of the artDmx Packet.
+	 * Sets the oem-Number of the artPoll Packet.
 	 * The Oem code uniquely identifies the product sending this packet.
 	 * Written and stored in the Buffer.
 	 *
@@ -500,7 +500,7 @@ export class ArtPoll extends ArtnetPacket {
 	set oem(oemNumber: number) {
 		assertU16(oemNumber, "oemNumber");
 		const hexMask = 0xffff;
-		this.buffer.writeUInt16BE(oemNumber & hexMask, 20); // Capping the sequence value between 0-255; 0x00 and 0xff; using a bitwise AND operation.
+		this.buffer.writeUInt16BE(oemNumber & hexMask, 20); // Capping the sequence value between 0-32767; 0x0000 and 0xffff; using a bitwise AND operation.
 	}
 
 	toJSON() {

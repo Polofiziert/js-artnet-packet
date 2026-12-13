@@ -75,6 +75,7 @@ import { llrpUidFromBuffer, llrpUidToBuffer } from "../../utils/llrpUidAssist.ts
 
 const ARTPOLLREPLY_MIN_LENGTH = 207;
 const ARTPOLLREPLY_LENGTH = 239; // Min Length of ArtPoll 207, ArtNet4 normal length 229 + 10x filler = 239
+const nodeReportRegEx = /#([0-9a-fA-F]{4})\ \[([0-9]{4})\]\ ([\w\ (.*)]*)/gm;
 /*
 TODO: Add field Table:
 
@@ -321,7 +322,7 @@ export class ArtPollReply extends ArtnetPacket {
 		pkt.portName = opts.portName ?? "Port 1";
 		pkt.longName = opts.longName ?? "JS ArtNet Packet";
 		pkt.nodeReportRaw = "#0001 [0000] Power on tests successful";
-		pkt.nodeReport = opts.nodeReport ?? "RcDebug";
+		pkt.nodeReport = opts.nodeReport ?? "RcPowerOk";
 		pkt.nodeReportCounter = opts.nodeReportCounter ?? 0;
 		pkt.numPorts = opts.numPorts ?? 0;
 		pkt.portTypes = opts.portTypes ?? [
@@ -701,7 +702,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * This is a fixed length field, although the string it contains can be shorter than the field.
 	 */
 	get portName(): string {
-		let name = this.buffer.toString("ascii", 26, 42);
+		let name = this.buffer.toString("ascii", 26, 43);
 		name = name.replaceAll("\u0000", "");
 		return name;
 	}
@@ -740,7 +741,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 */
 	set longName(name: string) {
 		assertString(name, 0, 63, "longName");
-		name = name.padEnd(64, "\u0000");
+		name = name.padEnd(64, "\u0000"); // TODO: maby a helper? same logic in Long and port Name and NodeReport. readFixedString(buf, offset, length) writeFixedString(buf, offset, length)?
 
 		this.buffer.write(name, 44, 64, "ascii");
 		this.buffer.writeUint8(0, 107);
@@ -799,7 +800,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * This allows the controller to monitor event changes in the Node.
 	 *
 	 * zzzz is an English text string defining the status.
-	 * This is a fixed length field, although the string it contains can be shorter than the field.
+	 * This is a fixed length field (63 Chars + Null termination, 64Byte), although the string it contains can be shorter than the field.
 	 *
 	 * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec | Table 3 – NodeReport Codes - Page 23}
 	 */
@@ -815,6 +816,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Sets the Raw NodeReport of the Device Sending the Packet.
 	 *
 	 * !!! You can write off Spec Strings in here, but beware that this will lead to BUGGY behavior! !!!
+	 * Use nodeReport(ReportCodeName) instead, it works with the allowed codes and defined messages from the Spec.
 	 * @param report
 	 */
 	set nodeReportRaw(report: string) {
@@ -839,9 +841,9 @@ export class ArtPollReply extends ArtnetPacket {
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
 			const reportArray = report
-				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ ]*)/gm)
+				.matchAll(nodeReportRegEx)
 				.toArray(); // TODO extract the RegEx
-			return parseInt(reportArray[0][1]); // Return just xxxx from #xxxx [yyyy] zzzzz
+			return parseInt(reportArray[0][1], 16); // Return just xxxx from #xxxx [yyyy] zzzzz
 		}
 		return 0;
 	}
@@ -851,6 +853,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Sets the NodeReport Code.
 	 *
 	 * !!! You can write off Spec Codes in here, but beware that this will maybe lead to BUGGY behavior! !!!
+	 * Use nodeReport(ReportCodeName) instead, it works with the allowed codes and defined messages from the Spec.
 	 * @param code
 	 */
 	set nodeReportCode(code: number) {
@@ -860,10 +863,10 @@ export class ArtPollReply extends ArtnetPacket {
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
 			const reportArray = report
-				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
+				.matchAll(nodeReportRegEx)
 				.toArray();
 
-			const codeString = code.toString().padStart(4, "0"); // 1 -> 0001
+			const codeString = code.toString(16).padStart(4, "0"); // 1 -> 0001
 			report = "#" + codeString + " [" + reportArray[0][2] + "] " + reportArray[0][3];
 
 			this.nodeReportRaw = report;
@@ -885,9 +888,9 @@ export class ArtPollReply extends ArtnetPacket {
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
 			const reportArray = report
-				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
+				.matchAll(nodeReportRegEx)
 				.toArray();
-			return parseInt(reportArray[0][2]); // Return just xxxx from #xxxx [yyyy] zzzzz
+			return parseInt(reportArray[0][2]); // Return just yyyy from #xxxx [yyyy] zzzzz
 		}
 
 		return 0;
@@ -904,7 +907,7 @@ export class ArtPollReply extends ArtnetPacket {
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
 			const reportArray = report
-				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
+				.matchAll(nodeReportRegEx)
 				.toArray();
 
 			const counterString = counter.toString().padStart(4, "0"); // 1 -> 0001
@@ -917,8 +920,8 @@ export class ArtPollReply extends ArtnetPacket {
 	/**
 	 * Increments the NodeReport Counter by 1.
 	 */
-	incrementNodeReportConter() {
-		this.nodeReportCounter = this.nodeReportCounter + (1 % 9999);
+	incrementNodeReportCounter() {
+		this.nodeReportCounter = (this.nodeReportCounter + 1) % 10_000;
 	}
 
 	/**
@@ -936,9 +939,9 @@ export class ArtPollReply extends ArtnetPacket {
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
 			const reportArray = report
-				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
+				.matchAll(nodeReportRegEx)
 				.toArray();
-			return reportArray[0][3]; // Return just xxxx from #xxxx [yyyy] zzzzz
+			return reportArray[0][3]; // Return just zzzzz from #xxxx [yyyy] zzzzz
 		}
 
 		return report;
@@ -949,6 +952,7 @@ export class ArtPollReply extends ArtnetPacket {
 	 * Sets the Message of the NodeReport.
 	 *
 	 * !!! You can write off Spec Strings in here, but beware that this maybe lead to BUGGY behavior! !!!
+	 * Use nodeReport(ReportCodeName) instead, it works with the allowed codes and defined messages from the Spec.
 	 * @param msg
 	 */
 	set nodeReportMsg(msg: string) {
@@ -958,7 +962,7 @@ export class ArtPollReply extends ArtnetPacket {
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
 			const reportArray = report
-				.matchAll(/#([0-9]{4})\ \[([0-9]{4})\]\ ([\w\ .]*)/gm)
+				.matchAll(nodeReportRegEx)
 				.toArray();
 
 			report = "#" + reportArray[0][1] + " [" + reportArray[0][2] + "] " + msg;

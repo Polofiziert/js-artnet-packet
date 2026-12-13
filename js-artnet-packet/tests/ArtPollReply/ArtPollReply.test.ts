@@ -6,6 +6,12 @@ import {
 	type ArtPollReplyOptions,
 } from "../../lib/core/ArtPollReply/ArtPollReply.ts";
 import { goldenArtPollReply1, goldenArtAddress1, goldenArtPollReply3 } from "../goldenSnippets.ts";
+import {
+	nodeReportCodeMsg,
+	type NodeReportCodeName,
+	nodeReportCodeNames,
+	NodeReportCodeNamesToMsg
+} from "../../lib/index.ts";
 
 describe("decode", () => {
 	it("Reads Fields", () => {
@@ -315,7 +321,36 @@ describe("create()", () => {
 		const pkt = ArtPollReply.create({});
 		assert.ok(pkt);
 	});
+	it("creates nodeReportCode as Hex Code String", () => {
+		const nodeReportRegEx = /#([0-9a-fA-F]{4})\ \[([0-9]{4})\]\ ([\w\ (.*))]*)/gm;
+		opts.nodeReport = "RcFirmwareFail"; // 0x000e
+
+		const pkt = ArtPollReply.create(opts);
+		assert.ok(pkt);
+
+		const nodeReportRaw = pkt.nodeReportRaw; // #000e [yyyy] zzzzz
+		const reportArray = nodeReportRaw
+			.matchAll(nodeReportRegEx)
+			.toArray();
+		const reportCodeString = reportArray[0][1];
+
+		assert.deepEqual(reportCodeString, "000e");
+	});
+	it("creates nodeReportMsg String correct", () => {
+		const nodeReportRegEx = /#([0-9a-fA-F]{4})\ \[([0-9]{4})\]\ ([\w\ (.*))]*)/gm;
+
+		nodeReportCodeNames.forEach((element)=>{
+			opts.nodeReport = element as NodeReportCodeName;
+
+			const pkt = ArtPollReply.create(opts);
+			assert.ok(pkt);
+
+			assert.deepEqual(pkt.nodeReportMsg, NodeReportCodeNamesToMsg[element as NodeReportCodeName])
+		})
+
+	});
 	it("throws correct error; TypeError: enableTargetedMode", () => {
+		opts.nodeReport = "RcPowerOk";
 		// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
 		opts.dhcpSuppported = 129;
 		assert.throws(() => ArtPollReply.create(opts), { name: "TypeError" }); // ArtNet Header for Wrong OpCode

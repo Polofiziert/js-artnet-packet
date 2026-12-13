@@ -287,5 +287,16 @@ describe("Dmx data writes reads correct", () => {
 				{ name: "RangeError" },
 			);
 		});
+		it("throws an error, offset negative; o-2", () => {
+			const sampleData = Buffer.from(ramp(20));
+			const offset = -2;
+
+			assert.throws(
+				() => {
+					artDmxPkt.writeChannels(sampleData, offset);
+				},
+				{ name: "RangeError" },
+			);
+		});
 	});
 });

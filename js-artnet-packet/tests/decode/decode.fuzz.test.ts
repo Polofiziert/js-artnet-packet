@@ -48,29 +48,41 @@ describe("fuzz: decode() never throws on hostile input", () => {
 		}
 	};
 
+	console.log("Fuzz Seed: " + SEED);
+	console.log("Fuzz ITER: " + ITER);
+	console.log("Started Fuzzing....");
+
 	it("pure random bytes", () => {
+		console.time("pure random bytes Fuzz");
 		for (let i = 0; i < ITER; i++) check(randomBytes(Math.floor(rand() * 600)), "random");
+		console.timeEnd("pure random bytes Fuzz");
 	});
 
 	it("valid Art-Net header + random opcode/body", () => {
+		console.time("valid Art-Net header + random opcode/body Fuzz");
 		for (let i = 0; i < ITER; i++) {
 			const b = Buffer.concat([ID, randomBytes(Math.floor(rand() * 600))]);
 			if (rand() < 0.5 && b.length >= 10) b.writeUInt16LE(rand() < 0.5 ? 0x2000 : 0x5000, 8);
 			check(b, "header+random");
 		}
+		console.timeEnd("valid Art-Net header + random opcode/body Fuzz");
 	});
 
 	it("every golden packet truncated at every length", () => {
+		console.time("every golden packet truncated at every length Fuzz");
 		for (const g of goldens)
 			for (let n = 0; n <= g.length; n++) check(g.subarray(0, n), `truncated ${n}`);
+		console.timeEnd("every golden packet truncated at every length Fuzz");
 	});
 
 	it("every golden packet with random bytes mutated", () => {
+		console.time("every golden packet with random bytes mutated Fuzz");
 		for (const g of goldens)
 			for (let i = 0; i < 2000; i++) {
 				const b = Buffer.from(g);
 				b[Math.floor(rand() * b.length)] = Math.floor(rand() * 256);
 				check(b, "mutated");
 			}
+		console.timeEnd("every golden packet with random bytes mutated Fuzz");
 	});
 });

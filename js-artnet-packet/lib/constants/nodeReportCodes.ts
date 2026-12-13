@@ -125,16 +125,15 @@ export const NodeReportCodeNamesToMsgFull = Object.freeze({
 } as const);
 
 export type NodeReportMsgFull = (typeof NodeReportCodeNamesToMsgFull)[NodeReportCodeName];
-export const nodeReportCodeMsgFull = Object.entries(NodeReportCodeNamesToMsgFull).map((keyValPair) => keyValPair[1]);
-
-
+export const nodeReportCodeMsgFull = Object.entries(NodeReportCodeNamesToMsgFull).map(
+	(keyValPair) => keyValPair[1],
+);
 
 export const NodeReportMsgFullToName = Object.freeze(
 	Object.fromEntries(
 		Object.entries(NodeReportCodeNamesToMsgFull).map(([k, v]) => [v, k] as const),
 	) as Record<NodeReportMsgFull, NodeReportCodeName>,
 );
-
 
 /**
  * Table 3 – NodeReport Codes:
@@ -181,7 +180,9 @@ export const NodeReportCodeNamesToMsg = Object.freeze({
 } as const);
 
 export type NodeReportMsg = (typeof NodeReportCodeNamesToMsg)[NodeReportCodeName];
-export const nodeReportCodeMsg = Object.entries(NodeReportCodeNamesToMsg).map((keyValuePair) => keyValuePair[1]);
+export const nodeReportCodeMsg = Object.entries(NodeReportCodeNamesToMsg).map(
+	(keyValuePair) => keyValuePair[1],
+);
 
 export const NodeReportMsgToName = Object.freeze(
 	Object.fromEntries(

@@ -7,10 +7,9 @@ import {
 } from "../../lib/core/ArtPollReply/ArtPollReply.ts";
 import { goldenArtPollReply1, goldenArtAddress1, goldenArtPollReply3 } from "../goldenSnippets.ts";
 import {
-	nodeReportCodeMsg,
 	type NodeReportCodeName,
 	nodeReportCodeNames,
-	NodeReportCodeNamesToMsg
+	NodeReportCodeNamesToMsg,
 } from "../../lib/index.ts";
 
 describe("decode", () => {
@@ -329,25 +328,23 @@ describe("create()", () => {
 		assert.ok(pkt);
 
 		const nodeReportRaw = pkt.nodeReportRaw; // #000e [yyyy] zzzzz
-		const reportArray = nodeReportRaw
-			.matchAll(nodeReportRegEx)
-			.toArray();
+		const reportArray = nodeReportRaw.matchAll(nodeReportRegEx).toArray();
 		const reportCodeString = reportArray[0][1];
 
 		assert.deepEqual(reportCodeString, "000e");
 	});
 	it("creates nodeReportMsg String correct", () => {
-		const nodeReportRegEx = /#([0-9a-fA-F]{4})\ \[([0-9]{4})\]\ ([\w\ (.*))]*)/gm;
-
-		nodeReportCodeNames.forEach((element)=>{
+		nodeReportCodeNames.forEach((element) => {
 			opts.nodeReport = element as NodeReportCodeName;
 
 			const pkt = ArtPollReply.create(opts);
 			assert.ok(pkt);
 
-			assert.deepEqual(pkt.nodeReportMsg, NodeReportCodeNamesToMsg[element as NodeReportCodeName])
-		})
-
+			assert.deepEqual(
+				pkt.nodeReportMsg,
+				NodeReportCodeNamesToMsg[element as NodeReportCodeName],
+			);
+		});
 	});
 	it("throws correct error; TypeError: enableTargetedMode", () => {
 		opts.nodeReport = "RcPowerOk";

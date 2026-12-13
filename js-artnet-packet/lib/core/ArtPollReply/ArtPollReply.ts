@@ -840,9 +840,7 @@ export class ArtPollReply extends ArtnetPacket {
 
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
-			const reportArray = report
-				.matchAll(nodeReportRegEx)
-				.toArray(); // TODO extract the RegEx
+			const reportArray = report.matchAll(nodeReportRegEx).toArray(); // TODO extract the RegEx
 			return parseInt(reportArray[0][1], 16); // Return just xxxx from #xxxx [yyyy] zzzzz
 		}
 		return 0;
@@ -862,9 +860,7 @@ export class ArtPollReply extends ArtnetPacket {
 
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
-			const reportArray = report
-				.matchAll(nodeReportRegEx)
-				.toArray();
+			const reportArray = report.matchAll(nodeReportRegEx).toArray();
 
 			const codeString = code.toString(16).padStart(4, "0"); // 1 -> 0001
 			report = "#" + codeString + " [" + reportArray[0][2] + "] " + reportArray[0][3];
@@ -887,9 +883,7 @@ export class ArtPollReply extends ArtnetPacket {
 
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
-			const reportArray = report
-				.matchAll(nodeReportRegEx)
-				.toArray();
+			const reportArray = report.matchAll(nodeReportRegEx).toArray();
 			return parseInt(reportArray[0][2]); // Return just yyyy from #xxxx [yyyy] zzzzz
 		}
 
@@ -906,9 +900,7 @@ export class ArtPollReply extends ArtnetPacket {
 
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
-			const reportArray = report
-				.matchAll(nodeReportRegEx)
-				.toArray();
+			const reportArray = report.matchAll(nodeReportRegEx).toArray();
 
 			const counterString = counter.toString().padStart(4, "0"); // 1 -> 0001
 			report = "#" + reportArray[0][1] + " [" + counterString + "] " + reportArray[0][3];
@@ -938,9 +930,7 @@ export class ArtPollReply extends ArtnetPacket {
 
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
-			const reportArray = report
-				.matchAll(nodeReportRegEx)
-				.toArray();
+			const reportArray = report.matchAll(nodeReportRegEx).toArray();
 			return reportArray[0][3]; // Return just zzzzz from #xxxx [yyyy] zzzzz
 		}
 
@@ -961,9 +951,7 @@ export class ArtPollReply extends ArtnetPacket {
 
 		if (verifyNodeReportFormatted(report)) {
 			// Verify format: #xxxx [yyyy] zzzzz
-			const reportArray = report
-				.matchAll(nodeReportRegEx)
-				.toArray();
+			const reportArray = report.matchAll(nodeReportRegEx).toArray();
 
 			report = "#" + reportArray[0][1] + " [" + reportArray[0][2] + "] " + msg;
 

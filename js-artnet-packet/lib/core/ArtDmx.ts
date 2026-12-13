@@ -118,6 +118,7 @@ export interface ArtDmxOptions {
 export class ArtDmx extends ArtnetPacket {
 	readonly type = "ArtDmx" as const;
 	static readonly opCode = OpCodes.OpDmx;
+	readonly opCode = OpCodes.OpDmx;
 
 	/**
 	 * Decodes the buffer if its correct and returns a new ArtDmx Obj if so.

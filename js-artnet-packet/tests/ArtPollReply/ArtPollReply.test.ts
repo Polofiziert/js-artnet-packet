@@ -261,7 +261,7 @@ describe("create()", () => {
 		squawking: false,
 		sacnSwitchSupported: true,
 		portAddress15Bit: true,
-		dhcpSuppported: true,
+		dhcpSupported: true,
 		dhcpConfigured: false,
 		webConfigSupported: true,
 		goodOutputB: [
@@ -349,7 +349,7 @@ describe("create()", () => {
 	it("throws correct error; TypeError: enableTargetedMode", () => {
 		opts.nodeReport = "RcPowerOk";
 		// @ts-expect-error For the Wrong values that should trigger errors in the tests to not make red snakes...
-		opts.dhcpSuppported = 129;
+		opts.dhcpSupported = 129;
 		assert.throws(() => ArtPollReply.create(opts), { name: "TypeError" }); // ArtNet Header for Wrong OpCode
 	});
 });
@@ -412,7 +412,7 @@ describe("create -> decode", () => {
 		squawking: false,
 		sacnSwitchSupported: true,
 		portAddress15Bit: true,
-		dhcpSuppported: true,
+		dhcpSupported: true,
 		dhcpConfigured: false,
 		webConfigSupported: true,
 		goodOutputB: [

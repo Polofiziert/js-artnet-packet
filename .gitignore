@@ -3,6 +3,7 @@
 
 js-artnet-packet/dist/*
 js-artnet-packet/logs/*
+docs/tsdoc
 
 # Logs
 logs

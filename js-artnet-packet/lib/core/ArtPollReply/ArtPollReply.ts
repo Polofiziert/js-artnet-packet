@@ -230,7 +230,7 @@ export interface ArtPollReplyOptions {
 	squawking?: boolean;
 	sacnSwitchSupported?: boolean;
 	portAddress15Bit?: boolean;
-	dhcpSuppported?: boolean;
+	dhcpSupported?: boolean;
 	dhcpConfigured?: boolean;
 	webConfigSupported?: boolean;
 	goodOutputB?: Array<GoodOutputB>;
@@ -425,7 +425,7 @@ export class ArtPollReply extends ArtnetPacket {
 		pkt.squawking = opts.squawking ?? false;
 		pkt.sacnSwitchSupported = opts.sacnSwitchSupported ?? false;
 		pkt.portAddress15Bit = opts.portAddress15Bit ?? false;
-		pkt.dhcpSuppported = opts.dhcpSuppported ?? false;
+		pkt.dhcpSuppported = opts.dhcpSupported ?? false;
 		pkt.dhcpConfigured = opts.dhcpConfigured ?? false;
 		pkt.webConfigSupported = opts.webConfigSupported ?? false;
 		pkt.goodOutputB = opts.goodOutputB ?? [

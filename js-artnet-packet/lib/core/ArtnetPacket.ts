@@ -5,6 +5,7 @@
  */
 import { ID, PROT_VER } from "../constants/index.ts";
 import { assertU16 } from "../utils/assert.ts";
+import type { ArtPacketType } from "./decode.ts";
 
 /**
  * Abstract Artnet Packet Class for ArtNet Packets to inherit from.
@@ -16,6 +17,15 @@ export abstract class ArtnetPacket {
 
 	constructor(buffer: Buffer) {
 		this.buffer = buffer;
+	}
+
+	/**
+	 * Clones the Packet with a Buffer copy.
+	 * @returns A clone of the Packet with a new Buffer.
+	 */
+	clone(): this {
+		const clonedPkt = this.constructor as new (buf: Buffer) => this; // just tells typescript what types come with the constructor
+		return new clonedPkt(Buffer.from(this.buffer)); // Uses the constructor clonedPkt = this.constructor() to return an ne instance of itself with a copied buffer.
 	}
 }
 

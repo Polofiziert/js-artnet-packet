@@ -1,3 +1,7 @@
 {
-	"projectDocuments": ["docs/README.md"]
+	"projectDocuments": ["docs/README.md"],
+	"markdownItOptions": {
+		"html": true
+	}
 }
+

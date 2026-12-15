@@ -5,7 +5,6 @@
  */
 import { ID, PROT_VER } from "../constants/index.ts";
 import { assertU16 } from "../utils/assert.ts";
-import type { ArtPacketType } from "./decode.ts";
 
 /**
  * Abstract Artnet Packet Class for ArtNet Packets to inherit from.

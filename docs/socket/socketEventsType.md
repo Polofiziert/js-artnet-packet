@@ -1,3 +1,10 @@
+---
+title: ArtnetSocket - Event Type
+group: Socket
+category: Socket Types
+children:
+---
+
 ## Type Map for all Events Emitted by the Socket.
 
 The Type Map applies to the Function Parameters of an emitted Event with this.emit

@@ -140,26 +140,23 @@ export class ArtDmx extends ArtnetPacket {
 	 * @param opts Object of the options.
 	 * @returns ArtDmx or null if options are malformed.
 	 */
-	static create(opts: ArtDmxOptions): ArtDmx | null {
+	static create(opts: ArtDmxOptions): ArtDmx {
 		const portAddress = paFromPortAddressInput(opts.address ?? 0, "ArtDmx opts.address");
 
 		const len = opts.data.length; // Zahl, 2..512
 		assertInt(len, 2, 512, "The Length of the data Array", true);
 
-		if (len >= 2 && len <= 512 && len % 2 === 0) {
-			const buf = Buffer.alloc(18 + len);
-			writeHeader(buf, OpCodes.OpDmx);
+		const buf = Buffer.alloc(18 + len);
+		writeHeader(buf, OpCodes.OpDmx);
 
-			buf.writeUInt16BE(len, 16);
-			buf.set(opts.data, 18);
+		buf.writeUInt16BE(len, 16);
+		buf.set(opts.data, 18);
 
-			const pkt = new ArtDmx(buf);
-			pkt.physical = opts.physical ?? 0;
-			pkt.sequence = opts.sequence ?? 0;
-			pkt.portAddress = portAddress;
-			return pkt;
-		}
-		return null;
+		const pkt = new ArtDmx(buf);
+		pkt.physical = opts.physical ?? 0;
+		pkt.sequence = opts.sequence ?? 0;
+		pkt.portAddress = portAddress;
+		return pkt;
 	}
 
 	// Getter/Setter: lesen und schreiben direkt im Buffer

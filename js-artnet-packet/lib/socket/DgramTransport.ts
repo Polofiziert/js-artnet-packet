@@ -26,6 +26,7 @@ export interface DgramTransportOptions {
 export class DgramTransport implements Transport {
 	readonly #sock: dgram.Socket;
 	readonly #opts: Readonly<DgramTransportOptions>;
+	#bound = false;
 
 	/**
 	 * Takes the given Options or sets its default options.
@@ -51,7 +52,11 @@ export class DgramTransport implements Transport {
 			reuseAddr: opts.reuseAddr ?? true,
 			broadcast: opts.broadcast,
 		};
+
 		this.#sock = dgram.createSocket({ type: "udp4", reuseAddr: this.#opts.reuseAddr });
+		this.#sock.on("close", () => {
+			this.#bound = false;
+		});
 	}
 
 	/**
@@ -66,6 +71,7 @@ export class DgramTransport implements Transport {
 		return new Promise<{ address: string; port: number }>((resolve, reject) => {
 			this.#sock.once("error", reject);
 			this.#sock.bind(this.#opts.port, this.#opts.address, () => {
+				this.#bound = true;
 				this.#sock.off("error", reject);
 				this.#sock.setBroadcast(this.#opts.broadcast ?? true);
 				resolve(this.#sock.address());
@@ -78,9 +84,13 @@ export class DgramTransport implements Transport {
 	 */
 	close() {
 		return new Promise<void>((resolve) => {
-			this.#sock.close(() => {
+			if (this.#bound) {
+				this.#sock.close(() => {
+					resolve();
+				});
+			} else {
 				resolve();
-			});
+			}
 		});
 	}
 
@@ -122,5 +132,9 @@ export class DgramTransport implements Transport {
 	 */
 	onError(handler: (err: Error) => void) {
 		this.#sock.on("error", handler);
+	}
+
+	onClose(handler: () => void) {
+		this.#sock.on("close", handler);
 	}
 }

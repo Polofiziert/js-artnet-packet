@@ -425,7 +425,7 @@ export class ArtPollReply extends ArtnetPacket {
 		pkt.squawking = opts.squawking ?? false;
 		pkt.sacnSwitchSupported = opts.sacnSwitchSupported ?? false;
 		pkt.portAddress15Bit = opts.portAddress15Bit ?? false;
-		pkt.dhcpSuppported = opts.dhcpSupported ?? false;
+		pkt.dhcpSupported = opts.dhcpSupported ?? false;
 		pkt.dhcpConfigured = opts.dhcpConfigured ?? false;
 		pkt.webConfigSupported = opts.webConfigSupported ?? false;
 		pkt.goodOutputB = opts.goodOutputB ?? [
@@ -1518,17 +1518,17 @@ export class ArtPollReply extends ArtnetPacket {
 	 *
 	 * Node is DHCP capable or not.
 	 */
-	get dhcpSuppported() {
+	get dhcpSupported() {
 		return readBit(this.buffer, 212, 2);
 	}
 
 	/**
 	 * Sets the State of the DHCP Support.
-	 * @param dhcpSuppported
+	 * @param dhcpSupported
 	 */
-	set dhcpSuppported(dhcpSuppported: boolean) {
-		assertBoolean(dhcpSuppported, "dhcpSuppported");
-		writeBit(this.buffer, 212, 2, dhcpSuppported);
+	set dhcpSupported(dhcpSupported: boolean) {
+		assertBoolean(dhcpSupported, "dhcpSupported");
+		writeBit(this.buffer, 212, 2, dhcpSupported);
 	}
 
 	/**
@@ -1907,7 +1907,7 @@ export class ArtPollReply extends ArtnetPacket {
 			squawking: this.squawking,
 			sacnSwitchSupported: this.sacnSwitchSupported,
 			portAddress15Bit: this.portAddress15Bit,
-			dhcpSupported: this.dhcpSuppported,
+			dhcpSupported: this.dhcpSupported,
 			dhcpConfigured: this.dhcpConfigured,
 			webConfigSupported: this.webConfigSupported,
 			goodOutputB: this.goodOutputB,

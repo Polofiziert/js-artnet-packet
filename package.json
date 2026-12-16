@@ -12,7 +12,7 @@
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"test": "node --test",
-		"check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
+		"check": "pnpm typecheck && pnpm lint && pnpm lint:package && pnpm format:check && pnpm test",
 		"coverage": "node --test --experimental-test-coverage",
 		"docs:md": "pnpm \\\n  --package=typedoc \\\n  --package=typedoc-plugin-markdown \\\n  --package=typescript@^6.0.3 \\\n  --package=@types/node \\\n  dlx typedoc \\\n  --plugin typedoc-plugin-markdown \\\n  --skipErrorChecking \\\n  --out ./docs/tsdoc/md \\\n  ./js-artnet-packet/lib/index.ts",
 		"docs": "pnpm \\\n  --package=typedoc \\\n  --package=typescript@^6.0.3 \\\n  --package=@types/node \\\n  dlx typedoc \\\n  --skipErrorChecking \\\n  --out ./docs/tsdoc/html \\\n  ./js-artnet-packet/lib/index.ts"
@@ -29,6 +29,7 @@
 	"module": "./js-artnet-packet/dist/index.js",
 	"types": "./js-artnet-packet/dist/index.d.ts",
 	"sideEffects": false,
+	"engines": { "node": ">=22" },
 	"exports": {
 		".": {
 			"types": "./js-artnet-packet/dist/index.d.ts",

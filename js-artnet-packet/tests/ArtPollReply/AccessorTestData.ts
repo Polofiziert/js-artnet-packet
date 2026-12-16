@@ -1462,7 +1462,7 @@ export const accessorTestData = [
 		expValue: [true, false],
 	},
 	{
-		name: "dhcpSuppported",
+		name: "dhcpSupported",
 		errType: "TypeError",
 		errValue: [2, -2222, "on", 1.22222],
 		expValue: [true, false],

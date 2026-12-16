@@ -4,7 +4,7 @@
  */
 
 /*
-		ArtnetPackets
+	ArtnetPackets
  */
 import { ArtDmx, type ArtDmxOptions } from "./core/ArtDmx.ts";
 import {
@@ -30,7 +30,14 @@ import {
 /*
 	ArtnetSocket
  */
-import { type PacketInfo, type ArtnetSocketOptions, ArtnetSocket } from "./socket/ArtnetSocket.ts";
+import {
+	type ArtnetPacketEvents,
+	type PacketInfo,
+	type ArtnetSocketOptions,
+	ArtnetSocket,
+} from "./socket/ArtnetSocket.ts";
+import { type Transport, type RemoteInfo } from "./socket/transport.ts";
+import { type DgramTransportOptions, DgramTransport } from "./socket/DgramTransport.ts";
 
 /*
 	Exports
@@ -39,6 +46,11 @@ export { ArtDmx, type ArtDmxOptions };
 export { ArtPoll, diagnosticMessagesModes, type ArtPollOptions, type DiagnosticMessagesModes };
 export { ArtPollReply, type ArtPollReplyOptions };
 export { ArtSync, type ArtSyncOptions };
+
 export { decode, type UnknownPacket, type ArtPacketTypeMap, type ArtPacketType, type ArtPacket };
-export { type PacketInfo, type ArtnetSocketOptions, ArtnetSocket };
+
+export { type ArtnetPacketEvents, type PacketInfo, type ArtnetSocketOptions, ArtnetSocket };
+export { type Transport, type RemoteInfo };
+export { type DgramTransportOptions, DgramTransport };
+
 export * from "./constants/index.ts";

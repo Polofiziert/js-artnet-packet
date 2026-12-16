@@ -135,7 +135,7 @@ describe("decode", () => {
 		assert.equal(pkt.bindIpAddress, "2.0.0.200");
 		assert.equal(pkt.bindIndex, 1);
 		assert.equal(pkt.webConfigSupported, true);
-		assert.equal(pkt.dhcpSuppported, true);
+		assert.equal(pkt.dhcpSupported, true);
 		assert.equal(pkt.dhcpConfigured, false);
 		assert.equal(pkt.portAddress15Bit, true);
 		assert.equal(pkt.sacnSwitchSupported, true);

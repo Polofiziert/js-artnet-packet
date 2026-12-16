@@ -9,6 +9,7 @@ export class FakeTransport implements Transport {
 	sent: { data: Uint8Array; address: string; port: number }[] = [];
 	#msg?: (data: Buffer, from: RemoteInfo) => void;
 	#error?: (err: Error) => void;
+	#closed?: () => void;
 
 	#bound: boolean = false;
 
@@ -24,6 +25,7 @@ export class FakeTransport implements Transport {
 
 	async close() {
 		return new Promise<void>((resolve) => {
+			this.#closed?.();
 			resolve(); // Just resolve
 		});
 	}
@@ -47,6 +49,10 @@ export class FakeTransport implements Transport {
 
 	onError(handler: (err: Error) => void) {
 		this.#error = handler;
+	}
+
+	onClose(handler: () => void) {
+		this.#closed = handler;
 	}
 
 	/**

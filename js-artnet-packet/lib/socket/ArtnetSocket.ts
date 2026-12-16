@@ -26,7 +26,7 @@ export interface PacketInfo extends RemoteInfo {
  *
  * @document docs/socket/socketEventsType.md
  */
-type Events = {
+export type ArtnetPacketEvents = {
 	/** Specialized ArtPacket Type for every Packet defined in ArtPacketType from the decode() Router Function. */
 	[K in ArtPacketType | "unknown"]: [packet: Extract<ArtPacket, { type: K }>, info: PacketInfo];
 } & {
@@ -35,6 +35,7 @@ type Events = {
 	/** Unknown / Invalid packet that is not Art-Net. */
 	invalid: [data: Buffer, from: RemoteInfo];
 	error: [err: Error];
+	close: [];
 };
 
 /**
@@ -49,7 +50,7 @@ export interface ArtnetSocketOptions {
 	now?: () => number;
 }
 
-export class ArtnetSocket extends EventEmitter<Events> {
+export class ArtnetSocket extends EventEmitter<ArtnetPacketEvents> {
 	readonly #transport: Transport;
 	readonly #defaultPort: number;
 	readonly #now: () => number;
@@ -70,6 +71,10 @@ export class ArtnetSocket extends EventEmitter<Events> {
 		});
 		this.#transport.onError((err) => {
 			this.emit("error", err);
+		});
+		this.#transport.onClose(() => {
+			this.#bound = false;
+			this.emit("close");
 		});
 	}
 
@@ -95,9 +100,10 @@ export class ArtnetSocket extends EventEmitter<Events> {
 	 * Removes all Listeners form the Socket.
 	 */
 	async close() {
-		this.#bound = false;
-		await this.#transport.close();
-		this.removeAllListeners();
+		if (this.#bound) {
+			await this.#transport.close();
+			this.removeAllListeners();
+		}
 	}
 
 	/**
@@ -117,7 +123,7 @@ export class ArtnetSocket extends EventEmitter<Events> {
 	 *
 	 * TypeScript cant Correlate the TypedMap ``Èvents``` Keys to an Class when the Name in ```emit(pkt.type)``` instead of explicit ```emit("artDmx")```.
 	 */
-	#emitLoose(event: keyof Events, ...args: unknown[]) {
+	#emitLoose(event: keyof ArtnetPacketEvents, ...args: unknown[]) {
 		return (this.emit as (e: string, ...a: unknown[]) => boolean)(event, ...args);
 	}
 

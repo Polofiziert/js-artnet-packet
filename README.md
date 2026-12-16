@@ -2,8 +2,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 ![Art-Net 4](docs/src/ArtNetBadge.svg)
 
-
 # js-artnet-packet
+
 **jap! Jet another artnet Packet.**
 
 JAP is a Javascript Library for the Art-Net™ 4 Protocol.
@@ -12,21 +12,24 @@ Art-Net is an Ethernet protocol based on the TCP/IP protocol suite. Its purpose 
 transfer of large amounts of DMX512 data over a wide area using standard networking
 technology. Art-Net was invented by Wayne Howell, the founder of Artistic Licence.
 
-[More on Artnet]() - [The Art-Net Spec]()
+[More on Artnet](<>) - [The Art-Net Spec](<>)
 
 JAP at the Moment consists of basic Packet Definitions, a Packet decoder and a Typed Socket.
 
 This means JAP can:
+
 - Send and Receive supported Art-Net Packets
 - Read the supported Packets
 - Create the supported Packets
 
 ## Usage
+
 [Complete Documentation](https://polofiziert.github.io/js-artnet-packet/)
 
 #### Example
 
 **Alice and Bob - Send and Receive**
+
 ```ts
 import { ArtDmx } from "../js-artnet-packet/lib/core/ArtDmx.ts";
 import { ArtnetSocket } from "../js-artnet-packet/lib/socket/ArtnetSocket.ts";
@@ -39,26 +42,30 @@ const a = new ArtnetSocket({ transport: new DgramTransport({ address: "127.0.0.1
 await a.bind();
 
 b.on("ArtDmx", (packet, info) => {
-	console.log(`Received ArtDmx Packet from ${info.address} at time "${new Date(info.receivedAt)}"`);
+	console.log(
+		`Received ArtDmx Packet from ${info.address} at time "${new Date(info.receivedAt)}"`,
+	);
 	console.log(`ArtDmx Packet net: ${packet.net}; net: ${packet.subUni}`);
-})
+});
 
 // Registers the EventHandler as a listener to the ArtDmx event. When the event happens, the result is buffered till the Promis is resolved by await.
 const got = new Promise<ArtDmx>((res) => b.on("ArtDmx", (p) => res(p)));
 
 const dmx = ArtDmx.create({ address: 257, data: Uint8Array.from([1, 2, 3, 4]) })!;
-await a.send( dmx, "127.0.0.1", port );
+await a.send(dmx, "127.0.0.1", port);
 
 const pkt = await got;
-console.log(pkt.toJSON())
+console.log(pkt.toJSON());
 await a.close();
 await b.close();
 ```
+
 <details>
 
 <summary>Expected Output</summary>
 
 **Console:**
+
 ```bash
     Received ArtDmx Packet from 127.0.0.1 at time "Wed Dec 16 2026 16:17:36 GMT+0100 (Central European Standard Time)"
     ArtDmx Packet net: 1; net: 1
@@ -80,9 +87,10 @@ await b.close();
 
 </details>
 
-
 #### Art-Net Packets
+
 **create ArtnetPacket**
+
 ```ts
 import { ArtDmx } from "../js-artnet-packet/lib/core/ArtDmx.ts";
 
@@ -98,7 +106,9 @@ console.log("artDmx Object: " + JSON.stringify(dmx));
 console.log("artDmx raw Packet Buffer: " + dmx.buffer);
 }
 ```
+
 **decode ArtnetPacket**
+
 ```ts
 import { ArtPoll } from "../js-artnet-packet/lib/core/ArtPoll.ts";
 
@@ -111,6 +121,7 @@ console.log("artDmx raw Packet Buffer: " + poll.buffer);
 ```
 
 **Send ArtnetPacket**
+
 ```ts
 import { ArtDmx } from "../js-artnet-packet/lib/core/ArtDmx.ts";
 import { ArtnetSocket } from "../js-artnet-packet/lib/socket/ArtnetSocket.ts";
@@ -119,16 +130,13 @@ const socket = new ArtnetSocket();
 await socket.bind();
 
 const dmx = ArtDmx.create({ address: 257, data: Uint8Array.from([1, 2, 3, 4]) })!;
-await socket.send(
-	dmx,
-	"10.0.0.21",
-	6454,
-);
+await socket.send(dmx, "10.0.0.21", 6454);
 
 await socket.close();
 ```
 
 **Receive ArtnetPacket**
+
 ```ts
 import { ArtDmx } from "../js-artnet-packet/lib/core/ArtDmx.ts";
 import { ArtnetSocket } from "../js-artnet-packet/lib/socket/ArtnetSocket.ts";
@@ -139,24 +147,30 @@ const { port } = await socket.bind();
 socket.on("ArtDmx", (packet, info) => {
 	console.log(`Received ArtDmx Packet from ${info.address} at time ${info.receivedAt}`);
 	console.log(`ArtDmx Packet net: ${packet.net}; net: ${packet.subUni}`);
-})
+});
 socket.on("packet", (packet, info) => {
-	console.log(`Received unknown Packet of Type: ${packet.type}; from: ${info.address}; at time: ${info.receivedAt};`);
+	console.log(
+		`Received unknown Packet of Type: ${packet.type}; from: ${info.address}; at time: ${info.receivedAt};`,
+	);
 	console.log(`Packet OpCode: ${packet.opCode}; `);
-})
+});
 
 await socket.close();
 ```
 
 ---
+
 # Licence
+
 MIT © 2026 Polofiziert
 
 # Credits
+
 > [!IMPORTANT]
 > Art-Net™ Designed by and Copyright Artistic Licence
 
 ####
+
 Art-Net 4 Protocol Release V1.4
 
 <img alt="Logo of the Art-Net Protocol" height="50" src="docs/src/artnet_logo_512.png" title="Art-Net Logo" width="50"/>

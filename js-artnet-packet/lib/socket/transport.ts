@@ -25,6 +25,7 @@ export interface Transport {
 		/** Local Port for Receiving. The Port the Socket is bound to. */
 		port: number;
 	}>;
+	close(): Promise<void>;
 
 	/**
 	 * Sends the Data.
@@ -33,7 +34,7 @@ export interface Transport {
 	 * @param port Remote Port a Packet is destined to.
 	 */
 	send(data: Uint8Array, address: string, port: number): Promise<void>;
-	close(): Promise<void>;
 	onMessage(handler: (data: Buffer, from: RemoteInfo) => void): void;
 	onError(handler: (err: Error) => void): void;
+	onClose(handler: () => void): void;
 }

@@ -45,7 +45,7 @@ b.on("ArtDmx", (packet, info) => {
 	console.log(
 		`Received ArtDmx Packet from ${info.address} at time "${new Date(info.receivedAt)}"`,
 	);
-	console.log(`ArtDmx Packet net: ${packet.net}; net: ${packet.subUni}`);
+	console.log(`ArtDmx Packet net: ${packet.net}; subUni: ${packet.subUni};`);
 });
 
 // Registers the EventHandler as a listener to the ArtDmx event. When the event happens, the result is buffered till the Promis is resolved by await.
@@ -68,7 +68,7 @@ await b.close();
 
 ```bash
     Received ArtDmx Packet from 127.0.0.1 at time "Wed Dec 16 2026 16:17:36 GMT+0100 (Central European Standard Time)"
-    ArtDmx Packet net: 1; net: 1
+    ArtDmx Packet net: 1; subUni: 1;
     {
       type: 'ArtDmx',
       protocolVersion: 14,

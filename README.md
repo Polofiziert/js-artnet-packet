@@ -1,6 +1,6 @@
 [![Node.js CI check](https://github.com/Polofiziert/js-artnet-packet/actions/workflows/node.js.yml/badge.svg)](https://github.com/Polofiziert/js-artnet-packet/actions/workflows/node.js.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)  
-![Art-Net 4](docs/src/artnetBadge.svg)
+![Art-Net 4](docs/src/ArtNetBadge.svg)
 
 
 

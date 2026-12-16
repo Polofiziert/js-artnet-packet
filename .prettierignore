@@ -1,0 +1,5 @@
+dist/*
+docs/*
+pnpm-lock.yaml
+package.json
+src/*

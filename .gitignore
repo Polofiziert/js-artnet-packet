@@ -1,6 +1,9 @@
 *.code-workspace
 *.DS_Store
 
+js-artnet-packet/logs/*
+docs/tsdoc
+
 # Logs
 logs
 *.log
@@ -83,7 +86,7 @@ out
 
 # Nuxt.js build / generate output
 .nuxt
-dist
+.dist
 
 # Gatsby files
 .cache/
@@ -127,6 +130,7 @@ dist
 
 # Stores VSCode versions used for testing VSCode extensions
 .vscode-test
+.vscode
 
 # yarn v3
 .pnp.*
@@ -140,3 +144,4 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+

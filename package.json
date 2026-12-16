@@ -1,30 +1,79 @@
 {
-  "name": "js-artnet-packet",
-  "version": "0.0.1",
-  "description": "Jet another ArtNet Packet",
-  "main": "index.js",
-  "scripts": {
-    "test": "./lib/tests/test-packets.js"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Polofiziert/js-artnet-packet.git"
-  },
-  "keywords": [
-    "Artnet",
-    "ArtNet",
-    "DMX",
-    "Light",
-    "Event"
-  ],
-  "author": "polofiziert",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/Polofiziert/js-artnet-packet/issues"
-  },
-  "homepage": "https://github.com/Polofiziert/js-artnet-packet#readme",
-  "devDependencies": {
-    "@types/node": "^25.0.2",
-    "concurrently": "^9.2.1"
-  }
+	"name": "js-artnet-packet",
+	"version": "0.0.2",
+	"description": "Jet another ArtNet Packet",
+	"type": "module",
+	"scripts": {
+		"build": "tsup js-artnet-packet/lib/index.ts --format esm --dts --sourcemap --out-dir js-artnet-packet/dist --clean",
+		"dev": "tsup js-artnet-packet/lib/index.ts --watch --format esm --dts --sourcemap --out-dir js-artnet-packet/dist",
+		"typecheck": "tsc --noEmit",
+		"lint": "pnpm --node-options='--experimental-strip-types' eslint --flag unstable_native_nodejs_ts_config ",
+		"lint:package": "pnpm publint",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"test": "node --test",
+		"check": "pnpm typecheck && pnpm lint && pnpm lint:package && pnpm format:check && pnpm test",
+		"coverage": "node --test --experimental-test-coverage",
+		"docs:md": "pnpm \\\n  --package=typedoc \\\n  --package=typedoc-plugin-markdown \\\n  --package=typescript@^6.0.3 \\\n  --package=@types/node \\\n  dlx typedoc \\\n  --plugin typedoc-plugin-markdown \\\n  --skipErrorChecking \\\n  --out ./docs/tsdoc/md \\\n  ./js-artnet-packet/lib/index.ts",
+		"docs": "pnpm \\\n  --package=typedoc \\\n  --package=typescript@^6.0.3 \\\n  --package=@types/node \\\n  dlx typedoc \\\n  --skipErrorChecking \\\n  --out ./docs/tsdoc/html \\\n  ./js-artnet-packet/lib/index.ts"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Polofiziert/js-artnet-packet.git"
+	},
+	"bugs": {
+		"url": "https://github.com/Polofiziert/js-artnet-packet/issues"
+	},
+	"homepage": "https://github.com/Polofiziert/js-artnet-packet#readme",
+	"main": "./js-artnet-packet/dist/index.js",
+	"module": "./js-artnet-packet/dist/index.js",
+	"types": "./js-artnet-packet/dist/index.d.ts",
+	"sideEffects": false,
+	"engines": { "node": ">=22" },
+	"exports": {
+		".": {
+			"types": "./js-artnet-packet/dist/index.d.ts",
+			"import": "./js-artnet-packet/dist/index.js"
+		}
+	},
+	"files": [
+		"js-artnet-packet/lib",
+		"js-artnet-packet/dist",
+		"README.md",
+		"LICENSE"
+	],
+	"author": "polofiziert",
+	"license": "MIT",
+	"keywords": [
+		"Artnet",
+		"ArtNet",
+		"DMX",
+		"Light",
+		"Event"
+	],
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"@types/node": "^26.6.6",
+		"@typescript/native": "npm:typescript@^7.0.2",
+		"@typescript/typescript6": "^6.0.2",
+		"eslint": "^10.17.0",
+		"prettier": "^3.10.2",
+		"publint": "^0.3.25",
+		"tsup": "^9.0.0",
+		"typedoc": "^0.28.20",
+		"typedoc-plugin-markdown": "^4.14.1",
+		"typescript": "npm:@typescript/typescript6@^6.0.2",
+		"typescript-eslint": "^8.75.0",
+		"typescript-v6": "npm:typescript@^6.0.3"
+	},
+	"packageManager": "pnpm@10.30.1",
+	"pnpm": {
+		"packageExtensions": {
+			"typedoc": {
+				"dependencies": {
+					"typescript": "^6.0.3"
+				}
+			}
+		}
+	}
 }

@@ -1,4 +1,11 @@
-# ArtDmx - Art-Net DMX Packet
+---
+title: ArtDmx
+group: Packet
+category: Packet Definition
+children:
+---
+
+# ArtDmx - Art-Net Dmx Packet
 
 > ArtDmx is the Data Packet used to transfer DMX512 data.
 >

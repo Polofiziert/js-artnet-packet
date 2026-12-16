@@ -1,6 +1,6 @@
 ---
-title: ArtnetPacket.md
-group: Documentsss
+title: ArtnetPacket
+group: Packet
 category: Guides
 children:
     - ./ArtDmx.md
@@ -10,3 +10,5 @@ children:
 ---
 
 # Artnet Packet
+
+Needs Documentation

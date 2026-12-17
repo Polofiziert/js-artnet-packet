@@ -137,7 +137,9 @@ export interface ArtPollOptions {
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec ArtPoll Packet definition - Page 16-19}
  */
 export class ArtPoll extends ArtnetPacket {
+	static readonly type = "ArtPoll" as const;
 	readonly type = "ArtPoll" as const;
+
 	static readonly opCode = OpCodes.OpPoll;
 	readonly opCode = OpCodes.OpPoll;
 

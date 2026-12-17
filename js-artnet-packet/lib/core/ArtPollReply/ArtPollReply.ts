@@ -271,7 +271,9 @@ export interface ArtPollReplyOptions {
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec ArtPoll Packet definition - Page 25-33}
  */
 export class ArtPollReply extends ArtnetPacket {
+	static readonly type = "ArtPollReply" as const;
 	readonly type = "ArtPollReply" as const;
+
 	static readonly opCode = OpCodes.OpPollReply;
 	readonly opCode = OpCodes.OpPollReply;
 

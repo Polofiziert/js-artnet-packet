@@ -4,7 +4,7 @@
  */
 
 import { EventEmitter } from "node:events";
-import { decode, type ArtPacket, type ArtPacketType } from "../core/decode.ts";
+import { decode, type ArtPacket, type ArtPacketType, peekType } from "../core/decode.ts";
 import type { RemoteInfo, Transport } from "./transport.ts";
 import { DgramTransport } from "./DgramTransport.ts";
 import { ARTNET_PORT } from "../constants/index.ts";
@@ -55,6 +55,8 @@ export class ArtnetSocket extends EventEmitter<ArtnetPacketEvents> {
 	readonly #defaultPort: number;
 	readonly #now: () => number;
 	#bound = false;
+	#dropped = 0; // Type Number.MAX_SAFE_INTEGER (9007199254740991 ~9 quadrillion) should be big enough for counting many Packets. (9.007.199.254.740.991 / (44*1.000)) / 60 / 60 / 24 / 365 = 6.491,2821528217 years with 1.000 universes
+	#received = 0;
 
 	/**
 	 * Instantiates the ArtnetSocket with the given Options.
@@ -142,30 +144,46 @@ export class ArtnetSocket extends EventEmitter<ArtnetPacketEvents> {
 	 * @private
 	 */
 	#handleMsg(data: Buffer, from: RemoteInfo) {
-		const info: PacketInfo = {
-			address: from.address,
-			port: from.port,
-			receivedAt: this.#now(),
-		};
-		let pkt: ArtPacket | null;
+		const pktName = peekType(data);
 
-		try {
-			pkt = decode(data);
-		} catch (e) {
-			this.emit("error", e instanceof Error ? e : new Error(String(e)));
-			return;
+		let listeners = 0;
+		if (pktName === null) {
+			listeners = this.listenerCount("invalid");
+		} else {
+			listeners = this.listenerCount(pktName) + this.listenerCount("packet");
 		}
 
-		if (pkt === null) {
-			this.emit("invalid", data, info);
-			return;
-		}
+		if (listeners <= 0) {
+			this.#dropped = this.#dropped + 1;
+		} else {
+			// Only decode() when Listeners listen for a Packet, else don't do the work for nothing.
+			const info: PacketInfo = {
+				address: from.address,
+				port: from.port,
+				receivedAt: this.#now(),
+			};
 
-		try {
-			this.#emitLoose(pkt.type, pkt, info); // Typed Event per Packet Name. Ie. artDmx or artPoll
-			this.#emitLoose("packet", pkt, info); // General her came a Packet Event.
-		} catch (e) {
-			this.emit("error", e instanceof Error ? e : new Error(String(e)));
+			let pkt: ArtPacket | null;
+
+			try {
+				pkt = decode(data);
+			} catch (e) {
+				this.emit("error", e instanceof Error ? e : new Error(String(e)));
+				return;
+			}
+
+			if (pkt === null) {
+				this.emit("invalid", data, info);
+				return;
+			}
+
+			try {
+				this.#emitLoose(pkt.type, pkt, info); // Typed Event per Packet Name. Ie. artDmx or artPoll
+				this.#emitLoose("packet", pkt, info); // General her came a Packet Event.
+			} catch (e) {
+				this.emit("error", e instanceof Error ? e : new Error(String(e)));
+			}
 		}
+		this.#received = this.#received + 1;
 	}
 }

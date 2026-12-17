@@ -11,7 +11,7 @@ const dmxPkt = ArtDmx.create({
 	const bufferFromNetwork = dmxPkt.clone().buffer;
 
 	console.time("dmxDecode")
-	const unknownPacket = decode(bufferFromNetwork);
+	const unknownPacket = decode(bufferFromNetwork)!;
 	console.timeEnd("dmxDecode")
 
 	console.log("unknownPacket Decoded type: " + unknownPacket.type);

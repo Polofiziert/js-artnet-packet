@@ -374,6 +374,7 @@ function writeHeader(buf, opCode, protVer) {
 
 // js-artnet-packet/lib/core/ArtDmx.ts
 var ArtDmx = class _ArtDmx extends ArtnetPacket {
+	static type = "ArtDmx";
 	type = "ArtDmx";
 	static opCode = OpCodes.OpDmx;
 	opCode = OpCodes.OpDmx;
@@ -735,6 +736,7 @@ var ARTPOLL_MIN_LENGTH = 14;
 var ARTPOLL_LENGTH = 22;
 var diagnosticMessagesModes = ["off", "broadcast", "unicast"];
 var ArtPoll = class _ArtPoll extends ArtnetPacket {
+	static type = "ArtPoll";
 	type = "ArtPoll";
 	static opCode = OpCodes.OpPoll;
 	opCode = OpCodes.OpPoll;
@@ -1235,6 +1237,7 @@ var ARTPOLLREPLY_MIN_LENGTH = 207;
 var ARTPOLLREPLY_LENGTH = 239;
 var nodeReportRegEx = /#([0-9a-fA-F]{4})\ \[([0-9]{4})\]\ ([\w\ (.*)]*)/gm;
 var ArtPollReply = class _ArtPollReply extends ArtnetPacket {
+	static type = "ArtPollReply";
 	type = "ArtPollReply";
 	static opCode = OpCodes.OpPollReply;
 	opCode = OpCodes.OpPollReply;
@@ -2715,6 +2718,7 @@ var ArtPollReply = class _ArtPollReply extends ArtnetPacket {
 
 // js-artnet-packet/lib/core/ArtSync.ts
 var ArtSync = class _ArtSync extends ArtnetPacket {
+	static type = "ArtSync";
 	type = "ArtSync";
 	static opCode = OpCodes.OpSync;
 	opCode = OpCodes.OpSync;
@@ -2818,6 +2822,20 @@ function decode(buf) {
 	} else {
 		const unknownPacket = { type: "unknown", opCode, buffer: buf };
 		return unknownPacket;
+	}
+}
+function peekType(buf) {
+	assertBuffer(buf, "buf to decode");
+	if (buf.length < 10 || buf.compare(ID, 0, 8, 0, 8) !== 0) {
+		return null;
+	}
+	const opCode = buf.readUInt16LE(8);
+	const PacketClass = byOpCode.get(opCode);
+	if (PacketClass) {
+		const typeName = PacketClass.type;
+		return typeName;
+	} else {
+		return "unknown";
 	}
 }
 
@@ -2940,6 +2958,9 @@ var ArtnetSocket = class extends EventEmitter {
 	#defaultPort;
 	#now;
 	#bound = false;
+	#dropped = 0;
+	// Type Number.MAX_SAFE_INTEGER (9007199254740991 ~9 quadrillion) should be big enough for counting many Packets. (9.007.199.254.740.991 / (44*1.000)) / 60 / 60 / 24 / 365 = 6.491,2821528217 years with 1.000 universes
+	#received = 0;
 	/**
 	 * Instantiates the ArtnetSocket with the given Options.
 	 * @param opts
@@ -3019,28 +3040,40 @@ var ArtnetSocket = class extends EventEmitter {
 	 * @private
 	 */
 	#handleMsg(data, from) {
-		const info = {
-			address: from.address,
-			port: from.port,
-			receivedAt: this.#now(),
-		};
-		let pkt;
-		try {
-			pkt = decode(data);
-		} catch (e) {
-			this.emit("error", e instanceof Error ? e : new Error(String(e)));
-			return;
+		const pktName = peekType(data);
+		let listeners = 0;
+		if (pktName === null) {
+			listeners = this.listenerCount("invalid");
+		} else {
+			listeners = this.listenerCount(pktName) + this.listenerCount("packet");
 		}
-		if (pkt === null) {
-			this.emit("invalid", data, info);
-			return;
+		if (listeners <= 0) {
+			this.#dropped = this.#dropped + 1;
+		} else {
+			const info = {
+				address: from.address,
+				port: from.port,
+				receivedAt: this.#now(),
+			};
+			let pkt;
+			try {
+				pkt = decode(data);
+			} catch (e) {
+				this.emit("error", e instanceof Error ? e : new Error(String(e)));
+				return;
+			}
+			if (pkt === null) {
+				this.emit("invalid", data, info);
+				return;
+			}
+			try {
+				this.#emitLoose(pkt.type, pkt, info);
+				this.#emitLoose("packet", pkt, info);
+			} catch (e) {
+				this.emit("error", e instanceof Error ? e : new Error(String(e)));
+			}
 		}
-		try {
-			this.#emitLoose(pkt.type, pkt, info);
-			this.#emitLoose("packet", pkt, info);
-		} catch (e) {
-			this.emit("error", e instanceof Error ? e : new Error(String(e)));
-		}
+		this.#received = this.#received + 1;
 	}
 };
 export {

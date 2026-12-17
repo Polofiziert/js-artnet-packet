@@ -62,7 +62,9 @@ export interface ArtSyncOptions {
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec ArtSync Packet definition - Page 67-68}
  */
 export class ArtSync extends ArtnetPacket {
+	static readonly type = "ArtSync" as const;
 	readonly type = "ArtSync" as const;
+
 	static readonly opCode = OpCodes.OpSync;
 	readonly opCode = OpCodes.OpSync;
 

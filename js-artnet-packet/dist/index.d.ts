@@ -6,6 +6,7 @@ import { EventEmitter } from "node:events";
  */
 declare abstract class ArtnetPacket {
 	abstract readonly type: string;
+	abstract readonly opCode: number;
 	readonly buffer: Buffer;
 	constructor(buffer: Buffer);
 	/**
@@ -96,6 +97,7 @@ interface ArtDmxOptions {
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec ArtDmx Packet definition - Page 62}
  */
 declare class ArtDmx extends ArtnetPacket {
+	static readonly type: "ArtDmx";
 	readonly type: "ArtDmx";
 	static readonly opCode: 20480;
 	readonly opCode: 20480;
@@ -838,6 +840,7 @@ interface ArtPollOptions {
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec ArtPoll Packet definition - Page 16-19}
  */
 declare class ArtPoll extends ArtnetPacket {
+	static readonly type: "ArtPoll";
 	readonly type: "ArtPoll";
 	static readonly opCode: 8192;
 	readonly opCode: 8192;
@@ -1370,6 +1373,7 @@ interface ArtPollReplyOptions {
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec ArtPoll Packet definition - Page 25-33}
  */
 declare class ArtPollReply extends ArtnetPacket {
+	static readonly type: "ArtPollReply";
 	readonly type: "ArtPollReply";
 	static readonly opCode: 8448;
 	readonly opCode: 8448;
@@ -2255,6 +2259,7 @@ interface ArtSyncOptions {
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec ArtSync Packet definition - Page 67-68}
  */
 declare class ArtSync extends ArtnetPacket {
+	static readonly type: "ArtSync";
 	readonly type: "ArtSync";
 	static readonly opCode: 20992;
 	readonly opCode: 20992;

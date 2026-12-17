@@ -37,7 +37,10 @@ export type ArtPacket = ArtPacketTypeMap[ArtPacketType] | UnknownPacket; // Unio
  *
  * Use ```byOpCode.get(opCode)``` to get the fitting class for that opCode.
  */
-const byOpCode = new Map<number, { decode(buf: Buffer): ArtPacket | null }>();
+const byOpCode = new Map<
+	number,
+	{ decode(buf: Buffer): ArtPacket | null; opCode: number; type: ArtPacketType }
+>();
 for (const cls of Object.values(artPacketClasses)) {
 	// Iterates over the values of the array Obj.values (returns an array of the values of an Object ie. [ArtDmx, ...])
 	byOpCode.set(cls.opCode, cls); // fills the map => {0x5000: ArtDmx, 0x2000: ArtPoll, ...}
@@ -64,5 +67,22 @@ export function decode(buf: Buffer): ArtPacket | null {
 	} else {
 		const unknownPacket: UnknownPacket = { type: "unknown", opCode: opCode, buffer: buf };
 		return unknownPacket;
+	}
+}
+
+export function peekType(buf: Buffer): ArtPacketType | "unknown" | null {
+	assertBuffer(buf, "buf to decode");
+	if (buf.length < 10 || buf.compare(ID, 0, 8, 0, 8) !== 0) {
+		return null;
+	}
+
+	const opCode = buf.readUInt16LE(8);
+	const PacketClass = byOpCode.get(opCode);
+
+	if (PacketClass) {
+		const typeName = PacketClass.type;
+		return typeName;
+	} else {
+		return "unknown";
 	}
 }

@@ -116,7 +116,9 @@ export interface ArtDmxOptions {
  * @see {@link https://art-net.org.uk/downloads/art-net.pdf ArtNet4-Spec ArtDmx Packet definition - Page 62}
  */
 export class ArtDmx extends ArtnetPacket {
+	static readonly type = "ArtDmx" as const;
 	readonly type = "ArtDmx" as const;
+
 	static readonly opCode = OpCodes.OpDmx;
 	readonly opCode = OpCodes.OpDmx;
 

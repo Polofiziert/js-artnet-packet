@@ -12,6 +12,8 @@ import { assertU16 } from "../utils/assert.ts";
  */
 export abstract class ArtnetPacket {
 	abstract readonly type: string;
+	abstract readonly opCode: number;
+
 	readonly buffer: Buffer;
 
 	constructor(buffer: Buffer) {

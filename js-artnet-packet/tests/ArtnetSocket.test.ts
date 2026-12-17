@@ -194,7 +194,7 @@ describe("ArtnetSocket over real UDP loopback", () => {
 		const b = new ArtnetSocket({
 			transport: new DgramTransport({ address: "127.0.0.1", port: 0 }),
 		});
-		const { port } = await b.bind();
+		const bInfo = await b.bind();
 
 		const a = new ArtnetSocket({
 			transport: new DgramTransport({ address: "127.0.0.1", port: 0 }),
@@ -207,7 +207,7 @@ describe("ArtnetSocket over real UDP loopback", () => {
 		await a.send(
 			ArtDmx.create({ address: 257, data: Uint8Array.from([1, 2, 3, 4]) })!,
 			"127.0.0.1",
-			port,
+			bInfo?.port,
 		);
 
 		const pkt = await got;
@@ -217,12 +217,116 @@ describe("ArtnetSocket over real UDP loopback", () => {
 		await b.close();
 	});
 	it("close() is idempotent", async () => {
-		const b = new ArtnetSocket({
+		const sock = new ArtnetSocket({
 			transport: new DgramTransport({ address: "127.0.0.1", port: 0 }),
 		});
-		await b.bind();
+		await sock.bind();
 
+		await sock.close();
+		await sock.close();
+	});
+	it("emit Error once when: double bind(), with Error Listener", async () => {
+		const errArr: Error[] = [];
+		const sock = new ArtnetSocket({
+			transport: new DgramTransport({ address: "127.0.0.1", port: 0 }),
+		});
+		sock.on("error", (err) => {
+			errArr.push(err);
+		});
+		await sock.bind();
+		try {
+			await sock.bind();
+		} catch {
+			errArr.push(new Error("from tryCatch"));
+		}
+
+		await sock.close();
+		assert.equal(errArr.length, 1);
+		assert.equal(errArr[0].message, "ArtnetSocket already bound.");
+	});
+	it("throw Error once when: double bind(), without err Listener", async () => {
+		const errArr: Error[] = [];
+		const sock = new ArtnetSocket({
+			transport: new DgramTransport({ address: "127.0.0.1", port: 0 }),
+		});
+		await sock.bind();
+		try {
+			await sock.bind();
+		} catch {
+			errArr.push(new Error("from tryCatch"));
+		}
+		await sock.close();
+		assert.equal(errArr.length, 1);
+		assert.equal(errArr[0].message, "from tryCatch");
+	});
+	it("throw Error once when: EADDRINUSE socket, with Error Listener", async () => {
+		const errArr: Error[] = [];
+
+		const a = new ArtnetSocket({
+			transport: new DgramTransport({ address: "127.0.0.1", port: 0, reuseAddr: false }),
+		});
+		a.on("error", (err) => {
+			errArr.push(new Error("from a: " + err));
+		});
+		const aInfo = await a.bind();
+
+		const b = new ArtnetSocket({
+			transport: new DgramTransport({
+				address: "127.0.0.1",
+				port: aInfo?.port,
+				reuseAddr: false,
+			}),
+		});
+		b.on("error", (err) => {
+			errArr.push(new Error("from b on error: " + err));
+		});
+		try {
+			await b.bind();
+		} catch (err) {
+			errArr.push(new Error("from b try catch" + err));
+		}
+
+		await a.close();
 		await b.close();
+
+		assert.equal(errArr.length, 1);
+		assert.match(
+			errArr[0].message,
+			/(from b try catchError: bind EADDRINUSE 127.0.0.1:[0-9]*)/gm,
+		);
+	});
+	it("throw Error once when: EADDRINUSE socket, without err Listener", async () => {
+		const errArr: Error[] = [];
+
+		const a = new ArtnetSocket({
+			transport: new DgramTransport({ address: "127.0.0.1", port: 0, reuseAddr: false }),
+		});
+		a.on("error", (err) => {
+			errArr.push(new Error("from a: " + err));
+		});
+		const aInfo = await a.bind();
+
+		const b = new ArtnetSocket({
+			transport: new DgramTransport({
+				address: "127.0.0.1",
+				port: aInfo?.port,
+				reuseAddr: false,
+			}),
+		});
+
+		try {
+			await b.bind();
+		} catch (err) {
+			errArr.push(new Error("from b try catch" + err));
+		}
+
+		await a.close();
 		await b.close();
+
+		assert.equal(errArr.length, 1);
+		assert.match(
+			errArr[0].message,
+			/(from b try catchError: bind EADDRINUSE 127.0.0.1:[0-9]*)/gm,
+		);
 	});
 });

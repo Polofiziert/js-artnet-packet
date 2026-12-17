@@ -50,17 +50,38 @@ export interface ArtnetSocketOptions {
 	now?: () => number;
 }
 
+/**
+ * Typed Socket for Art-Net Events.
+ */
 export class ArtnetSocket extends EventEmitter<ArtnetPacketEvents> {
 	readonly #transport: Transport;
 	readonly #defaultPort: number;
 	readonly #now: () => number;
 	#bound = false;
+	#binding = false;
 	#dropped = 0; // Type Number.MAX_SAFE_INTEGER (9007199254740991 ~9 quadrillion) should be big enough for counting many Packets. (9.007.199.254.740.991 / (44*1.000)) / 60 / 60 / 24 / 365 = 6.491,2821528217 years with 1.000 universes
 	#received = 0;
 
 	/**
-	 * Instantiates the ArtnetSocket with the given Options.
-	 * @param opts
+	 * Instantiates the ArtnetSocket Object with the given Options.
+	 *
+	 * Once the socket is created, calling socket.bind() will instruct the socket to begin listening for Art-Net messages.
+	 *
+	 * When transport is not passed to ArtnetSocket Options the method will bind the ArtnetSocket to the "all interfaces" address unsing node:dgram on the Art-Net Port 6454 (it does the right thing for many use cases).
+	 * The bound address and port can be retrieved using socket.address and socket.port.
+	 *
+	 * ```ts
+	 * const socket = new ArtnetSocket(); // creates socket with node:dgram as transport
+	 * await socket.bind(); // at default vals: 0.0.0.0:6454
+	 * socket.on("packet", (packet, info) => {
+	 * 	console.log(`got Packet of Type: ${packet.type}; from: ${info.address}; at time: ${info.receivedAt};`);
+	 * 	console.log(`Packet OpCode: ${packet.opCode}; `);
+	 * });
+	 * // Later, when you want to close the socket.
+	 * await socket.close();
+	 * ```
+	 *
+	 * @param opts The ArtnetSocket Options
 	 */
 	constructor(opts: ArtnetSocketOptions = {}) {
 		super();
@@ -72,27 +93,47 @@ export class ArtnetSocket extends EventEmitter<ArtnetPacketEvents> {
 			this.#handleMsg(data, from);
 		});
 		this.#transport.onError((err) => {
-			this.emit("error", err);
+			if (!this.#binding) {
+				// Suppreses error emit while binding, so binding Errors get thrown in the context of the code trying to bind
+				this.emit("error", new Error("ArtnetSocket transport: " + err));
+			}
+			return;
 		});
 		this.#transport.onClose(() => {
 			this.#bound = false;
 			this.emit("close");
+			this.removeAllListeners();
 		});
 	}
 
 	/**
 	 * Binds the Socket to the Local Port.
 	 *
+	 * Causes the `ArtnetSocket` to listen for Art-Net messages on a named `port` and optional `address`.
+	 * If `port` is not specified or is `0`, the operating system will attempt to bind to a random port.
+	 * If `address` is not specified, the socket will try to listen on all addresses.
+	 * Once binding is complete, a `'listening'` event is emitted.
+	 *
+	 * A bound socket keeps the Node.js process running to receive Art-Net messages.
+	 *
+	 * If already bound, an `'error'` event is generated. When Binding fails (e.g. attempting to bind with a closed socket), an `Error` is thrown.
+	 *
+	 * The Binding happens on the provided Transport Object. If nothing was provided a DrgramTransport was used as default.
+	 *
 	 * @throws Error When Socket is already bound.
-	 * @returns address the Local Address of the Socket.
+	 * @throws Error When Error occours while Binding. No "error" Event is emitted in this Case.
+	 * @returns address Object with Local Address and Port of the Socket. { address, port }
 	 */
 	async bind() {
-		if (this.#bound) {
-			throw new Error("ArtnetSocket already bound.");
+		if (this.#bound || this.#binding) {
+			this.emit("error", new Error("ArtnetSocket already bound."));
+			return;
 		}
-
+		this.#binding = true;
 		const addr = await this.#transport.bind();
 		this.#bound = true;
+		this.#binding = false;
+		this.emit("listening", addr);
 		return addr;
 	}
 
@@ -103,7 +144,9 @@ export class ArtnetSocket extends EventEmitter<ArtnetPacketEvents> {
 	 */
 	async close() {
 		if (this.#bound) {
+			this.#bound = false;
 			await this.#transport.close();
+			this.emit("close");
 			this.removeAllListeners();
 		}
 	}
@@ -185,5 +228,29 @@ export class ArtnetSocket extends EventEmitter<ArtnetPacketEvents> {
 			}
 		}
 		this.#received = this.#received + 1;
+	}
+
+	get defaultPort(): number {
+		return this.#defaultPort;
+	}
+
+	get bound(): boolean {
+		return this.#bound;
+	}
+
+	get dropped(): number {
+		return this.#dropped;
+	}
+
+	get received(): number {
+		return this.#received;
+	}
+
+	get address(): string {
+		return this.#transport.address;
+	}
+
+	get port(): number {
+		return this.#transport.port;
 	}
 }

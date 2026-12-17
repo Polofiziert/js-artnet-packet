@@ -19,6 +19,9 @@ export interface RemoteInfo {
  * @see{https://nodejs.org/api/dgram.html Node:Dgram}
  */
 export interface Transport {
+	/**
+	 * Does not throw or emits, just rejects the promise.
+	 */
 	bind(): Promise<{
 		/** Local Address for Receiving. */
 		address: string;
@@ -37,4 +40,6 @@ export interface Transport {
 	onMessage(handler: (data: Buffer, from: RemoteInfo) => void): void;
 	onError(handler: (err: Error) => void): void;
 	onClose(handler: () => void): void;
+	port: number;
+	address: string;
 }

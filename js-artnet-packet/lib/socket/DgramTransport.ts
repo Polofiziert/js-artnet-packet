@@ -137,4 +137,11 @@ export class DgramTransport implements Transport {
 	onClose(handler: () => void) {
 		this.#sock.on("close", handler);
 	}
+
+	get address(): string {
+		return this.#sock.address().address;
+	}
+	get port(): number {
+		return this.#sock.address().port;
+	}
 }

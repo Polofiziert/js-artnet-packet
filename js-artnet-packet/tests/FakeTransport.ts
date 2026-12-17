@@ -64,4 +64,11 @@ export class FakeTransport implements Transport {
 	receive(data: Buffer, from: RemoteInfo = { address: "2.0.0.11", port: 6454 }) {
 		this.#msg?.(data, from);
 	}
+
+	get address(): string {
+		return "127.0.0.1";
+	}
+	get port(): number {
+		return 6454;
+	}
 }

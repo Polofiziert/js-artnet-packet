@@ -69,20 +69,28 @@ describe("fuzz: decode() never throws on hostile input", () => {
 	});
 
 	it("every golden packet truncated at every length", () => {
+		let pktsDecoded = 0;
 		console.time("every golden packet truncated at every length Fuzz");
 		for (const g of goldens)
-			for (let n = 0; n <= g.length; n++) check(g.subarray(0, n), `truncated ${n}`);
+			for (let n = 0; n <= g.length; n++) {
+				check(g.subarray(0, n), `truncated ${n}`);
+				pktsDecoded = pktsDecoded + 1;
+			}
 		console.timeEnd("every golden packet truncated at every length Fuzz");
+		console.log("pktsDecoded: " + pktsDecoded);
 	});
 
 	it("every golden packet with random bytes mutated", () => {
+		let pktsDecoded = 0;
 		console.time("every golden packet with random bytes mutated Fuzz");
 		for (const g of goldens)
 			for (let i = 0; i < 2000; i++) {
 				const b = Buffer.from(g);
 				b[Math.floor(rand() * b.length)] = Math.floor(rand() * 256);
 				check(b, "mutated");
+				pktsDecoded = pktsDecoded + 1;
 			}
 		console.timeEnd("every golden packet with random bytes mutated Fuzz");
+		console.log("pktsDecoded: " + pktsDecoded);
 	});
 });
